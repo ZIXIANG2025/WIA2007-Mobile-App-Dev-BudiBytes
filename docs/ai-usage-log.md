@@ -290,3 +290,38 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 
 * Run the app on the API 37 emulator: confirm the theme keeps its background, colours and `NoActionBar` parent, and that the navigation bar still renders light.
 * `docs/activity-lifecycle-plan.md` still documents the removed `onBackPressed()` override (PR #7 replaced it with `OnBackPressedDispatcher`); that needs its own documentation pass.
+
+### AI-2026-11-20-01 — Add and fix VerificationModuleTest for Module 4 workflow
+
+| | |
+|---|---|
+| **Date** | 2026-11-20 (Asia/Kuala_Lumpur) |
+| **Author** | BudiBytes team (commit author) |
+| **Commit** | `TBD` — `fix(test): relocate VerificationModuleTest to androidTest and fix enum reference` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `app/src/androidTest/java/com/um/rainguard/VerificationModuleTest.java` |
+| **Prompts** | see below |
+| **Verification** | Gradle compile and instrumented test execution pass on emulator (`Pixel_9`) |
+| **Human changes** | Author verified test placement, reviewed enum correction (`CLOGGED_DRAIN`), and ran instrumented tests successfully |
+
+**Prompts**
+
+> 1. "Explain the following code: VerificationModuleTest.java"
+> 2. "can u resolve all the errors in these codes"
+
+
+**What the AI produced**
+
+* `app/src/androidTest/java/com/um/rainguard/VerificationModuleTest.java` — relocated the test file from `src/main` to `src/androidTest` so Room and AndroidX Test libraries (`AndroidJUnit4`, `ApplicationProvider`) compile correctly, and updated `ReportCategory.CLOGGED` to `ReportCategory.CLOGGED_DRAIN`.
+
+**How it was checked**
+
+* Instrumented test execution on emulator (`Pixel_9 [emulator-5554]`): `BUILD SUCCESSFUL in 31s` with 69 actionable tasks.
+
+**What stayed human**
+
+* The Module 4 verification workflow logic, review of compilation errors, and local test execution were validated by the human author.
+
+**Follow-ups**
+
+* Optional addition of `AiTriageModuleTest.java` for Module 3 AI Triage log testing.
