@@ -50,18 +50,30 @@ public class ReportDetailsActivity extends BaseActivity {
 
         binding = ScreenReportDetailsBinding.bind(rootView);
 
-        selectedReport = repository.findReport(selectedReportId);
-        if (selectedReport != null) {
-            setupReportDetailsUI();
+        if (selectedReportId == null || selectedReportId.isEmpty()) {
+            showToast("No report selected.");
+            finish();
+            return;
         }
 
         observe(repository.observeReport(selectedReportId), report -> {
             if (report == null) {
-                // The report was deleted or the id is stale — go back rather than show an empty page.
-                NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
+                showToast("Report not found.");
                 finish();
                 return;
             }
+
+            boolean isOwner = userId != null && userId.equals(report.reporterId);
+            boolean isPublicHazard = report.status == ReportStatus.VERIFIED
+                    || report.status == ReportStatus.IN_PROGRESS
+                    || report.status == ReportStatus.RESOLVED;
+
+            if (!isAdmin() && !isOwner && !isPublicHazard) {
+                showToast("Access denied: not allowed");
+                finish();
+                return;
+            }
+
             selectedReport = report;
             setupReportDetailsUI();
         });
@@ -188,13 +200,23 @@ public class ReportDetailsActivity extends BaseActivity {
         binding.btnDetailCleared.setText("Cleared (" + selectedReport.clearedCount + ")");
 
         binding.btnDetailStillThere.setOnClickListener(v -> {
-            repository.addStillThere(selectedReport.reportId);
-            showToast("Still There observation recorded.");
+            int newCount = repository.confirmStillThere(selectedReport.reportId, !isAdmin(), userId);
+            if (newCount == -2) {
+                showToast("You have already recorded your vote for this hazard.");
+            } else if (newCount == -1) {
+                showToast("Campus users only.");
+            } else {
+                showToast("Still There observation recorded (Count: " + newCount + ").");
+            }
         });
 
         binding.btnDetailCleared.setOnClickListener(v -> {
-            repository.addCleared(selectedReport.reportId);
-            showToast("Cleared observation recorded.");
+            int newCount = repository.markCleared(selectedReport.reportId, isAdmin(), userId);
+            if (newCount == -2) {
+                showToast("You have already recorded your vote for this hazard.");
+            } else {
+                showToast("Cleared observation recorded (Count: " + newCount + ").");
+            }
         });
     }
 

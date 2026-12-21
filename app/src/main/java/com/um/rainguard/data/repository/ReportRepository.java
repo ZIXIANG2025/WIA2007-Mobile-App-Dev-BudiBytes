@@ -50,19 +50,23 @@ public class ReportRepository {
     private final RainGuardDatabase database;
     private final MutableLiveData<List<Report>> reportsLive = new MutableLiveData<>(Collections.emptyList());
     private volatile List<Report> cachedReports = Collections.emptyList();
+    private final Context appContext;
 
     private ReportRepository(Context context) {
-        Context appContext = context.getApplicationContext();
-        database = RainGuardDatabase.getInstance(appContext);
+        this(context, RainGuardDatabase.getInstance(context.getApplicationContext()));
+        // First launch: five demo reports, three demo users, their audit trail and AI rows.
+        RainGuardDatabase.databaseExecutor.execute(() -> DemoData.seedIfEmpty(database));
+    }
+
+    public ReportRepository(Context context, RainGuardDatabase db) {
+        this.appContext = context.getApplicationContext();
+        this.database = db;
 
         // Keeps the synchronous snapshot warm and fans every table change out to the screens.
         database.reportDao().observeAll().observeForever(list -> {
             cachedReports = list == null ? Collections.emptyList() : new ArrayList<>(list);
             reportsLive.setValue(cachedReports);
         });
-
-        // First launch: five demo reports, three demo users, their audit trail and AI rows.
-        RainGuardDatabase.databaseExecutor.execute(() -> DemoData.seedIfEmpty(database));
     }
 
     public static ReportRepository getInstance(Context context) {
@@ -155,8 +159,12 @@ public class ReportRepository {
         return null;
     }
 
+    public LiveData<List<com.um.rainguard.data.model.HazardPublic>> observePublicHazards() {
+        return database.reportDao().observePublicHazards();
+    }
+
     /** Same place and category, still open — the "confirm the existing report" path. */
-    public Report findSimilar(String locationName, ReportCategory category) {
+    public Report findSimilar(String locationName, ReportCategory category, String currentUserId) {
         for (Report report : cachedReports) {
             if (report.status == ReportStatus.RESOLVED || report.status == ReportStatus.REJECTED) continue;
             if (report.locationName.equalsIgnoreCase(locationName) && report.category == category) {
@@ -164,6 +172,10 @@ public class ReportRepository {
             }
         }
         return null;
+    }
+
+    public Report findSimilar(String locationName, ReportCategory category) {
+        return findSimilar(locationName, category, null);
     }
 
     /** Reports at the same place and category that an admin may want to merge — never the report itself. */
@@ -181,25 +193,6 @@ public class ReportRepository {
     }
 
     // --- filtering and counting -------------------------------------------
-
-    public List<Report> visibleReports(boolean management, String userId, String query,
-                                       String status, String category, String risk, String day) {
-        List<Report> result = new ArrayList<>();
-        String term = query == null ? "" : query.toLowerCase(Locale.ROOT).trim();
-
-        for (Report report : cachedReports) {
-            if (!management && (userId == null || !userId.equals(report.reporterId))) continue;
-            if (status != null && !"All".equals(status) && !UIUtils.statusLabel(report.status).equals(status)) continue;
-            if (category != null && !"All".equals(category) && !UIUtils.categoryLabel(report.category).equals(category)) continue;
-            if (risk != null && !"All".equals(risk) && !UIUtils.riskLabel(report.severity).equals(risk)) continue;
-            if (day != null && !day.isEmpty() && !UIUtils.formatDay(report.createdAt).startsWith(day)) continue;
-
-            String content = (UIUtils.reportCode(report.reportId) + " " + report.locationName + " "
-                    + report.description).toLowerCase(Locale.ROOT);
-            if (content.contains(term)) result.add(report);
-        }
-        return result;
-    }
 
     public int countAll() {
         return cachedReports.size();
@@ -253,7 +246,122 @@ public class ReportRepository {
         return total;
     }
 
-    // --- writes ------------------------------------------------------------
+    /** Module 1: getMyReports */
+    public LiveData<List<Report>> getMyReports(String userId) {
+        return database.reportDao().observeByReporter(userId);
+    }
+
+    // --- filtering and counting -------------------------------------------
+
+    public List<Report> visibleReports(List<Report> sourceList, boolean management, String userId, String query,
+                                       String status, String category, String risk, String day) {
+        List<Report> result = new ArrayList<>();
+        String term = query == null ? "" : query.toLowerCase(Locale.ROOT).trim();
+        List<Report> reportsToFilter = (sourceList != null) ? sourceList : cachedReports;
+
+        for (Report report : reportsToFilter) {
+            if (!management && (userId == null || !userId.equals(report.reporterId))) continue;
+            if (status != null && !"All".equals(status) && !UIUtils.statusLabel(report.status).equals(status)) continue;
+            if (category != null && !"All".equals(category) && !UIUtils.categoryLabel(report.category).equals(category)) continue;
+            if (risk != null && !"All".equals(risk) && !UIUtils.riskLabel(report.severity).equals(risk)) continue;
+            if (day != null && !day.isEmpty() && !UIUtils.formatDay(report.createdAt).startsWith(day)) continue;
+
+            String content = (UIUtils.reportCode(report.reportId) + " " + report.locationName + " "
+                    + report.description).toLowerCase(Locale.ROOT);
+            if (content.contains(term)) result.add(report);
+        }
+        return result;
+    }
+
+    public List<Report> visibleReports(boolean management, String userId, String query,
+                                       String status, String category, String risk, String day) {
+        return visibleReports(null, management, userId, query, status, category, risk, day);
+    }
+
+    /** Module 1: findSimilarReport */
+    public Report findSimilarReport(String locationName, ReportCategory category) {
+        return findSimilar(locationName, category, null);
+    }
+
+    public Report findSimilarReport(String locationName, ReportCategory category, String currentUserId) {
+        return findSimilar(locationName, category, currentUserId);
+    }
+
+    /** Module 1: getReportDetails with owner/admin permission check */
+    public com.um.rainguard.utils.Result<com.um.rainguard.data.model.ReportDetailsData> getReportDetails(
+            String reportId, String currentUserId, boolean isAdmin) {
+        Report report = findReport(reportId);
+        if (report == null && reportId != null) {
+            try {
+                report = database.reportDao().getById(reportId);
+            } catch (Exception ignored) {
+            }
+        }
+        if (report == null) {
+            return com.um.rainguard.utils.Result.failure("Report not found.");
+        }
+
+        boolean isOwner = currentUserId != null && currentUserId.equals(report.reporterId);
+        if (!isAdmin && !isOwner) {
+            return com.um.rainguard.utils.Result.failure("not allowed");
+        }
+
+        List<VerificationLog> timeline = database.verificationLogDao().getForReport(reportId);
+        AiTriage triage = database.aiTriageDao().getByReportId(reportId);
+
+        return com.um.rainguard.utils.Result.success(
+                new com.um.rainguard.data.model.ReportDetailsData(report, timeline, triage));
+    }
+
+    /** Module 1: uploadPhoto validation with stream read loop to prevent 2MB bypass */
+    public com.um.rainguard.utils.Result<android.net.Uri> uploadPhoto(Context context, android.net.Uri uri) {
+        if (uri == null) {
+            return com.um.rainguard.utils.Result.failure("No image selected.");
+        }
+        android.content.ContentResolver resolver = context.getContentResolver();
+        String mimeType = resolver.getType(uri);
+        if (mimeType == null || !mimeType.startsWith("image/")) {
+            return com.um.rainguard.utils.Result.failure("Selected file is not a valid image.");
+        }
+
+        long totalBytes = 0;
+        try (java.io.InputStream inputStream = resolver.openInputStream(uri)) {
+            if (inputStream != null) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = inputStream.read(buffer)) != -1) {
+                    totalBytes += read;
+                    if (totalBytes > 2 * 1024 * 1024) { // 2 MB limit
+                        return com.um.rainguard.utils.Result.failure("Image size exceeds 2 MB limit.");
+                    }
+                }
+            }
+        } catch (Exception e) {
+            return com.um.rainguard.utils.Result.failure("Failed to read image file.");
+        }
+
+        try (java.io.InputStream is = resolver.openInputStream(uri)) {
+            android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeStream(is, null, options);
+            if (options.outWidth <= 0 || options.outHeight <= 0) {
+                return com.um.rainguard.utils.Result.failure("Selected file is not a valid image.");
+            }
+        } catch (Exception e) {
+            return com.um.rainguard.utils.Result.failure("Failed to read image file.");
+        }
+
+        try {
+            resolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException ignored) {
+        }
+
+        return com.um.rainguard.utils.Result.success(uri);
+    }
+
+    public interface OnReportCreatedCallback {
+        void onResult(com.um.rainguard.utils.Result<String> result);
+    }
 
     public void addStillThere(String reportId) {
         long now = System.currentTimeMillis();
@@ -271,33 +379,160 @@ public class ReportRepository {
         });
     }
 
+    /** Module 1: confirmStillThere with duplicate vote prevention */
+    public int confirmStillThere(String reportId, boolean isCampusUser, String userId) {
+        if (!isCampusUser) {
+            return -1;
+        }
+        if (appContext != null && userId != null && reportId != null) {
+            android.content.SharedPreferences prefs = appContext.getSharedPreferences("user_votes", Context.MODE_PRIVATE);
+            String key = "still_there_" + userId + "_" + reportId;
+            if (prefs.getBoolean(key, false)) {
+                return -2;
+            }
+            prefs.edit().putBoolean(key, true).apply();
+        }
+        addStillThere(reportId);
+        Report report = findReport(reportId);
+        if (report != null) {
+            report.stillThereCount++;
+            return report.stillThereCount;
+        }
+        return 1;
+    }
+
+    public int confirmStillThere(String reportId, boolean isCampusUser) {
+        return confirmStillThere(reportId, isCampusUser, null);
+    }
+
+    /** Module 1: markCleared (never resolves the report automatically) with duplicate vote prevention */
+    public int markCleared(String reportId, boolean isAdmin, String userId) {
+        if (appContext != null && userId != null && reportId != null) {
+            android.content.SharedPreferences prefs = appContext.getSharedPreferences("user_votes", Context.MODE_PRIVATE);
+            String key = "cleared_" + userId + "_" + reportId;
+            if (prefs.getBoolean(key, false)) {
+                return -2;
+            }
+            prefs.edit().putBoolean(key, true).apply();
+        }
+        addCleared(reportId);
+        Report report = findReport(reportId);
+        if (report != null) {
+            report.clearedCount++;
+            return report.clearedCount;
+        }
+        return 1;
+    }
+
+    public int markCleared(String reportId, boolean isAdmin) {
+        return markCleared(reportId, isAdmin, null);
+    }
+
     /**
-     * Module 1 + Module 3 in one transaction: the report is stored as PENDING_AI, the demo triage
-     * row is written, and the report moves to PENDING_MODERATOR — so it never sits waiting for an
-     * AI that is not there.
+     * Module 1 + Module 3: create report with PENDING_AI, then invoke Module 3 triageReport.
      */
-    public void createReport(String reporterId, String locationName, String zone,
-                             ReportCategory category, Severity severity,
-                             String description, String photoUri) {
+    public void createReport(
+            String reporterId, String locationName, String zone,
+            double latitude, double longitude,
+            ReportCategory category, Severity severity,
+            String description, String photoUri,
+            OnReportCreatedCallback callback) {
+
+        if (reporterId == null || reporterId.isEmpty()) {
+            if (callback != null) callback.onResult(com.um.rainguard.utils.Result.failure("Invalid user session."));
+            return;
+        }
+        if (description == null || description.trim().length() < 10) {
+            if (callback != null) callback.onResult(com.um.rainguard.utils.Result.failure("Description must contain at least 10 characters."));
+            return;
+        }
+
         long now = System.currentTimeMillis();
 
         Report report = new Report();
         report.reporterId = reporterId;
-        report.locationName = locationName;
-        report.zone = zone;
-        report.category = category;
-        report.severity = severity;
-        report.description = description;
+        report.locationName = locationName != null ? locationName : "";
+        report.zone = zone != null && !zone.isEmpty() ? zone : UIUtils.zoneForPlace(locationName);
+        report.latitude = latitude;
+        report.longitude = longitude;
+        report.category = category != null ? category : ReportCategory.OTHER;
+        report.severity = severity != null ? severity : Severity.MEDIUM;
+        report.description = description.trim();
         report.photoUri = photoUri;
         report.status = ReportStatus.PENDING_AI;
         report.createdAt = now;
         report.updatedAt = now;
 
-        write(() -> {
-            database.reportDao().upsert(report);
-            database.aiTriageDao().upsert(buildTriage(report, now));
-            database.reportDao().updateStatus(report.reportId, ReportStatus.PENDING_MODERATOR, now);
+        RainGuardDatabase.databaseExecutor.execute(() -> {
+            com.um.rainguard.utils.Result<String> result;
+            try {
+                database.runInTransaction(() -> {
+                    database.reportDao().upsert(report);
+                    triageReportInternal(report, now);
+                });
+                result = com.um.rainguard.utils.Result.success(report.reportId);
+            } catch (Exception e) {
+                android.util.Log.e("ReportRepository", "Error creating report", e);
+                result = com.um.rainguard.utils.Result.failure("Could not save the report. Please try again.");
+            }
+            final com.um.rainguard.utils.Result<String> finalResult = result;
+            if (callback != null) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> callback.onResult(finalResult));
+            }
         });
+    }
+
+    @SuppressWarnings("unchecked")
+    public com.um.rainguard.utils.Result<String> createReport(
+            String reporterId, String locationName, String zone,
+            double latitude, double longitude,
+            ReportCategory category, Severity severity,
+            String description, String photoUri) {
+
+        final com.um.rainguard.utils.Result<String>[] holder = new com.um.rainguard.utils.Result[1];
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+
+        createReport(reporterId, locationName, zone, latitude, longitude, category, severity, description, photoUri,
+                res -> {
+                    holder[0] = res;
+                    latch.countDown();
+                });
+
+        try {
+            latch.await(3, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+        }
+
+        return holder[0] != null ? holder[0] : com.um.rainguard.utils.Result.failure("Timeout saving report.");
+    }
+
+    public void createReport(String reporterId, String locationName, String zone,
+                             ReportCategory category, Severity severity,
+                             String description, String photoUri) {
+        createReport(reporterId, locationName, zone, 0.0, 0.0, category, severity, description, photoUri);
+    }
+
+    /** Module 3: AI triage report function */
+    public void triageReport(Report report) {
+        if (report == null) return;
+        long now = System.currentTimeMillis();
+        write(() -> triageReportInternal(report, now));
+    }
+
+    private void triageReportInternal(Report report, long now) {
+        AiTriage triage;
+        try {
+            triage = buildTriage(report, now);
+        } catch (Exception e) {
+            triage = new AiTriage();
+            triage.reportId = report.reportId;
+            triage.status = AiStatus.FAILED;
+            triage.errorMessage = String.valueOf(e.getMessage());
+            triage.createdAt = now;
+        }
+        database.aiTriageDao().upsert(triage);
+        database.reportDao().updateStatus(report.reportId, ReportStatus.PENDING_MODERATOR, now);
+        report.status = ReportStatus.PENDING_MODERATOR;
     }
 
     public void verify(String reportId, String actorId) {
@@ -408,7 +643,13 @@ public class ReportRepository {
 
     /** Every write runs off the UI thread, and every multi-table write runs in one transaction. */
     private void write(Runnable body) {
-        RainGuardDatabase.databaseExecutor.execute(() -> database.runInTransaction(body));
+        RainGuardDatabase.databaseExecutor.execute(() -> {
+            try {
+                database.runInTransaction(body);
+            } catch (Exception e) {
+                android.util.Log.e("ReportRepository", "Database write transaction error", e);
+            }
+        });
     }
 
     private VerificationLog log(String reportId, String actorId, ReviewAction action,

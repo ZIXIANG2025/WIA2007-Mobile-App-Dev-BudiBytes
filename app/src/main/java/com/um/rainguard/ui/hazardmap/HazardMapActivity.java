@@ -41,7 +41,7 @@ public class HazardMapActivity extends BaseActivity {
         binding = ScreenHazardMapBinding.bind(rootView);
         setupMapUI();
 
-        observe(repository.observeReports(), reports -> updateMapResults());
+        observe(repository.observePublicHazards(), hazards -> updateMapResults());
         updateMapResults();
     }
 
@@ -49,9 +49,11 @@ public class HazardMapActivity extends BaseActivity {
         if (binding == null) return;
 
         setupSpinner(binding.mapZoneSpinner, new String[]{"All", "KK8", "Faculty buildings", "Central campus"});
-        setupSpinner(binding.mapCategorySpinner, new String[]{"All", "Clogged", "Stagnant water", "Overflow", "Sediment"});
+        setupSpinner(binding.mapCategorySpinner, new String[]{
+                "All", "Clogged", "Stagnant water", "Overflow", "Sediment", "Flooded road", "Fallen tree", "Other"
+        });
         setupSpinner(binding.mapRiskSpinner, new String[]{"All", "High", "Medium", "Low"});
-        setupSpinner(binding.mapStatusSpinner, new String[]{"All", "Submitted", "Under Review", "Verified", "In progress", "Resolved"});
+        setupSpinner(binding.mapStatusSpinner, new String[]{"All", "Verified", "In progress"});
 
         AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
             @Override
@@ -127,7 +129,7 @@ public class HazardMapActivity extends BaseActivity {
 
         List<Report> filtered = new ArrayList<>();
         for (Report item : repository.getReports()) {
-            if (item.status == ReportStatus.REJECTED) continue;
+            if (item.status != ReportStatus.VERIFIED && item.status != ReportStatus.IN_PROGRESS) continue;
             if (!"All".equals(zone) && !zoneOf(item).equals(zone)) continue;
             if (!"All".equals(category) && !UIUtils.categoryLabel(item.category).equals(category)) continue;
             if (!"All".equals(risk) && !UIUtils.riskLabel(item.severity).equals(risk)) continue;
@@ -146,6 +148,14 @@ public class HazardMapActivity extends BaseActivity {
                 addReportCardToResults(item);
             }
         }
+    }
+
+    public void startReportAtLocation(double latitude, double longitude, String placeName) {
+        android.os.Bundle extras = new android.os.Bundle();
+        extras.putDouble("extra_latitude", latitude);
+        extras.putDouble("extra_longitude", longitude);
+        extras.putString("extra_zone", UIUtils.zoneForPlace(placeName));
+        NavigationHelper.navigateTo(this, role, userEmail, "report", null, currentPage, extras);
     }
 
     /** The zone is a column now, so no guessing from the place name. */

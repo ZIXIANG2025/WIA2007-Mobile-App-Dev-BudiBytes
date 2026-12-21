@@ -39,8 +39,11 @@ public class MyReportsActivity extends BaseActivity {
         binding = ScreenMyReportsBinding.bind(rootView);
         setupReportsUI();
 
-        observe(repository.observeReports(), reports -> updateTableResults());
-        updateTableResults();
+        observe(repository.observeReports(), reports -> updateTableResults(null));
+        if (!isManagement) {
+            observe(repository.getMyReports(userId), reports -> updateTableResults(reports));
+        }
+        updateTableResults(null);
     }
 
     protected void setupReportsUI() {
@@ -52,7 +55,9 @@ public class MyReportsActivity extends BaseActivity {
         setupSpinner(binding.reportsStatusSpinner, new String[]{
                 "All", "Submitted", "Under Review", "Verified", "Rejected", "In progress", "Resolved"
         });
-        setupSpinner(binding.reportsCategorySpinner, new String[]{"All", "Clogged", "Stagnant water", "Overflow", "Sediment"});
+        setupSpinner(binding.reportsCategorySpinner, new String[]{
+                "All", "Clogged", "Stagnant water", "Overflow", "Sediment", "Flooded road", "Fallen tree", "Other"
+        });
         setupSpinner(binding.reportsRiskSpinner, new String[]{"All", "High", "Medium", "Low"});
 
         TextWatcher textWatcher = new TextWatcher() {
@@ -62,7 +67,7 @@ public class MyReportsActivity extends BaseActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                updateTableResults();
+                updateTableResults(null);
             }
 
             @Override
@@ -76,7 +81,7 @@ public class MyReportsActivity extends BaseActivity {
         AdapterView.OnItemSelectedListener spinnerListener = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                updateTableResults();
+                updateTableResults(null);
             }
 
             @Override
@@ -96,6 +101,10 @@ public class MyReportsActivity extends BaseActivity {
     }
 
     protected void updateTableResults() {
+        updateTableResults(null);
+    }
+
+    protected void updateTableResults(List<Report> currentReports) {
         if (binding == null || binding.reportsStatusSpinner.getSelectedItem() == null) return;
 
         String query = binding.reportsSearchInput.getText().toString();
@@ -104,7 +113,7 @@ public class MyReportsActivity extends BaseActivity {
         String risk = binding.reportsRiskSpinner.getSelectedItem().toString();
         String day = binding.reportsDateInput.getText().toString().trim();
 
-        List<Report> matches = repository.visibleReports(isManagement, userId, query, status, category, risk, day);
+        List<Report> matches = repository.visibleReports(currentReports, isManagement, userId, query, status, category, risk, day);
 
         binding.reportsHeaderSubtitle.setText(matches.size() + " reports · " +
                 (isManagement ? "Review, verify and coordinate a response" : "Updates from the maintenance team"));

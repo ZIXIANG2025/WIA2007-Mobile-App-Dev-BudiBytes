@@ -81,6 +81,10 @@ public class NavigationHelper {
     }
 
     public static void navigateTo(Context context, String role, String email, String targetPage, String reportId, String originPage) {
+        navigateTo(context, role, email, targetPage, reportId, originPage, null);
+    }
+
+    public static void navigateTo(Context context, String role, String email, String targetPage, String reportId, String originPage, android.os.Bundle extras) {
         Class<?> targetClass = getScreenClass(targetPage);
         Intent intent = new Intent(context, targetClass);
         intent.putExtra(Constants.EXTRA_ROLE, role);
@@ -89,6 +93,9 @@ public class NavigationHelper {
         intent.putExtra(Constants.EXTRA_RETURN_PAGE, originPage);
         if (reportId != null) {
             intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
+        }
+        if (extras != null) {
+            intent.putExtras(extras);
         }
         context.startActivity(intent);
     }
