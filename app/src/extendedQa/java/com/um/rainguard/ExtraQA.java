@@ -58,7 +58,7 @@ public class ExtraQA {
     }
 
     String submit(String desc) {
-        String id =
+        Result<String> result =
                 repo.createReport(
                         student,
                         "Main Library",
@@ -67,6 +67,9 @@ public class ExtraQA {
                         Severity.LOW,
                         desc,
                         null);
+        assertTrue(result.getErrorMessage(), result.isSuccess());
+        String id = result.getData();
+        assertNotNull("Successful submission must include a report ID", id);
         for (int j = 0; j < 320; j++) {
             Report r = db.reportDao().getById(id);
             if (r != null && r.status == ReportStatus.PENDING_MODERATOR) return id;
