@@ -94,9 +94,9 @@ docs/                   the five documents above, plus assets/
 ```
 
 Room checks every `@Query` against the schema at compile time, so a green compile catches the most
-common data-layer mistake. There are **no real tests yet** — only the two generated templates
-(`ExampleUnitTest`, `ExampleInstrumentedTest`) — so running the app is still your job. If you add a
-test, say in the pull request what it covers.
+common data-layer mistake. Run `./gradlew :app:testDebugUnitTest` for the JVM suite. See
+[validation](qa-devops-deliverables/validation.md) for the instrumented Room, UI and triage tests,
+the Windows runner and its evidence. The device tests expect a disposable, freshly seeded emulator.
 
 ## Working with AI tools
 

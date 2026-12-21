@@ -2,7 +2,9 @@ package com.um.rainguard.database;
 
 import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.data.model.Severity;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -16,7 +18,7 @@ import java.util.List;
 public interface ReportDao {
 
     /** The ONLY columns the public map may read. reporterId is deliberately not here. */
-    String PUBLIC_COLUMNS = "reportId, category, severity, description, photoUri, latitude, longitude, "
+    String PUBLIC_COLUMNS = "reportId, category, severity, description, photoUri, latitude, longitude, pinX, pinY, "
             + "locationName, zone, status, createdAt, stillThereCount, clearedCount";
 
     /**
@@ -38,6 +40,13 @@ public interface ReportDao {
     @Query("SELECT * FROM reports WHERE reportId = :reportId")
     LiveData<Report> observeById(String reportId);
 
+    @Query("SELECT * FROM reports WHERE reportId != :reportId "
+            + "AND category = :category AND status != :excludedStatus "
+            + "AND (LOWER(locationName) = LOWER(:locationName) OR zone = :zone) "
+            + "ORDER BY createdAt DESC")
+    List<Report> findPotentialDuplicates(String reportId, ReportCategory category,
+                                        ReportStatus excludedStatus, String locationName, String zone);
+
     @Query("SELECT COUNT(*) FROM reports")
     int count();
 
@@ -58,6 +67,10 @@ public interface ReportDao {
             + "WHERE reportId = :reportId AND status IN ('VERIFIED','IN_PROGRESS')")
     HazardPublic getPublicHazard(String reportId);
 
+    // Closed reports contribute only an aggregate, never a public detail row.
+    @Query("SELECT COUNT(*) FROM reports WHERE status = 'RESOLVED'")
+    LiveData<Integer> observeResolvedCount();
+
     // Module 4: admin queue + "All Reports"
     @Query("SELECT * FROM reports WHERE status = 'PENDING_MODERATOR' ORDER BY createdAt ASC")
     LiveData<List<Report>> observeReviewQueue();
@@ -67,6 +80,9 @@ public interface ReportDao {
 
     @Query("UPDATE reports SET status = :status, updatedAt = :now WHERE reportId = :reportId")
     void updateStatus(String reportId, ReportStatus status, long now);
+
+    @Query("UPDATE reports SET severity = :severity, updatedAt = :now WHERE reportId = :reportId")
+    void updateSeverity(String reportId, Severity severity, long now);
 
     @Query("UPDATE reports SET updatedAt = :now WHERE reportId = :reportId")
     void touch(String reportId, long now);

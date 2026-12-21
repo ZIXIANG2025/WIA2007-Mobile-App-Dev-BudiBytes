@@ -137,7 +137,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="CAMPUS DRAINAGE"
+                android:text="UM CAMPUS  /  SCHEMATIC"
                 android:textColor="#64748B"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -145,7 +145,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Hotspot map"
+                android:text="Active hazards"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -216,51 +216,26 @@
                         android:textSize="13sp" />
 
                     <TextView
-                        android:id="@+id/pill_resolved"
+                        android:id="@+id/pill_progress"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
                         android:background="@drawable/card_background"
                         android:paddingHorizontal="16dp"
                         android:paddingVertical="8dp"
-                        android:text="Resolved"
+                        android:text="In progress"
                         android:textColor="#0F172A"
                         android:textSize="13sp" />
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- Scroll Track Line -->
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="14dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="◄"
-                    android:textColor="#94A3B8"
-                    android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="6dp"
-                    android:layout_marginHorizontal="6dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/secondary_button_background" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="►"
-                    android:textColor="#94A3B8"
-                    android:textSize="10sp"
-                    tools:ignore="HardcodedText" />
-            </LinearLayout>
+                android:layout_marginVertical="10dp"
+                android:text="Tap a pin for details or a blank spot to report nearby."
+                android:textSize="13sp"
+                android:textColor="#405D69" />
 
             <!-- Map View Container -->
             <FrameLayout
@@ -279,7 +254,7 @@
                 android:id="@+id/map_empty_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No hazards match these filters."
+                android:text="No active hazards"
                 android:textColor="#667986"
                 android:textSize="14sp"
                 android:visibility="gone" />

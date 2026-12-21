@@ -1,27 +1,39 @@
 package com.um.rainguard.ui.report;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
+import androidx.annotation.NonNull;
+
 import com.um.rainguard.R;
+import com.um.rainguard.data.model.AiStatus;
+import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
+import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.Severity;
+import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.databinding.ScreenReportSubmissionBinding;
 import com.um.rainguard.ui.base.BaseActivity;
+import com.um.rainguard.ui.hazardmap.CampusMap;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
-import com.um.rainguard.utils.Result;
 import com.um.rainguard.utils.UIUtils;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ReportSubmissionActivity extends BaseActivity {
     private ScreenReportSubmissionBinding binding;
     private Uri selectedPhoto;
     private Report activeSimilarReport;
+    private boolean submissionConfirmationShown;
 
     private double inputLatitude = 0.0;
     private double inputLongitude = 0.0;
@@ -45,7 +57,7 @@ public class ReportSubmissionActivity extends BaseActivity {
         binding = ScreenReportSubmissionBinding.bind(rootView);
         readIntentExtras();
         setupReportFormUI();
-        observe(repository.observeReports(), r -> checkSimilarReport());
+        observe(repository.observeReports(), reports -> checkSimilarReport());
     }
 
     private void readIntentExtras() {
@@ -58,7 +70,7 @@ public class ReportSubmissionActivity extends BaseActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(android.os.Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (selectedPhoto != null) {
             outState.putString("key_selected_photo", selectedPhoto.toString());
@@ -66,16 +78,16 @@ public class ReportSubmissionActivity extends BaseActivity {
     }
 
     @Override
-    protected void onRestoreInstanceState(android.os.Bundle savedInstanceState) {
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        if (savedInstanceState != null) {
-            String photoStr = savedInstanceState.getString("key_selected_photo");
-            if (photoStr != null && !photoStr.isEmpty()) {
-                selectedPhoto = Uri.parse(photoStr);
-                if (binding != null) {
-                    binding.btnChoosePhoto.setText("Photo selected · " + (selectedPhoto.getLastPathSegment() != null ? selectedPhoto.getLastPathSegment() : "image"));
-                    binding.btnRemovePhoto.setVisibility(View.VISIBLE);
-                }
+        String photoStr = savedInstanceState.getString("key_selected_photo");
+        if (photoStr != null && !photoStr.isEmpty()) {
+            selectedPhoto = Uri.parse(photoStr);
+            if (binding != null) {
+                String label = selectedPhoto.getLastPathSegment() != null
+                        ? selectedPhoto.getLastPathSegment() : "image";
+                binding.btnChoosePhoto.setText("Photo selected · " + label);
+                binding.btnRemovePhoto.setVisibility(View.VISIBLE);
             }
         }
     }
@@ -83,17 +95,19 @@ public class ReportSubmissionActivity extends BaseActivity {
     private void setupReportFormUI() {
         if (binding == null) return;
 
-        setupSpinner(binding.placeSpinner, new String[]{
-                "Faculty of Engineering, Block A", "KK8 walkway to bus stop",
-                "Main Library back entrance", "Rimba Ilmu car park",
-                "Dewan Tunku Canselor side drain"
-        });
+        List<String> places = new ArrayList<>();
+        for (CampusMap.Site site : CampusMap.SITES) places.add(site.name);
+        String selected = getIntent().getStringExtra("place");
+        if (selected != null && !places.contains(selected)) places.add(selected);
+        setupSpinner(binding.placeSpinner, places.toArray(new String[0]));
+        if (selected != null) binding.placeSpinner.setSelection(places.indexOf(selected));
 
-        setupSpinner(binding.categorySpinner, new String[]{
-                "Clogged", "Stagnant water", "Overflow", "Sediment", "Flooded road", "Fallen tree", "Other"
-        });
+        List<String> categories = new ArrayList<>();
+        for (ReportCategory c : ReportCategory.values()) categories.add(UIUtils.categoryLabel(c));
+        setupSpinner(binding.categorySpinner, categories.toArray(new String[0]));
         setupSpinner(binding.riskSpinner, new String[]{"Medium", "Low", "High"});
 
+        binding.activeReportBox.setVisibility(View.GONE);
         AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -104,27 +118,26 @@ public class ReportSubmissionActivity extends BaseActivity {
             public void onNothingSelected(AdapterView<?> parent) {
             }
         };
-
         binding.placeSpinner.setOnItemSelectedListener(listener);
         binding.categorySpinner.setOnItemSelectedListener(listener);
 
-        binding.btnConfirmExisting.setOnClickListener(v -> {
-            if (activeSimilarReport != null) {
-                int count = repository.confirmStillThere(activeSimilarReport.reportId, !isAdmin(), userId);
-                if (count == -2) {
-                    showToast("You have already recorded your vote for this hazard.");
-                } else {
-                    showToast("Existing report confirmed (Count: " + count + "). View updates in My Reports.");
-                }
-            } else {
-                showToast("No similar open report.");
-            }
-            NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
-            finish();
-        });
-
         binding.btnContinueNew.setOnClickListener(v -> {
             binding.activeReportBox.setVisibility(View.GONE);
+            binding.descriptionInput.requestFocus();
+        });
+
+        binding.btnConfirmExisting.setOnClickListener(v -> {
+            if (activeSimilarReport == null) return;
+            int count = repository.confirmStillThere(activeSimilarReport.reportId, !isAdmin(), userId);
+            if (count == -2) {
+                showToast("You have already recorded your vote for this hazard.");
+            } else if (count == -1) {
+                showToast("Campus users only.");
+            } else {
+                showToast("Existing report confirmed.");
+            }
+            NavigationHelper.navigateTo(this, role, userEmail, "map", null, "report");
+            finish();
         });
 
         binding.btnChoosePhoto.setOnClickListener(v -> {
@@ -141,28 +154,29 @@ public class ReportSubmissionActivity extends BaseActivity {
         });
 
         binding.btnSubmitReport.setOnClickListener(v -> submitReportForm());
-
         checkSimilarReport();
     }
 
     private void checkSimilarReport() {
-        if (binding == null || binding.placeSpinner.getSelectedItem() == null || binding.categorySpinner.getSelectedItem() == null) {
+        if (binding == null
+                || binding.placeSpinner.getSelectedItem() == null
+                || binding.categorySpinner.getSelectedItem() == null) {
             return;
         }
 
-        String place = binding.placeSpinner.getSelectedItem().toString();
-        ReportCategory category = UIUtils.categoryFromLabel(binding.categorySpinner.getSelectedItem().toString());
+        String place = String.valueOf(binding.placeSpinner.getSelectedItem());
+        ReportCategory category = UIUtils.categoryFromLabel(
+                String.valueOf(binding.categorySpinner.getSelectedItem()));
 
         activeSimilarReport = repository.findSimilarReport(place, category);
         if (activeSimilarReport != null) {
             binding.activeReportBox.setVisibility(View.VISIBLE);
-            binding.activeReportTitle.setText("Similar active report: " + UIUtils.reportCode(activeSimilarReport.reportId));
+            binding.activeReportTitle.setText(
+                    "Similar active report: " + UIUtils.reportCode(activeSimilarReport.reportId));
             boolean isOwnReport = userId != null && userId.equals(activeSimilarReport.reporterId);
             binding.activeReportSubtitle.setText(activeSimilarReport.locationName + " · "
                     + UIUtils.categoryLabel(activeSimilarReport.category) + " · "
                     + (isOwnReport ? "You filed this report" : UIUtils.statusLabel(activeSimilarReport.status)));
-            binding.btnConfirmExisting.setVisibility(View.VISIBLE);
-            binding.btnConfirmExisting.setText("Confirm existing report");
         } else {
             binding.activeReportBox.setVisibility(View.GONE);
         }
@@ -186,36 +200,84 @@ public class ReportSubmissionActivity extends BaseActivity {
             return;
         }
 
-        binding.btnSubmitReport.setEnabled(false);
-        binding.btnSubmitReport.setText("Submitting report...");
-
         String place = binding.placeSpinner.getSelectedItem().toString();
         String categoryLabel = binding.categorySpinner.getSelectedItem().toString();
         String riskLabel = binding.riskSpinner.getSelectedItem().toString();
 
         ReportCategory category = UIUtils.categoryFromLabel(categoryLabel);
         Severity severity = UIUtils.severityFromLabel(riskLabel);
-        String zone = prefilledZone != null ? prefilledZone : UIUtils.zoneForPlace(place);
+        String zone = prefilledZone != null && !prefilledZone.isEmpty()
+                ? prefilledZone : UIUtils.zoneForPlace(place);
         String photoUri = selectedPhoto == null ? null : selectedPhoto.toString();
 
-        double latitude = (inputLatitude != 0.0) ? inputLatitude : UIUtils.latForPlace(place);
-        double longitude = (inputLongitude != 0.0) ? inputLongitude : UIUtils.lngForPlace(place);
+        Float x = null;
+        Float y = null;
+        double lat = inputLatitude;
+        double lon = inputLongitude;
 
-        repository.createReport(
-                userId, place, zone, latitude, longitude, category, severity, details, photoUri,
-                result -> {
-                    if (result.isSuccess()) {
-                        selectedPhoto = null;
-                        showToast("Report submitted successfully. Awaiting administrator review.");
-                        NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
-                        finish();
-                    } else {
-                        binding.btnSubmitReport.setEnabled(true);
-                        binding.btnSubmitReport.setText("＋  Submit report");
-                        binding.descriptionInput.setError(result.getError());
-                        showToast("Submission failed: " + result.getError());
-                    }
-                });
+        for (CampusMap.Site site : CampusMap.SITES) {
+            if (site.name.equals(place)) {
+                x = site.x;
+                y = site.y;
+                zone = site.zone;
+                break;
+            }
+        }
+
+        Intent launch = getIntent();
+        if (place.equals(launch.getStringExtra("place"))) {
+            String suppliedZone = launch.getStringExtra("zone");
+            if (suppliedZone != null && !suppliedZone.isEmpty()) zone = suppliedZone;
+            if (launch.hasExtra("pinX") && launch.hasExtra("pinY")) {
+                x = launch.getFloatExtra("pinX", 0);
+                y = launch.getFloatExtra("pinY", 0);
+            }
+            lat = launch.getDoubleExtra("latitude", lat);
+            lon = launch.getDoubleExtra("longitude", lon);
+        }
+        if (lat == 0.0 && lon == 0.0) {
+            lat = UIUtils.latForPlace(place);
+            lon = UIUtils.lngForPlace(place);
+        }
+
+        Result<String> result = repository.createReport(
+                userId, place, zone, category, severity, details, photoUri, x, y, lat, lon);
+        if (!result.isSuccess() || result.getData() == null) {
+            String error = result.getErrorMessage() != null
+                    ? result.getErrorMessage() : "Unable to submit report.";
+            binding.descriptionInput.setError(error);
+            showToast(error);
+            return;
+        }
+
+        selectedPhoto = null;
+        binding.btnRemovePhoto.setVisibility(View.GONE);
+        binding.btnSubmitReport.setEnabled(false);
+        showToast("Report submitted. Preparing safety advice.");
+        observe(repository.getAiSuggestion(result.getData(), UserRole.STUDENT),
+                this::showSubmissionConfirmation);
+    }
+
+    private void showSubmissionConfirmation(AiTriage suggestion) {
+        if (submissionConfirmationShown || suggestion == null) return;
+        submissionConfirmationShown = true;
+
+        String advice = suggestion.status == AiStatus.SUCCESS
+                && suggestion.safetyAdviceGenerated != null
+                && !suggestion.safetyAdviceGenerated.trim().isEmpty()
+                ? suggestion.safetyAdviceGenerated
+                : "AI unavailable, manual review";
+        new AlertDialog.Builder(this)
+                .setTitle("Report submitted")
+                .setMessage("Your report has been sent for administrator review.\n"
+                        + "Reference: " + UIUtils.reportCode(suggestion.reportId)
+                        + "\n\nSafety advice\n" + advice)
+                .setPositiveButton("Continue", (dialog, which) -> {
+                    NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
+                    finish();
+                })
+                .setCancelable(false)
+                .show();
     }
 
     @Override
@@ -227,10 +289,12 @@ public class ReportSubmissionActivity extends BaseActivity {
         if (requestCode == Constants.REQUEST_REPORT_PHOTO) {
             Uri uri = data.getData();
             Result<Uri> photoResult = repository.uploadPhoto(this, uri);
-            if (photoResult.isSuccess()) {
+            if (photoResult.isSuccess() && photoResult.getData() != null) {
                 selectedPhoto = photoResult.getData();
                 if (binding != null) {
-                    binding.btnChoosePhoto.setText("Photo selected · " + (selectedPhoto.getLastPathSegment() != null ? selectedPhoto.getLastPathSegment() : "image"));
+                    String label = selectedPhoto.getLastPathSegment() != null
+                            ? selectedPhoto.getLastPathSegment() : "image";
+                    binding.btnChoosePhoto.setText("Photo selected · " + label);
                     binding.btnRemovePhoto.setVisibility(View.VISIBLE);
                 }
             } else {
@@ -239,7 +303,7 @@ public class ReportSubmissionActivity extends BaseActivity {
                     binding.btnChoosePhoto.setText("Choose File  No file chosen");
                     binding.btnRemovePhoto.setVisibility(View.GONE);
                 }
-                showToast("Photo upload error: " + photoResult.getError());
+                showToast("Photo upload error: " + photoResult.getErrorMessage());
             }
         }
     }

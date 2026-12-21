@@ -264,7 +264,7 @@ Each callback gets one page with the same structure (template in §10.1). This s
 | My reports / All reports | search text, 3 spinner selections, date filter, scroll position |
 | Admin dashboard | search text, 3 spinner selections, date filter, table scroll position |
 | Hazard map | 4 spinner selections, selected pill, map state |
-| Report submission | 3 spinner selections, description text (the most costly loss), chosen photo URI and button label |
+| Report submission | `selectedPhoto` URI + remove button are now saved and restored via `onSaveInstanceState` / `onRestoreInstanceState` (`key_selected_photo`), while View IDs preserve spinner/EditText state across rotation |
 | Report details | scroll position, generated summary text (persisted, so recoverable), open dialog |
 | Settings / notifications / tasks / analytics / risk | scroll position, spinner selection (tasks) |
 
@@ -276,7 +276,7 @@ Each callback gets one page with the same structure (template in §10.1). This s
 
 **Current state.** Two implementations, both for `Intent.ACTION_OPEN_DOCUMENT` (SAF):
 
-* `ReportSubmissionActivity` — `REQUEST_REPORT_PHOTO` (1001): stores `selectedPhoto`, updates `btnChoosePhoto` text.
+* `ReportSubmissionActivity` — `REQUEST_REPORT_PHOTO` (1001): validates the chosen URI through `ReportRepository.uploadPhoto` (image MIME, ≤ 2 MB stream read, decoded bitmap bounds, persistable read URI permission), stores `selectedPhoto`, updates `btnChoosePhoto` text, and reveals `btnRemovePhoto`.
 * `ReportDetailsActivity` — `REQUEST_COMPLETION_PHOTO` (1002): stores `completionPhotoUri`, appends a history entry, persists, re-renders.
 
 **What to document.**
@@ -624,3 +624,7 @@ In Android Studio: **Logcat** filtered on `ActivityTaskManager` and `rainguard`;
 * Android Developers — *Activity Result APIs*: <https://developer.android.com/training/basics/intents/result>
 * Android Developers — *Handle configuration changes*: <https://developer.android.com/guide/topics/resources/runtime-changes>
 * `android/skills` — task-oriented agent skills (used as background context for Android conventions; no lifecycle reference skill is included in that repository, so this plan is grounded in the source above and the official docs).
+
+## Campus map implementation, 21 December 2026
+
+Public map and Home observers are lifecycle-aware. A detail dialog stops observing on dismissal. Filter selection survives Activity recreation using view state. Map coordinates travel in intent extras. See CampusFlowTest.mapFilterRestoreAndClear and newVerificationAppearsThenResolutionRemovesIt.

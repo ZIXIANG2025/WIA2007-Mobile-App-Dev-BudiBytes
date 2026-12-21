@@ -23,10 +23,10 @@
 | Screen layout files | 14 | 12 in use + 2 unused wrappers |
 | Reusable layouts (header, items, overlays) | 12 | 1 header include, 7 item layouts, 4 overlays (2 dialogs, 1 bottom sheet, 1 popup) |
 | Total layout files | 26 | 14 + 12 |
-| Total XML elements | 538 | Including roots and `<include>` tags |
-| Declared IDs | 251 | `@+id/...` |
+| Total XML elements | 539 | Including roots and `<include>` tags |
+| Declared IDs | 258 | `@+id/...` |
 | `LinearLayout` instances | 165 (31%) | The only layout manager used for structure |
-| `TextView` instances | 239 (44%) | Most UI is text, not widgets |
+| `TextView` instances | 240 (44%) | Most UI is text, not widgets |
 | `ConstraintLayout` instances | **0** | Dependency is declared but never used |
 | Max nesting depth | **6** (root = 0) | `screen_dashboard`, `screen_admin_dashboard`, `screen_my_reports` |
 | Largest file | `screen_risk_overview.xml` | 64 elements, 498 lines |
@@ -267,18 +267,18 @@ The screen is a **two-state form**: `role_selection` and `login_form` are swappe
 | Layout | Inflated by | Root | Depth | Elements | IDs | Notes |
 |---|---|---|---|---|---|---|
 | `screen_sign_in.xml` | `MainActivity` | `ScrollView` | 5 | 39 | 11 | Only screen without the template; 2-state form; banner is a JPEG in `drawable-nodpi` |
-| `screen_dashboard.xml` | `DashboardActivity` (student), `CampusHomeActivity` | `LinearLayout` | 6 | 55 | 29 | Header duplicated inline; negative-margin card; `tools:context` wrong package |
+| `screen_dashboard.xml` | `DashboardActivity` (student), `CampusHomeActivity` | `LinearLayout` | 6 | 55 | 31 | Role-filtered dynamic AI Incident Brief; header duplicate, negative margin and wrong `tools:context` remain |
 | `screen_admin_dashboard.xml` | `DashboardActivity` (admin) | `LinearLayout` | 6 | 59 | 27 | 6 stat cards in 3 rows; 3 spinners; wide `HorizontalScrollView` table |
 | `screen_my_reports.xml` | `MyReportsActivity`, `AllReportsActivity` | `LinearLayout` | 6 | 27 | 15 | 4 filters + scrollable table; used by two Activities |
 | `screen_all_reports.xml` | — (unused) | `FrameLayout` | 1 | 2 | 0 | Wraps `screen_my_reports`; dead |
 | `screen_campus_home.xml` | — (unused) | `FrameLayout` | 1 | 2 | 0 | Wraps `screen_dashboard`; dead |
-| `screen_report_details.xml` | `ReportDetailsActivity` | `LinearLayout` | 5 | 58 | 36 | Densest control surface: 10 buttons, visibility driven by role × status |
+| `screen_report_details.xml` | `ReportDetailsActivity` | `LinearLayout` | 5 | 59 | 41 | AI review, persisted duplicates, severity override with required reason; actions remain role/status driven |
 | `screen_hazard_map.xml` | `HazardMapActivity` | `LinearLayout` | 5 | 37 | 20 | 4 spinners, pill strip, custom `MapSketchView` |
-| `screen_report_submission.xml` | `ReportSubmissionActivity` | `LinearLayout` | 4 | 25 | 16 | 3 spinners, multiline `EditText`, duplicate-report box |
-| `screen_risk_overview.xml` | `RiskOverviewActivity` | `LinearLayout` | 5 | 64 | 6 | Largest file: 3 hand-written cards × 3 `ProgressBar`s |
+| `screen_report_submission.xml` | `ReportSubmissionActivity` | `LinearLayout` | 4 | 27 | 17 | 3 spinners, multiline `EditText`, duplicate-report box, optional photo + remove button |
+| `screen_risk_overview.xml` | `RiskOverviewActivity` | `LinearLayout` | 5 | 17 | 9 | Rainfall outlook banner + dynamic `item_hotspot_risk_card` and active risk report containers |
 | `screen_maintenance_tasks.xml` | `MaintenanceTasksActivity` | `LinearLayout` | 3 | 10 | 8 | 1 spinner + container; simplest workspace |
 | `screen_analytics.xml` | `AnalyticsActivity` | `LinearLayout` | 4 | 23 | 8 | Half static (3 hotspot cards), half built in code (breakdown rows) |
-| `screen_notifications.xml` | `NotificationsActivity` | `LinearLayout` | 5 | 15 | 7 | Static warning card + item container |
+| `screen_notifications.xml` | `NotificationsActivity` | `LinearLayout` | 4 | 15 | 10 | Admin "+ Alert" button, live active campus alerts container (`item_alert_card`), and report updates container |
 | `screen_settings.xml` | `SettingsActivity` | `LinearLayout` | 4 | 19 | 9 | 3 read-only rows + 2 buttons |
 
 ### 5.2 Reusable and overlay layouts
@@ -291,10 +291,13 @@ The screen is a **two-state form**: `role_selection` and `login_form` are swappe
 | `item_risk_report_card.xml` | list item | `LinearLayout` | 3 | 10 | 5 | Risk overview |
 | `item_task_card.xml` | list item | `LinearLayout` | 1 | 5 | 4 | Maintenance tasks |
 | `item_notification_card.xml` | list item | `LinearLayout` | 3 | 6 | 3 | Notifications |
+| `item_alert_card.xml` | list item | `LinearLayout` | 3 | 11 | 7 | Notifications (active campus alerts) |
+| `item_hotspot_risk_card.xml` | list item | `LinearLayout` | 2 | 17 | 9 | Risk overview (dynamic hotspot cards from `RiskOverview`) |
 | `item_activity_entry.xml` | list item | `LinearLayout` | 2 | 5 | 2 | Admin dashboard, analytics |
 | `item_history_entry.xml` | timeline row | `LinearLayout` | 2 | 5 | 2 | Report details |
 | `dialog_navigation_menu.xml` | `AlertDialog` content | `LinearLayout` | 3 | 10 | 5 | `BaseActivity.showNavigationMenu()` |
 | `dialog_admin_action.xml` | `AlertDialog` content | `LinearLayout` | 1 | 7 | 6 | `ReportDetailsActivity.showActionDialog()` |
+| `dialog_create_alert.xml` | `AlertDialog` content | `ScrollView` | 2 | 14 | 6 | `NotificationsActivity.showCreateAlertDialog()` (Admin only) |
 | `bottom_sheet_preferences.xml` | `BottomSheetDialog` content | `LinearLayout` | 3 | 19 | 6 | `BaseActivity.showPreferencesBottomSheet()` |
 | `popup_profile.xml` | `PopupWindow` content | `LinearLayout` | 1 | 4 | 3 | `BaseActivity.showProfileBubble()` |
 
@@ -331,7 +334,7 @@ LinearLayout @+id/main_root_container          vertical · background
 │     │  ├─ LinearLayout @+id/stat_open_card        → TextView @+id/stat_open_count
 │     │  ├─ LinearLayout @+id/stat_progress_card    → TextView @+id/stat_progress_count
 │     │  └─ LinearLayout @+id/stat_resolved_card    → TextView @+id/stat_resolved_count
-│     ├─ LinearLayout                          AI brief card (title + body + footnote)
+│     ├─ LinearLayout                          AI brief card (title + @+id/dash_ai_brief_text + @+id/dash_ai_brief_footnote)
 │     ├─ LinearLayout @+id/dash_action_card    amber, horizontal: 📷 + title/subtitle + ›
 │     ├─ LinearLayout horizontal               "Nearby reports" + @+id/dash_view_map_link
 │     └─ LinearLayout @+id/nearby_reports_container   ← item_report_card added here
@@ -413,14 +416,21 @@ page_content
 ├─ LinearLayout @+id/detail_photo_container         ← ImageViews added in code
 ├─ View 1dp divider
 ├─ LinearLayout @+id/detail_safety_advice_card      warning bg + 4dp strip
+│  └─ TextView @+id/detail_safety_advice_text        shared advice banner (or manual-review fallback)
 ├─ View 1dp divider
 ├─ LinearLayout @+id/detail_maintenance_container   gone → team + task pill
 ├─ TextView  "Report history & updates"
-├─ LinearLayout @+id/detail_history_container       ← item_history_entry × N
+├─ LinearLayout @+id/detail_history_container       ← item_history_entry × N; non-admins omit OVERRIDE_AI rows
 ├─ LinearLayout @+id/detail_community_section       student only
 │  └─ Button @+id/btn_detail_still_there · @+id/btn_detail_cleared
 └─ LinearLayout @+id/detail_admin_section           gone / admin only
-   ├─ LinearLayout @+id/detail_admin_summary_card   AI summary + @+id/btn_generate_summary
+   ├─ LinearLayout @+id/detail_admin_summary_card   status, summary, category/severity/confidence and action
+   │  ├─ TextView @+id/detail_ai_status_text
+   │  ├─ TextView @+id/detail_ai_summary_text
+   │  ├─ Button @+id/btn_override_severity            opens severity + required-reason dialog
+   │  ├─ TextView @+id/detail_suggested_risk_text
+   │  ├─ TextView @+id/detail_ai_action_text
+   │  └─ TextView @+id/detail_ai_override_text       gone until an override exists
    ├─ LinearLayout @+id/detail_duplicate_box        gone unless duplicates found
    │  └─ LinearLayout @+id/detail_duplicates_container  ← TextViews in code
    ├─ TextView "Administrator actions" 17sp bold
@@ -461,7 +471,7 @@ page_content
 
 ```
 page_content
-├─ TextView "Report a drainage issue" 22sp
+├─ TextView "Report a campus hazard" 22sp
 ├─ View 10dp
 ├─ TextView "Campus location" + Spinner @+id/place_spinner
 ├─ TextView "Hazard category" + Spinner @+id/category_spinner
@@ -473,11 +483,14 @@ page_content
 │  └─ Button   @+id/btn_continue_new
 ├─ TextView "Description" + EditText @+id/description_input  minLines=4
 ├─ TextView "Report photo (optional)"
-├─ Button   @+id/btn_choose_photo  start|center, 44dp
+├─ LinearLayout vertical
+│  ├─ Button @+id/btn_choose_photo  start|center, 44dp
+│  └─ Button @+id/btn_remove_photo  36dp, gone until a valid photo is selected
 └─ Button   @+id/btn_submit_report
 ```
 
 Label + control pairs are separate siblings in a vertical `LinearLayout`; there is no `labelFor` association and no wrapper group, which is why accessibility services cannot connect the label to its `Spinner`.
+After submission, `ReportSubmissionActivity` keeps the report reference and shows an `AlertDialog` confirmation with only the generated safety advice, or "AI unavailable, manual review".
 
 ### 6.7 Risk overview
 
@@ -734,11 +747,11 @@ The unused `IncludeWorkspaceHeaderBinding.workspaceHeader` field is a symptom of
 | `screen_my_reports` | 6 | 27 | 7 | 10 | 0 | 2 | 15 |
 | `screen_notifications` | 5 | 15 | 7 | 3 | 1 | 2 | 7 |
 | `screen_report_details` | 5 | 58 | 15 | 26 | 10 | 5 | 36 |
-| `screen_report_submission` | 4 | 25 | 4 | 8 | 4 | 3 | 16 |
+| `screen_report_submission` | 4 | 27 | 5 | 8 | 5 | 3 | 17 |
 | `screen_risk_overview` | 5 | 64 | 16 | 29 | 0 | 8 | 6 |
 | `screen_settings` | 4 | 19 | 6 | 7 | 2 | 2 | 9 |
 | `screen_sign_in` | 5 | 39 | 10 | 19 | 4 | 0 | 11 |
-| **Total** | | **538** | **165** | **239** | **29** | **35** | **251** |
+| **Total** | | **540** | **166** | **239** | **30** | **35** | **252** |
 
 ### 15.2 Regenerating the inventory
 
@@ -763,3 +776,7 @@ For the element-type totals, replace the counter with a hashtable keyed on `$n.L
 * Android Developers — *Support different screen sizes* / *Window insets*: <https://developer.android.com/develop/ui/views/layout/insets>
 * Material Design — *Accessibility* (48 dp touch targets, contrast): <https://m3.material.io/foundations/accessible-design>
 * `android/skills` (the repository shared with the task) is a set of task-oriented agent skills organised by domain (`jetpack-compose`, `navigation`, `performance`, `build-system`, …); this document is therefore derived directly from the source tree above rather than from a skill.
+
+## Campus map implementation, 21 December 2026
+
+HazardMapActivity binds four filters and five presets, an offline MapSketchView and public cards. Home and Risk Overview share PublicHazards details. The place spinner accepts a selected pin. The duplicate banner now follows active public reports at the selected place and category. No new Activity is required.

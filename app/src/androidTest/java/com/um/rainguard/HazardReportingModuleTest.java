@@ -1,6 +1,7 @@
 package com.um.rainguard;
 
 import android.content.Context;
+import android.os.SystemClock;
 
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
@@ -11,17 +12,19 @@ import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.ReportDetailsData;
 import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.User;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.repository.ReportRepository;
 import com.um.rainguard.database.RainGuardDatabase;
-import com.um.rainguard.utils.Result;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import java.util.function.BooleanSupplier;
 
 import static org.junit.Assert.*;
 
@@ -66,33 +69,45 @@ public class HazardReportingModuleTest {
         db.close();
     }
 
+    private static void awaitCondition(BooleanSupplier condition) {
+        long deadline = SystemClock.elapsedRealtime() + 5000L;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (condition.getAsBoolean()) return;
+            SystemClock.sleep(50L);
+        }
+        assertTrue("Timed out waiting for Room/LiveData update", condition.getAsBoolean());
+    }
+
     @Test
-    public void testCreateReportValidationAndAutoTriage() throws Exception {
+    public void testCreateReportValidationAndAutoTriage() {
         // Description < 10 chars fails
         Result<String> failResult = repository.createReport(student1Id, "KK8 walkway to bus stop", "KK8",
                 3.1250, 101.6580, ReportCategory.CLOGGED_DRAIN, Severity.HIGH, "Short", null);
         assertFalse(failResult.isSuccess());
-        assertEquals("Description must contain at least 10 characters.", failResult.getError());
+        assertEquals("Description must contain at least 10 characters.", failResult.getErrorMessage());
 
         // Valid submission succeeds and is triaged to PENDING_MODERATOR
         Result<String> successResult = repository.createReport(student1Id, "KK8 walkway to bus stop", "KK8",
                 3.1250, 101.6580, ReportCategory.CLOGGED_DRAIN, Severity.HIGH,
                 "Heavy leaves and mud blocking the main drain pipe.", null);
         assertTrue(successResult.isSuccess());
-        assertNotNull(successResult.getData());
+        String reportId = successResult.getData();
+        assertNotNull(reportId);
 
-        Thread.sleep(150); // Wait for background write transaction to commit
+        awaitCondition(() -> {
+            Report current = db.reportDao().getById(reportId);
+            return current != null && current.status == ReportStatus.PENDING_MODERATOR;
+        });
 
-        Report report = db.reportDao().getById(successResult.getData());
+        Report report = db.reportDao().getById(reportId);
         assertNotNull(report);
         assertEquals(student1Id, report.reporterId);
-        // After createReport and triage, status is PENDING_MODERATOR
         assertEquals(ReportStatus.PENDING_MODERATOR, report.status);
+        assertNotNull(db.aiTriageDao().getByReportId(reportId));
     }
 
     @Test
-    public void testFindSimilarReportDetectsOpenReports() throws Exception {
-        // Open report by student 1
+    public void testFindSimilarReportDetectsOpenReports() {
         Report openReport = new Report();
         openReport.reportId = "rep-open-1";
         openReport.reporterId = student1Id;
@@ -101,16 +116,15 @@ public class HazardReportingModuleTest {
         openReport.status = ReportStatus.PENDING_MODERATOR;
         db.reportDao().upsert(openReport);
 
-        Thread.sleep(150); // Wait for Room LiveData observer to update cachedReports
+        awaitCondition(() -> repository.findReport("rep-open-1") != null);
 
-        // Detects open report for same location and category
         Report similarReport = repository.findSimilarReport("Rimba Ilmu car park", ReportCategory.STAGNANT_WATER);
         assertNotNull(similarReport);
         assertEquals("rep-open-1", similarReport.reportId);
     }
 
     @Test
-    public void testConfirmStillThereAndMarkClearedDoesNotChangeStatus() throws Exception {
+    public void testConfirmStillThereAndMarkClearedDoesNotChangeStatus() {
         Report report = new Report();
         report.reportId = "rep-counts-1";
         report.reporterId = student1Id;
@@ -126,20 +140,26 @@ public class HazardReportingModuleTest {
         int duplicateVote = repository.confirmStillThere(report.reportId, true, student2Id);
         assertEquals(-2, duplicateVote);
 
+        // Admin cannot cast community votes
+        assertEquals(-1, repository.confirmStillThere(report.reportId, false, adminId));
+        assertEquals(-1, repository.markCleared(report.reportId, true, adminId));
+
         int newCleared = repository.markCleared(report.reportId, false, student2Id);
         assertEquals(1, newCleared);
 
-        Thread.sleep(150); // Wait for background write transaction to commit
+        awaitCondition(() -> {
+            Report current = db.reportDao().getById(report.reportId);
+            return current != null && current.stillThereCount == 1 && current.clearedCount == 1;
+        });
 
         Report updated = db.reportDao().getById(report.reportId);
         assertEquals(1, updated.stillThereCount);
         assertEquals(1, updated.clearedCount);
-        assertEquals(ReportStatus.PENDING_MODERATOR, updated.status); // Status remains PENDING_MODERATOR
+        assertEquals(ReportStatus.PENDING_MODERATOR, updated.status);
     }
 
     @Test
-    public void testGetReportDetailsAccessControlOwnerOrAdminOnly() throws Exception {
-        // Unverified report
+    public void testGetReportDetailsAccessControlOwnerOrAdminOnly() {
         Report unverified = new Report();
         unverified.reportId = "rep-access-1";
         unverified.reporterId = student1Id;
@@ -147,7 +167,6 @@ public class HazardReportingModuleTest {
         unverified.description = "Private details of student 1 report";
         db.reportDao().upsert(unverified);
 
-        // Verified report
         Report verified = new Report();
         verified.reportId = "rep-access-2";
         verified.reporterId = student1Id;
@@ -155,7 +174,7 @@ public class HazardReportingModuleTest {
         verified.description = "Verified report details of student 1";
         db.reportDao().upsert(verified);
 
-        Thread.sleep(150); // Wait for Room LiveData observer to update cachedReports
+        awaitCondition(() -> repository.findReport("rep-access-2") != null);
 
         // Owner can access details
         Result<ReportDetailsData> ownerAccess = repository.getReportDetails(unverified.reportId, student1Id, false);
@@ -168,19 +187,18 @@ public class HazardReportingModuleTest {
         // Other student CANNOT access unverified report details
         Result<ReportDetailsData> strangerAccessUnverified = repository.getReportDetails(unverified.reportId, student2Id, false);
         assertFalse(strangerAccessUnverified.isSuccess());
-        assertEquals("not allowed", strangerAccessUnverified.getError());
+        assertEquals("not allowed", strangerAccessUnverified.getErrorMessage());
 
         // Other student CANNOT access private report details of another user's verified report
         Result<ReportDetailsData> strangerAccessVerified = repository.getReportDetails(verified.reportId, student2Id, false);
         assertFalse(strangerAccessVerified.isSuccess());
-        assertEquals("not allowed", strangerAccessVerified.getError());
+        assertEquals("not allowed", strangerAccessVerified.getErrorMessage());
     }
 
     @Test
     public void testUploadPhotoValidation() {
-        // Null URI
         Result<android.net.Uri> nullResult = repository.uploadPhoto(context, null);
         assertFalse(nullResult.isSuccess());
-        assertEquals("No image selected.", nullResult.getError());
+        assertEquals("No image selected.", nullResult.getErrorMessage());
     }
 }

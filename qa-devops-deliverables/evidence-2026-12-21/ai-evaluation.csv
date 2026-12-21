@@ -1,0 +1,13 @@
+id,site,scenario,referenceCategory,referenceSeverity,inputCategory,inputSeverity,actualCategory,actualSeverity,categoryMatch,severityMatch,reviewCuesPresent
+T01,KK8,Leaves obstruct the entire drain and water is rising rapidly,CLOGGED_DRAIN,HIGH,CLOGGED_DRAIN,HIGH,CLOGGED_DRAIN,HIGH,true,true,true
+T02,Main Library,Shallow standing water covers the edge of the path,STAGNANT_WATER,MEDIUM,STAGNANT_WATER,MEDIUM,STAGNANT_WATER,MEDIUM,true,true,true
+T03,Engineering,Drain overtops onto a busy crossing,OVERFLOW,HIGH,OVERFLOW,HIGH,OVERFLOW,HIGH,true,true,true
+T04,Rimba Ilmu,A thin layer of silt remains at the inlet,SEDIMENT,LOW,SEDIMENT,LOW,SEDIMENT,LOW,true,true,true
+T05,DTC,Flooding blocks the road in both directions,FLOODED_ROAD,HIGH,FLOODED_ROAD,HIGH,FLOODED_ROAD,HIGH,true,true,true
+T06,KK8,A fallen tree blocks a walkway but an alternative path is open,FALLEN_TREE,MEDIUM,FALLEN_TREE,MEDIUM,FALLEN_TREE,MEDIUM,true,true,true
+T07,Engineering,Leaves block an inlet and the path remains passable,CLOGGED_DRAIN,MEDIUM,SEDIMENT,MEDIUM,SEDIMENT,MEDIUM,false,true,true
+T08,Rimba Ilmu,Standing water covers the full pedestrian route,STAGNANT_WATER,HIGH,STAGNANT_WATER,LOW,STAGNANT_WATER,LOW,true,false,true
+T09,Main Library,A fallen tree completely blocks the entrance,FALLEN_TREE,HIGH,OTHER,LOW,OTHER,LOW,false,false,true
+T10,DTC,Shallow flood water covers one lane of the road,FLOODED_ROAD,MEDIUM,OVERFLOW,HIGH,OVERFLOW,HIGH,false,false,true
+T11,KK8,Water is overtopping the drain onto an occupied path,OVERFLOW,HIGH,OVERFLOW,MEDIUM,OVERFLOW,MEDIUM,true,false,true
+T12,Engineering,Minor silt deposit with normal water flow,SEDIMENT,LOW,CLOGGED_DRAIN,LOW,CLOGGED_DRAIN,LOW,false,true,true

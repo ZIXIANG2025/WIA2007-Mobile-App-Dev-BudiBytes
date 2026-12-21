@@ -169,7 +169,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="12dp"
-                android:importantForAutofill="no"
+                android:autofillHints="none"
                 android:background="@drawable/secondary_button_background"
                 android:gravity="top|start"
                 android:hint="Describe the blockage, water level and affected walkway..."

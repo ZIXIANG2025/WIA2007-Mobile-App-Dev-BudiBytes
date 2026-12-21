@@ -9,17 +9,20 @@ import android.widget.Spinner;
 
 import com.um.rainguard.R;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.databinding.ItemReportTableRowBinding;
 import com.um.rainguard.databinding.ScreenMyReportsBinding;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MyReportsActivity extends BaseActivity {
     protected ScreenMyReportsBinding binding;
     protected boolean isManagement = false;
+    private List<Report> sourceReports;
 
     @Override
     protected int getLayoutResourceId() {
@@ -39,11 +42,18 @@ public class MyReportsActivity extends BaseActivity {
         binding = ScreenMyReportsBinding.bind(rootView);
         setupReportsUI();
 
-        observe(repository.observeReports(), reports -> updateTableResults(null));
-        if (!isManagement) {
-            observe(repository.getMyReports(userId), reports -> updateTableResults(reports));
+        if (isManagement) {
+            observe(repository.observeReports(), reports -> {
+                sourceReports = reports;
+                updateTableResults();
+            });
+        } else {
+            observe(repository.getMyReports(userId), reports -> {
+                sourceReports = reports;
+                updateTableResults();
+            });
         }
-        updateTableResults(null);
+        updateTableResults();
     }
 
     protected void setupReportsUI() {
@@ -55,9 +65,12 @@ public class MyReportsActivity extends BaseActivity {
         setupSpinner(binding.reportsStatusSpinner, new String[]{
                 "All", "Submitted", "Under Review", "Verified", "Rejected", "In progress", "Resolved"
         });
-        setupSpinner(binding.reportsCategorySpinner, new String[]{
-                "All", "Clogged", "Stagnant water", "Overflow", "Sediment", "Flooded road", "Fallen tree", "Other"
-        });
+        List<String> categories = new ArrayList<>();
+        categories.add("All");
+        for (ReportCategory category : ReportCategory.values()) {
+            categories.add(UIUtils.categoryLabel(category));
+        }
+        setupSpinner(binding.reportsCategorySpinner, categories.toArray(new String[0]));
         setupSpinner(binding.reportsRiskSpinner, new String[]{"All", "High", "Medium", "Low"});
 
         TextWatcher textWatcher = new TextWatcher() {
@@ -67,7 +80,7 @@ public class MyReportsActivity extends BaseActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                updateTableResults(null);
+                updateTableResults();
             }
 
             @Override
@@ -81,7 +94,7 @@ public class MyReportsActivity extends BaseActivity {
         AdapterView.OnItemSelectedListener spinnerListener = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                updateTableResults(null);
+                updateTableResults();
             }
 
             @Override
@@ -101,7 +114,7 @@ public class MyReportsActivity extends BaseActivity {
     }
 
     protected void updateTableResults() {
-        updateTableResults(null);
+        updateTableResults(sourceReports);
     }
 
     protected void updateTableResults(List<Report> currentReports) {

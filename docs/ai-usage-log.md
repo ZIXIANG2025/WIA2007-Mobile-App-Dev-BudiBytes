@@ -291,6 +291,260 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 * Run the app on the API 37 emulator: confirm the theme keeps its background, colours and `NoActionBar` parent, and that the navigation bar still renders light.
 * `docs/activity-lifecycle-plan.md` still documents the removed `onBackPressed()` override (PR #7 replaced it with `OnBackPressedDispatcher`); that needs its own documentation pass.
 
+### AI-2026-12-06-01 — Add unexpired alert DAO queries and demo alert seeding
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): add unexpired alert queries and demo alert seed` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `database/AlertDao.java`, `data/repository/DemoData.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25 (Room verified SQL queries at compile time). **Not run on a device.** |
+| **Human changes** | Author requested breaking Module 5 implementation into 5–8 incremental commits with AI usage log entries and owns review/merge of the branch. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/database/AlertDao.java` — switched `upsert` to `@Upsert` and added `observeActiveUnexpired(long)`, `getActiveUnexpired(long)`, and `count()` to exclude expired alerts at query level (DB-F-06).
+* `app/src/main/java/com/um/rainguard/data/repository/DemoData.java` — added `seedAlerts` with three sample UM campus alerts (`SEVERE`, `ADVISORY`, `INFO`) seeded when `alerts` is empty.
+* `docs/database-layer.md` — updated §4 (`getActiveAlerts`) and §6 (`DB-F-06`) to match the new DAO queries.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Not verified on a physical device or emulator yet; runtime seeding on first launch remains to be verified on device.
+
+**What stayed human**
+
+* Splitting Module 5 into incremental commits, enforcing the repository's AI-01 commit rules, and approving build verification commands.
+
+**Follow-ups**
+
+* Implement active alert filtering, zone/preference matching, and alert detail lookup in `AlertsRepository` (Part 2).
+
+### AI-2026-12-06-02 — Implement active alert filtering, zone/preference matching, and alert details
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement active alert filtering and alert details lookup` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `alerts/AlertsRepository.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author directed the multi-part Module 5 breakdown and owns code review and acceptance testing. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/alerts/AlertsRepository.java` — implemented `getActiveAlerts`, `getActiveAlertsForUser`, `filterActiveAlerts`, `filterActiveAlertsForUser`, `getAlertDetails`, `isAlertExpired`, `matchesSubscribedZones`, and `matchesUserPreferences` per MS-01 Module 5.
+* `docs/database-layer.md` — marked DB-F-06 fixed.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Unit tests for filtering rules will be added in Part 7; not run on a device yet.
+
+**What stayed human**
+
+* Product contract in MS-01 Module 5 (whole-campus empty areas, emergency delivery, preference toggles) and commit review.
+
+**Follow-ups**
+
+* Implement admin `createAlert` and `deactivateAlert` with role and input validation (Part 3).
+
+### AI-2026-12-06-03 — Implement admin alert creation and deactivation with validation
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement admin alert creation and deactivation` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `alerts/AlertsRepository.java` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author requested the staged commit plan and owns code review and device testing. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/alerts/AlertsRepository.java` — implemented `createAlert`, `deactivateAlert`, `areValidZones`, zone canonicalisation against `CampusZones.ALL`, admin role enforcement, required title/message and expiry validation, and push notification trigger/cancellation hooks.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Unit tests covering admin/non-admin permissions and validation rules will be added in Part 7; not run on a device yet.
+
+**What stayed human**
+
+* Role access rules and validation constraints defined in MS-01 Module 5, plus review and commit approval.
+
+**Follow-ups**
+
+* Implement `getPreferences`, `savePreferences`, and `getRiskOverview` in `AlertsRepository` (Part 4).
+
+### AI-2026-12-06-04 — Implement user alert preferences and campus risk overview
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement notification preferences and sample risk overview` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `alerts/AlertsRepository.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author guided the multi-part Module 5 breakdown and owns code review and verification on device. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/alerts/AlertsRepository.java` — implemented `getPreferences`, `savePreferences` (validating zones against `CampusZones.ALL` and persisting to `UserDao`), and `getRiskOverview` (sample UM campus rainfall outlook and hotspot recurrence cards).
+* `docs/database-layer.md` — updated §4 `getRiskOverview` entry.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Unit tests for preferences validation and risk overview will be added in Part 7; not run on a device yet.
+
+**What stayed human**
+
+* Zone list (`CampusZones.ALL`), hotspot sample content from `screen_risk_overview.xml`, and review/commit approval.
+
+**Follow-ups**
+
+* Implement `AlertNotificationDispatcher` push notifications, `POST_NOTIFICATIONS` manifest permission, and `AlertsViewModel` background wiring (Part 5).
+
+### AI-2026-12-07-01 — Implement emergency push notifications and AlertsViewModel async wiring
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement emergency push notifications and AlertsViewModel wiring` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `AndroidManifest.xml`, `alerts/AlertNotificationDispatcher.java`, `alerts/AlertsViewModel.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25 (including Android 13 `POST_NOTIFICATIONS` lint check). **Not run on a device.** |
+| **Human changes** | Author paused and resumed work on 2026-12-07, confirmed the date for log entries, and owns code review and device notification testing. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+> 2. "ok sorry to stop you, now you can continue part 5 but a reminder that today is 2026-12-07"
+
+**What the AI produced**
+
+* `app/src/main/AndroidManifest.xml` — declared `android.permission.POST_NOTIFICATIONS` for Android 13+ push notifications.
+* `app/src/main/java/com/um/rainguard/alerts/AlertNotificationDispatcher.java` — implemented notification channels (O+), `shouldTriggerPush` (`isActive && EMERGENCY`), deduplicated `dispatchEmergencyNotification` with API 33 permission guard and precautions `BigTextStyle`, and `cancelNotification`.
+* `app/src/main/java/com/um/rainguard/alerts/AlertsViewModel.java` — wired `getActiveAlertsForUser`, `loadAlertDetails`, `createAlert`, `deactivateAlert`, `loadPreferences`, `savePreferences`, and `loadRiskOverview` onto `RainGuardDatabase.databaseExecutor` and `LiveData`.
+* `docs/database-layer.md` — updated DB-F-07 to record `Result<T>` and Module 5's Repository/ViewModel.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Push notification display on Android 13+ has not been run on a device/emulator yet.
+
+**What stayed human**
+
+* Date tracking for the AI usage log (`2026-12-07`), acceptance of notification channel behaviour, and commit review.
+
+**Follow-ups**
+
+* Wire Module 5 UI screens (`NotificationsActivity`, `RiskOverviewActivity`, `BaseActivity` preferences sheet, alert detail & admin create dialogs) in Part 6.
+
+### AI-2026-12-07-02 — Wire Module 5 UI screens for alerts, admin actions, preferences, and risk overview
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): wire Module 5 UI for alerts, admin actions, preferences, and risk overview` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `NotificationsActivity.java`, `RiskOverviewActivity.java`, `BaseActivity.java`, `UIUtils.java`, `screen_notifications.xml`, `screen_risk_overview.xml`, `item_alert_card.xml`, `dialog_create_alert.xml`, `item_hotspot_risk_card.xml`, `docs/layout-view-hierarchy.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac`, `:app:lintDebug`, and `:app:assembleDebug` passed with JDK 25 (APK built cleanly). **Not run on a device.** |
+| **Human changes** | Author resumed the staged Module 5 todo list on 2026-12-07 and owns UI review and on-device testing of notification dialogs, preferences, and risk cards. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+> 2. "continue the to-do-list"
+
+**What the AI produced**
+
+* `app/src/main/res/layout/item_alert_card.xml`, `dialog_create_alert.xml`, `item_hotspot_risk_card.xml` — added reusable alert card, admin alert creation dialog, and hotspot risk card layouts.
+* `app/src/main/res/layout/screen_notifications.xml`, `app/src/main/java/com/um/rainguard/ui/notifications/NotificationsActivity.java` — wired `AlertsViewModel` to display live active campus alerts filtered by user preferences and zones, alert details with safety precautions, admin alert publishing/deactivation dialogs, and Android 13+ notification permission request.
+* `app/src/main/res/layout/screen_risk_overview.xml`, `app/src/main/java/com/um/rainguard/ui/riskoverview/RiskOverviewActivity.java` — replaced static hotspot XML cards with dynamic `RiskOverview` rendering from `AlertsViewModel`.
+* `app/src/main/java/com/um/rainguard/ui/base/BaseActivity.java` — routed preferences bottom sheet saves through `AlertsRepository.savePreferences` with `Result<User>` feedback and exposed `bindZonePills` for reuse.
+* `app/src/main/java/com/um/rainguard/utils/UIUtils.java` — added `alertLevelLabel`, `alertLevelColor`, and `alertLevelBgColor` helpers.
+* `docs/layout-view-hierarchy.md` — updated §5.1 and §5.2 layout catalogues for the updated screens and 3 new layouts.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* UI rendering, dialog interaction, and push notification display have not been exercised on a device or emulator yet.
+
+**What stayed human**
+
+* Screen structure, palette/card conventions from UI-01, role visibility rules from MS-01, and commit review.
+
+**Follow-ups**
+
+* Add JVM unit tests for Module 5 (`AlertsRepositoryTest`), sync documentation, and run the full CI task suite (`lintDebug`, `testDebugUnitTest`, `assembleDebug`) in Part 7.
+
+### AI-2026-12-07-03 — Add Module 5 JVM unit tests and sync engineering documentation
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `test(alerts): add Module 5 unit tests and sync engineering docs` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `app/src/test/java/com/um/rainguard/alerts/AlertsRepositoryTest.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | Full CI task set (`:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug`) passed with JDK 25; all 10 unit tests in `AlertsRepositoryTest` passed (0 failures, 0 errors, 0 skipped). **Not run on a device.** |
+| **Human changes** | Author directed the 7-part Module 5 breakdown and owns final PR review, device verification, and merge. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+> 2. "continue the to-do-list"
+
+**What the AI produced**
+
+* `app/src/test/java/com/um/rainguard/alerts/AlertsRepositoryTest.java` — added 10 JVM unit tests covering admin-only `createAlert`/`deactivateAlert`, validation rules, emergency push notification dispatch and cancellation, `getAlertDetails`, expiry/zone/toggle filtering, `getPreferences`/`savePreferences` zone validation, `getRiskOverview`, and `AlertNotificationDispatcher.shouldTriggerPush`.
+* `docs/database-layer.md` — synced §9.3 ("Still open") to reflect DB-F-06 closed and Module 5's `Result<T>`, `AlertsRepository`, and `AlertsViewModel`.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Inspected `app/build/test-results/testDebugUnitTest/TEST-com.um.rainguard.alerts.AlertsRepositoryTest.xml`: 10/10 passed.
+* Not verified on a physical device or emulator yet.
+
+**What stayed human**
+
+* Acceptance criteria from MS-01 Module 5 ("Done when"), repository commit conventions, and final review/device testing before merging PR.
+
+**Follow-ups**
+
+* Exercise the debug APK on an Android 13+ emulator/device to verify notification permission prompts, `EMERGENCY` push delivery, preferences persistence, and admin alert create/deactivate dialogs end-to-end.
 ### AI-2026-11-20-01 — Add and fix VerificationModuleTest for Module 4 workflow
 
 | | |
@@ -325,3 +579,355 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Optional addition of `AiTriageModuleTest.java` for Module 3 AI Triage log testing.
+
+### AI-2026-12-21-01
+
+| Field | Entry |
+|---|---|
+| Date | 2026-12-21 (Asia/Kuala_Lumpur) |
+| Author | Local contributor with Codex assistance |
+| Commit | feat: implement campus hazard map and automate validation |
+| Tool | OpenAI Codex desktop, GPT-6 |
+| Prompt | 帮我完成， 然后同时我也是 test automation engineer，跟着这张图来test |
+| Context | Group module assignment, the project GitHub URL and an image of Section 5 covering testing, AI evaluation and user study results if conducted. |
+| Used for | Codex implemented the Module 2 draft and the public data handoff, revised demo triage safety and fallback handling, wrote and debugged tests, ran the Android emulator and drafted the results and documentation. |
+| Verification | Agent-executed Gradle build and lint, 8 JVM checks, two runs of 24 Android checks, screenshots and 12 synthetic triage cases. See qa-devops-deliverables/validation.md. |
+| Human changes | No human review, corrections, acceptance test or UM participant session is claimed. The team must review the implementation, rerun tests and assess permitted use before submission. |
+
+### AI-2026-12-21-02 — Fix PR #10 merge conflict artifacts in RiskOverviewActivity and database-layer.md
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `8e58c56` — `fix(alerts): resolve merge conflict artifacts in RiskOverviewActivity and DB-01` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `ui/riskoverview/RiskOverviewActivity.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest` (18/18 passed: `AlertsRepositoryTest` 10, `CampusMapTest` 7, `ExampleUnitTest` 1), `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author requested checking and resolving the PR #10 conflict failure and owns final PR review and merge. |
+
+**Prompts**
+
+> 1. "gh pr checkout 10
+>    its now got conflict issue, please help me to check and solve it"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/ui/riskoverview/RiskOverviewActivity.java` — removed the stray unclosed `renderRisks(List<Report>)` signature left by merge commit `00d8458` above `renderRisks(List<HazardPublic>)`, restored the `binding == null || reports == null` guard inside `renderRisks(List<HazardPublic>)`, and removed unused `Report` and `ReportStatus` imports.
+* `docs/database-layer.md` — removed duplicated pre-merge sentences in §9.3 left over from merge commit `00d8458`.
+
+**How it was checked**
+
+* Inspected GitHub Actions failed job `156736352279` on PR #10 (`RiskOverviewActivity.java:88: error: illegal start of expression`) and audited the merge diff of `00d8458` plus scanned the repo for leftover conflict markers (none found).
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**; 18/18 JVM unit tests passed.
+* Not run on a physical device or emulator.
+
+**What stayed human**
+
+* Initiating the PR #10 check, reviewing the conflict fix, and approving the pull request merge.
+
+**Follow-ups**
+
+* Verify PR #10's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing.
+
+### AI-2026-12-21-03 — Implement MS-01 Module 3 AI-assisted report triage
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `feat(aitriage): implement AI-assisted report triage` |
+| **Tool** | GitHub Copilot, model name not exposed to this session, Copilot SDK in VS Code |
+| **AI used for** | `aitriage/`, `ReportRepository.java`, `ReportDao.java`, report submission/details/dashboard UI, related XML, `AiTriageServiceTest.java`, DB-01, UI-01 |
+| **Prompts** | see below |
+| **Verification** | `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:testDebugUnitTest` passes, including four focused JVM tests. **Not tested on a device or emulator.** |
+| **Human changes** | The user supplied MS-01 Module 3 behavior, privacy requirements and the existing architecture constraints; no provider was selected, so the implementation uses an explicit unavailable-client fallback. Human review and device QA remain outstanding. |
+
+**Prompts**
+
+> 1. "You are helping me implement **Module 3: AI-Assisted Report Triage (`aitriage`)** in the **UM RainGuard** Android project. … Start by inspecting the existing files listed above, summarize any mismatches between `docs/` and the current Java codebase (such as the Kotlin default in MS-01 vs Java 11 in README), and propose a brief file-by-file plan before generating the code."
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/aitriage/` — provider interface, allowlisted input, structured result, privacy redaction, 10-second service and an explicit unconfigured-provider implementation.
+* `ReportRepository.java`, `ReportDao.java` — automatic triage after report creation, persisted duplicate IDs, role-filtered suggestions, and transactional admin override plus audit log.
+* `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `DashboardActivity.java`, `CampusHomeActivity.java`, `screen_report_details.xml`, `screen_dashboard.xml` — student advice-only submission/detail views, role-filtered incident brief, admin review card, duplicate suggestions and reason-required severity override.
+* `AiTriageServiceTest.java` — tests successful structured output, no-provider fallback, malformed output/privacy redaction and timeout.
+* `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, this entry — updated function-to-DAO mapping, view hierarchy counts/content, and AI-use declaration.
+
+**How it was checked**
+
+* With the installed JDK 25 and Android SDK selected, `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:testDebugUnitTest` completed successfully; Room query verification and generated ViewBinding compilation ran.
+* The four focused JVM tests passed. `git diff --check` reported no whitespace errors.
+* UI-01's XML counts were rechecked: 539 elements, 258 IDs and 240 `TextView`s.
+* No device or emulator run was performed, so screen behavior and the full report-to-review flow still need manual QA.
+
+**What stayed human**
+
+* The user-owned MS-01 requirements, Java/Room architecture and privacy boundary were followed. The AI provider and API key remain unselected; no live provider call was made.
+* A teammate review and device/emulator acceptance test have not yet been completed.
+
+**Follow-ups**
+
+* Select and configure an AI provider behind `AiTriageClient`, then validate its network timeout and structured-response behavior.
+* Run report submission, admin review/override and both role-specific incident briefs on a device or emulator.
+
+### AI-2026-12-21-04 — Polish Module 3 report details visibility and contrast
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `fix(aitriage): polish report details visibility and contrast` |
+| **Tool** | GitHub Copilot, model name not exposed to this session, Copilot SDK in VS Code |
+| **AI used for** | `ReportDetailsActivity.java`, `screen_report_details.xml`, `docs/layout-view-hierarchy.md`, this entry |
+| **Verification** | `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` and `git diff --check` completed; no device or emulator test was run. |
+| **Human changes** | The user specified the contrast, duplicate-advice and role-visibility requirements; implementation follows those requirements without changing the existing enum values. |
+
+**Prompts**
+
+> "Please make three small UI/logic polish fixes in the Report Details screen for **Module 3 (`aitriage`)** in the UM RainGuard project (Java 11 + XML views, no Compose):
+>
+> 1. **Fix low-contrast text & button in the Admin "AI-assisted review" card**
+>    - In the **AI-assisted review** card on the Admin Report Details screen, the **"Override suggested severity"** button text, *Suggested next action*, *Safety advice*, and *Moderator override* text lines have very low contrast against the light grey card background.
+>    - Darken the text colors using existing high-contrast theme/color resources (e.g. primary/secondary dark text colors in `res/values/colors.xml`) so all labels meet readable contrast.
+>    - Style the **"Override suggested severity"** button so it clearly looks clickable (e.g. outlined button or tinted background with high-contrast text matching the app's existing style).
+>
+> 2. **Remove duplicate Safety advice on the Admin view**
+>    - Currently, *Safety advice* appears twice on the Admin Report Details screen: once in the top orange **Safety advice** banner and again inside the **AI-assisted review** card.
+>    - Keep the orange **Safety advice** banner at the top and remove/hide the duplicate *Safety advice* line inside the **AI-assisted review** card (keep the Campus User view's orange banner unchanged).
+>
+> 3. **Filter internal `OVERRIDE_AI` entries from Campus User timeline**
+>    - On the Campus User **Report details** screen, the **Report history & updates** timeline currently displays `OVERRIDE_AI` rows (e.g., *"AI severity overridden to High. Reason: ..."*).
+>    - Per **MS-01 Module 3** role visibility rules (students see only `safetyAdviceGenerated`), filter out `OVERRIDE_AI` `VerificationLog` rows when rendering the timeline for non-admin users. Admins should still see all `OVERRIDE_AI` rows.
+>
+> ### Documentation & AI Usage Log
+> - Update `docs/layout-view-hierarchy.md` (§5/§6) only if you change view structure/visibility rules.
+> - Append one new entry to `docs/ai-usage-log.md` §5 documenting these fixes with the exact prompt used and how they were verified.
+> - Keep all enum references from the existing Java models and run `./gradlew :app:compileDebugJavaWithJavac` (or `.\gradlew.bat` on Windows) to verify the build compiles cleanly."
+
+**What the AI produced**
+
+* `screen_report_details.xml` — uses existing high-contrast color resources for the review action/text and removes the duplicated advice row from the admin card.
+* `ReportDetailsActivity.java` — keeps the orange advice banner and excludes `ReviewAction.OVERRIDE_AI` entries from non-admin timelines while leaving admin timelines unchanged.
+* `docs/layout-view-hierarchy.md` — documents the shared advice banner, updated review card and role-filtered history.
+
+**How it was checked**
+
+* `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` completed successfully, including ViewBinding generation after removal of the duplicate advice view.
+* `git diff --check` completed without whitespace errors.
+* Not run on a device or emulator; rendered contrast and role-specific timeline behavior still need manual QA.
+
+**What stayed human**
+
+* The requested behavior and visual requirements came from the user. Existing `ReviewAction.OVERRIDE_AI` and other model enums were preserved.
+
+**Follow-ups**
+
+* Verify the Admin and Campus User Report Details screens on a device or emulator.
+
+### AI-2026-12-21-05 — Sync effective report severity after moderator override
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `fix(aitriage): sync effective severity after override` |
+| **Tool** | GitHub Copilot, model name not exposed to this session, Copilot SDK in VS Code |
+| **AI used for** | `ReportDao.java`, `ReportRepository.java`, `database-layer.md`, `module-specification.md`, this entry |
+| **Verification** | `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` and `git diff --check` completed; no device or emulator test was run. |
+| **Human changes** | The user specified that the moderator-selected enum becomes the effective `reports.severity`; the existing admin role, required-reason checks, AI override and audit behavior were preserved. |
+
+**Prompts**
+
+> "Please update **Module 3 (`aitriage`)** in the UM RainGuard project (Java 11 + XML views, Room) so the top severity/risk badge stays consistent in **both** the Campus User and Admin Report Details views after a moderator overrides the AI severity.
+>
+> ### What to Fix
+> 1. **Sync `reports.severity` on override (`recordModeratorOverride`)**
+>    - In the `aitriage` repository / `ReportRepository`, when `recordModeratorOverride(reportId, adminId, overrideSeverity, reason)` succeeds:
+>      - Continue updating the override fields on `AiTriage` and writing the `OVERRIDE_AI` row to `verification_logs` (admin-only, non-empty reason required).
+>      - **Also update `reports.severity` to `overrideSeverity`** in the same flow so the report's effective severity immediately reflects the admin's decision everywhere (Report Details badge, Review Queue, My Reports, and later Module 2 map pins once verified).
+>    - Use the existing severity enum (`com.um.rainguard.database` / model enum)—no free-text strings.
+>
+> 2. **Consistent badge display on both views**
+>    - On **Report Details** (both **Campus User** and **Admin** views), ensure the top risk badge (e.g., `Medium risk` → `High risk`) and its color/label styling are driven directly by the updated `Report.severity` (via `UIUtils`), with no stale cached value after returning from the override dialog.
+>    - Immediately refresh the UI after the override saves so the admin sees the top badge update right away without leaving the screen.
+>
+> 3. **Keep Campus User privacy rules intact**
+>    - While the Campus User now sees the updated **effective risk badge** (e.g., `High risk`), ensure they still do **not** see internal AI triage fields (`summary`, `suggestedSeverity`, `confidence`, `suggestedAction`, `possibleDuplicateIds`).
+>
+> ### Verification & Documentation
+> - Update `docs/database-layer.md` §4 only if you add or modify a DAO query (e.g., updating `severity` on `reports`) or repository method.
+> - Update `docs/module-specification.md` (*Open decisions* or Module 3 note) briefly to record the team decision that `recordModeratorOverride` updates `reports.severity` to the effective severity.
+> - Append one new entry to `docs/ai-usage-log.md` §5 following the existing template, noting the prompt used and how it was verified.
+> - Run `.\gradlew.bat :app:compileDebugJavaWithJavac` (on Windows) to confirm the build compiles cleanly with Room query verification."
+
+**What the AI produced**
+
+* `ReportDao.java` — added typed `updateSeverity` to persist the effective severity and update timestamp.
+* `ReportRepository.java` — calls that DAO method inside the existing moderator override transaction with the same `Severity` enum value used for the AI override fields and audit row.
+* `database-layer.md` and `module-specification.md` — documented the DAO/repository update and the team's effective-severity decision.
+
+**How it was checked**
+
+* `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` completed successfully, including Room query verification and generated Java compilation.
+* `git diff --check` completed without whitespace errors.
+* The details screen's existing `observeReport` callback re-renders from the updated Room `Report`; `setupReportDetailsUI()` uses `Report.severity` with `UIUtils` for the label and color. The privacy-filtered `getAiSuggestion` projection is unchanged.
+* Not run on a device or emulator; immediate visual refresh and Campus User privacy behavior still need manual QA.
+
+**What stayed human**
+
+* The user specified that moderator override severity becomes effective for every view. Existing role checks, validation, model enums and `OVERRIDE_AI` audit behavior remain intact.
+
+**Follow-ups**
+
+* Verify the Admin override and Campus User badge refresh on a device or emulator, and confirm private AI fields remain absent from the student view.
+
+### AI-2026-12-21-06 — Implement local rule-based DemoAiTriageClient with offline fallback
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `feat(aitriage): add rule-based DemoAiTriageClient with offline fallback` |
+| **Tool** | Gemini in Android Studio IDE |
+| **AI used for** | `DemoAiTriageClient.java`, `TriageInput.java`, `AiTriageUnavailableException.java`, `AiTriageService.java`, `ReportRepository.java`, `AiTriageServiceTest.java`, this entry |
+| **Verification** | `gradle_build("app:compileDebugJavaWithJavac")` and `gradle_build("app:testDebugUnitTest")` (7/7 passed) completed successfully. |
+| **Human changes** | The prompt requirements specified implementing a rule-based demo triage generator using non-personal report fields, populating duplicate suggestions, preserving offline & error fallbacks, and maintaining a swappable client interface for future cloud AI integration. |
+
+**Prompts**
+
+> "Please update **Module 3 (`aitriage`)** in the UM RainGuard project (Java 11 + XML views, Room) so **demo mode** automatically runs a **rule-based triage generator** on newly submitted reports, while still preserving the offline/failure fallback:
+>
+> ### What to Change
+> 1. **Add a local rule-based `DemoAiTriageClient` (or update the default client)**
+>    - Implement the existing AI client interface so it generates a realistic, structured triage result using **only non-personal report fields** (`category`, `description`, `zone`, `locationName`, and whether a photo is attached). Never read, log, or store `reporterId`, email, matric number, or phone number.
+>    - Return:
+>      - `suggestedCategory` (from the report's category enum or keyword match)
+>      - `suggestedSeverity` (from keyword heuristics in description, falling back to the report's severity)
+>      - `confidence` (reasonable demo value, e.g., 0.65–0.85)
+>      - `summary` (concise demo summary clearly labelled as a rule-based demo summary, matching the style of `RG-5EEA`)
+>      - `suggestedAction` (e.g., inspect location, confirm hazard, assign maintenance team)
+>      - `safetyAdviceGenerated` (clear, relevant safety advice for the hazard)
+>    - Also run `findDuplicates` so `possibleDuplicateIds` is populated when another open report shares the same location/category.
+>
+> 2. **Preserve the offline & error fallback**
+>    - Before running triage, check network connectivity (or keep a switchable flag for demo/offline testing).
+>    - If the device is **offline** or an exception/timeout (>10s) occurs, continue saving `AiTriage` with status `FAILED` or `TIMEOUT` and an `errorMessage`, and still advance `reports.status` to `PENDING_MODERATOR`.
+>    - If a real cloud AI provider/API key is added later, keep it cleanly swappable behind the same interface.
+>
+> ### Verification & Documentation
+> - Append one new entry to `docs/ai-usage-log.md` §5 documenting this prompt and noting how it was verified.
+> - Run `.\gradlew.bat :app:compileDebugJavaWithJavac` to confirm a clean compile."
+
+**What the AI produced**
+
+* `DemoAiTriageClient.java` — implemented local rule-based AI client generating structured triage suggestions (`suggestedCategory`, `suggestedSeverity`, `confidence`, `summary`, `suggestedAction`, `safetyAdviceGenerated`, `modelName = "demo-rule-based-v1"`) from non-personal `TriageInput` fields, with connectivity check and switchable offline flag.
+* `TriageInput.java` — added `severity` field to input allowlist.
+* `AiTriageUnavailableException.java` — added custom message constructor.
+* `AiTriageService.java` — preserved exception messages from `AiTriageUnavailableException` when present.
+* `ReportRepository.java` — wired `DemoAiTriageClient` as default client, added `setAiTriageClient()` for swappability, and updated duplicate matching to filter non-resolved open reports.
+* `AiTriageServiceTest.java` — added unit tests verifying rule-based triage generation and offline fallback behavior.
+
+**How it was checked**
+
+* `gradle_build("app:compileDebugJavaWithJavac")` completed with status `Build finished successfully.`.
+* `gradle_build("app:testDebugUnitTest")` passed all 7 unit tests (100% pass rate).
+
+**What stayed human**
+
+* All privacy constraints, fallback status logic, and swappable client interface architecture were explicitly specified and preserved.
+
+**Follow-ups**
+
+* Optional QA on device/emulator to visually verify submitted report triage suggestions on the Admin details screen.
+
+### AI-2026-12-21-07 — Merge main into PR #14 (Module 3), resolve conflicts, and fix MissingPermission lint errors
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `fix(aitriage): merge main into PR #14, resolve conflicts, and fix lint permission` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `AndroidManifest.xml`, `AiTriageService.java`, `ReportRepository.java`, `DashboardActivity.java`, `CampusHomeActivity.java`, `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `CampusFlowTest.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest` (24/24 passed: `AiTriageServiceTest` 6, `AlertsRepositoryTest` 10, `CampusMapTest` 7, `ExampleUnitTest` 1), `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author requested checking PR #14, explaining Module 3's AI design/routing, and resolving the merge conflicts and lint failures following `README.md` and `docs/`. |
+
+**Prompts**
+
+> 1. "gh pr checkout 14
+>    this time pr 14 have issue already, can you check with it? also tell me how she approach this AI featuree, what the AI she use and how she route it"
+> 2. "yes, remember to use the README + all the documentation"
+
+**What the AI produced**
+
+* `app/src/main/AndroidManifest.xml` — declared `android.permission.ACCESS_NETWORK_STATE` to fix the 3 `[MissingPermission]` Android Lint errors in `DemoAiTriageClient.isNetworkAvailable()`.
+* `app/src/main/java/com/um/rainguard/aitriage/AiTriageService.java` — passed `triage.errorMessage` through `AiTriagePrivacy.redact(...)` in `fail()` so provider exception text cannot leak personal data into `ai_triage`.
+* `app/src/main/java/com/um/rainguard/data/repository/ReportRepository.java` — merged Module 2's coordinate-aware `createReport(..., x, y, latitude, longitude)`, `getMapHazards`, `getHazardDetails`, `observeResolvedCount`, and `saveForReview` with Module 3's `AiTriageService` pipeline, `reportId` return value, `getAiSuggestion`, `findDuplicateIds`, and `recordModeratorOverride`.
+* `app/src/main/java/com/um/rainguard/ui/dashboard/DashboardActivity.java`, `CampusHomeActivity.java` — preserved Module 2's `PublicHazards.bindHome` privacy projection for campus users while wiring Module 3's student-only AI Incident Brief to `getMapHazards()` + `getAiSuggestion(..., UserRole.STUDENT)`.
+* `app/src/main/java/com/um/rainguard/ui/report/ReportSubmissionActivity.java`, `app/src/androidTest/java/com/um/rainguard/ui/hazardmap/CampusFlowTest.java` — kept Module 2's map pin prefill and duplicate box alongside Module 3's post-submit safety advice dialog, and updated `CampusFlowTest` to tap `"Continue"` on that dialog.
+* `app/src/main/java/com/um/rainguard/ui/reportdetails/ReportDetailsActivity.java` — resolved `setupAiSection()` to Module 3's AI review card and override severity action matching `screen_report_details.xml`.
+* `docs/ai-usage-log.md` — resolved merge conflict by keeping `main`'s `AI-2026-12-21-01` and `AI-2026-12-21-02` first, renumbering PR #14's unmerged entries sequentially to `AI-2026-12-21-03`..`06`, and appending this entry.
+
+**How it was checked**
+
+* Audited all 6 merge-conflicted files and all auto-merged files (`ReportDao.java`, `screen_dashboard.xml`, `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, `docs/module-specification.md`) and verified zero conflict markers remain.
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**; 24/24 JVM unit tests passed.
+* Not executed on a physical device or emulator yet.
+
+**What stayed human**
+
+* Reviewing Module 3's approach, approving the merge-conflict resolution strategy, and owning final PR #14 approval/merge.
+
+**Follow-ups**
+
+* Verify PR #14's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing, and test report submission + admin AI override on an emulator/device.
+
+
+### AI-2026-12-21-08 — Integrate Module 1 (`feature/module-1-hazardreporting`) cleanly with `main` (Modules 2 & 3)
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(hazardreporting): merge main into feature/module-1-hazardreporting and resolve regressions AI-2026-12-21-08` |
+| **Tool** | Antigravity AI coding assistant |
+| **AI used for** | `ReportRepository.java`, `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `MyReportsActivity.java`, `HazardMapActivity.java`, `screen_report_submission.xml`, `HazardReportingModuleTest.java`, `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, `docs/activity-lifecycle-plan.md`, `docs/ai-usage-log.md` (and removed duplicate `utils/Result.java`) |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` executed with JDK 25 (**BUILD SUCCESSFUL**). **Not run on a physical device or emulator in this session.** |
+| **Human changes** | Author audited `main` vs. unmerged branches first, then selected `origin/feature/module-1-hazardreporting` (`05f6921`) as the first integration task and explicitly highlighted the four regressions to prevent (`utils.Result` duplication, Module 2 `pinX`/`pinY` & `PublicHazards` overwrite, Module 3 `AiTriageService` & safety-advice dialog overwrite, and `ReportDetailsActivity` owner/admin privacy gate). |
+
+**Prompts**
+
+> 1. "now check the main repositories, check about is that logic requirement fullfill the documentation listed, and also check if theres is any unmatch, logic error, or any module still left behind, DONT EDIT ANY things"
+> 2. "ok i think we will solve this, focus on this task first
+>    1. Modules Left Behind / Unmerged Work
+>    Module 1 branch is still unmerged on remote (origin/feature/module-1-hazardreporting @ 05f6921)..."
+
+**What the AI produced**
+
+* Removed duplicate `app/src/main/java/com/um/rainguard/utils/Result.java` and standardized Module 1 methods and `HazardReportingModuleTest` on `com.um.rainguard.data.model.Result<T>`.
+* `ReportRepository.java` — merged Module 1 functions (`createReport` returning `Result<String>` without UI-thread `CountDownLatch` blocking, `uploadPhoto` 2 MB stream + bitmap bounds validation, `findSimilarReport` open-report matching, `getMyReports` over `ReportDao.observeByReporter`, `getReportDetails` enforcing owner/admin `"not allowed"` with sanitized `AiTriage`, and `confirmStillThere`/`markCleared` campus-user-only voting with duplicate-vote guard) while preserving `main`'s `pinX`/`pinY` coordinates and `AiTriageService` (`DemoAiTriageClient`) pipeline.
+* `ReportSubmissionActivity.java` & `screen_report_submission.xml` — combined Module 1's `uploadPhoto` check, `btn_remove_photo`, `onSaveInstanceState`/`onRestoreInstanceState`, open-report duplicate banner, and `confirmStillThere` vote guard with Module 2's map pin prefill and Module 3's post-submission `"Report submitted"` safety-advice dialog.
+* `ReportDetailsActivity.java` — rejected `05f6921`'s `isPublicHazard` bypass so non-owners cannot open another user's `Report` details (enforcing MS-01 Module 1 *"Owner or admin only"*), and wired `confirmStillThere` / `markCleared`.
+* `HazardMapActivity.java` — preserved `main`'s Module 2 `PublicHazards` + `MapSketchView` implementation.
+* `MyReportsActivity.java` — wired `repository.getMyReports(userId)` for campus users and dynamically populated all `ReportCategory` filter options.
+* `HazardReportingModuleTest.java` — migrated to `data.model.Result`, replaced fragile `Thread.sleep(150)` calls with bounded polling, and added admin community-vote rejection assertions.
+* Updated `DB-01` §4, `UI-01` §5.1 / §6.6 / §15.1, `LC-01` §5.5 / §5.6, and appended this `AI-01` entry.
+
+**How it was checked**
+
+* Verified zero Git conflict markers remain across the repository and recalculated `screen_report_submission.xml` node counts via the `UI-01 §15.2` PowerShell check (`depth=4`, `elements=27`, `ids=17`).
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` under JDK 25: **BUILD SUCCESSFUL**.
+* Instrumented device tests (`HazardReportingModuleTest`, `CampusFlowTest`) were compiled and type-checked against Room/ViewBinding, not executed on an attached emulator in this turn.
+
+**What stayed human**
+
+* Architectural audit direction, task prioritization, and final review before pushing/opening or merging the Module 1 pull request.
+
+**Follow-ups**
+
+* Push `feature/module-1-hazardreporting` and open/merge the Pull Request into `main` (or run `HazardReportingModuleTest` + `CampusFlowTest` on a disposable emulator).

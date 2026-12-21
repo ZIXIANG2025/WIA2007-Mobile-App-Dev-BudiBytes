@@ -28,9 +28,12 @@ import androidx.lifecycle.Observer;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.um.rainguard.R;
-import com.um.rainguard.data.repository.ReportRepository;
+import com.um.rainguard.alerts.AlertsRepository;
 import com.um.rainguard.data.model.CampusZones;
+import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.User;
+import com.um.rainguard.data.repository.ReportRepository;
+import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.databinding.BottomSheetPreferencesBinding;
 import com.um.rainguard.databinding.DialogNavigationMenuBinding;
 import com.um.rainguard.databinding.PopupProfileBinding;
@@ -322,24 +325,38 @@ public abstract class BaseActivity extends ComponentActivity {
             selectedZoneList.add("KK8");
         }
 
-        bindZonePills(binding, selectedZoneList);
+        bindZonePills(binding.zonesFlexContainer, selectedZoneList);
 
         binding.btnSavePreferences.setOnClickListener(v -> {
-            repository.savePreferences(userId,
-                    binding.switchHeavyRain.isChecked(),
-                    binding.switchFlashFlood.isChecked(),
-                    binding.switchWeeklySummary.isChecked(),
-                    selectedZoneList);
-            sheet.dismiss();
-            showToast("Preferences saved.");
+            boolean heavyRain = binding.switchHeavyRain.isChecked();
+            boolean flashFlood = binding.switchFlashFlood.isChecked();
+            boolean weekly = binding.switchWeeklySummary.isChecked();
+            List<String> zonesCopy = new ArrayList<>(selectedZoneList);
+            AlertsRepository alertsRepository = AlertsRepository.getInstance(this);
+            RainGuardDatabase.databaseExecutor.execute(() -> {
+                Result<User> result = alertsRepository.savePreferences(
+                        userId, heavyRain, flashFlood, weekly, zonesCopy);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (result.isSuccess()) {
+                        if (result.getData() != null) {
+                            currentUser = result.getData();
+                        }
+                        sheet.dismiss();
+                        showToast("Preferences saved.");
+                    } else {
+                        String error = result.getErrorMessage();
+                        showToast(error != null ? error : "Unable to save preferences.");
+                    }
+                });
+            });
         });
 
         sheet.setContentView(binding.getRoot());
         sheet.show();
     }
 
-    private void bindZonePills(BottomSheetPreferencesBinding binding, List<String> selectedZoneList) {
-        LinearLayout zoneContainer = binding.zonesFlexContainer;
+    protected void bindZonePills(LinearLayout zoneContainer, List<String> selectedZoneList) {
         zoneContainer.removeAllViews();
 
         LinearLayout currentRow = new LinearLayout(this);
