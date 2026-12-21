@@ -5,6 +5,8 @@ import android.view.View;
 import com.um.rainguard.R;
 import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
+import com.um.rainguard.data.model.HazardPublic;
+import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.UserRole;
@@ -43,6 +45,11 @@ public class CampusHomeActivity extends BaseActivity {
         binding = ScreenDashboardBinding.bind(rootView);
         setupCampusHomeUI();
 
+        if (!isAdmin()) {
+            new PublicHazards(this, repository, role, userEmail).bindHome(binding);
+            repository.getMapHazards().observe(this, this::updatePublicAiIncidentBrief);
+            return;
+        }
         observe(repository.observeReports(), this::renderReports);
         renderReports(repository.getReports());
     }
@@ -66,6 +73,7 @@ public class CampusHomeActivity extends BaseActivity {
     private void renderReports(List<Report> reports) {
         if (binding == null) return;
 
+        binding.dashRainAlert.setText("High-risk reports: " + repository.countHighRisk());
         binding.statOpenCount.setText(String.valueOf(repository.openCount()));
         binding.statProgressCount.setText(String.valueOf(repository.countStatus("In progress")));
         binding.statResolvedCount.setText(String.valueOf(repository.countStatus("Resolved")));
@@ -80,9 +88,27 @@ public class CampusHomeActivity extends BaseActivity {
         updateAiIncidentBrief(reports);
     }
 
+    private void updatePublicAiIncidentBrief(List<HazardPublic> hazards) {
+        if (binding == null) return;
+        if (hazards == null || hazards.isEmpty()) {
+            updateBriefForReportId(null);
+            return;
+        }
+        updateBriefForReportId(hazards.get(0).reportId);
+    }
+
     private void updateAiIncidentBrief(List<Report> reports) {
         if (binding == null) return;
         if (reports == null || reports.isEmpty()) {
+            updateBriefForReportId(null);
+            return;
+        }
+        updateBriefForReportId(reports.get(0).reportId);
+    }
+
+    private void updateBriefForReportId(String reportId) {
+        if (binding == null) return;
+        if (reportId == null) {
             clearBriefObserver();
             binding.dashAiBriefText.setText("No recent AI triage is available.");
             binding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
@@ -90,12 +116,11 @@ public class CampusHomeActivity extends BaseActivity {
             return;
         }
 
-        Report latest = reports.get(0);
-        if (latest.reportId.equals(observedBriefReportId)) return;
+        if (reportId.equals(observedBriefReportId)) return;
         clearBriefObserver();
-        observedBriefReportId = latest.reportId;
+        observedBriefReportId = reportId;
         UserRole viewerRole = isAdmin() ? UserRole.ADMIN : UserRole.STUDENT;
-        briefTriage = repository.getAiSuggestion(latest.reportId, viewerRole);
+        briefTriage = repository.getAiSuggestion(reportId, viewerRole);
         briefObserver = suggestion -> {
             if (binding == null) return;
             boolean available = suggestion != null && suggestion.status == AiStatus.SUCCESS;

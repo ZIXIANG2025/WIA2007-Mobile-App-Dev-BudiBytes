@@ -624,3 +624,7 @@ In Android Studio: **Logcat** filtered on `ActivityTaskManager` and `rainguard`;
 * Android Developers — *Activity Result APIs*: <https://developer.android.com/training/basics/intents/result>
 * Android Developers — *Handle configuration changes*: <https://developer.android.com/guide/topics/resources/runtime-changes>
 * `android/skills` — task-oriented agent skills (used as background context for Android conventions; no lifecycle reference skill is included in that repository, so this plan is grounded in the source above and the official docs).
+
+## Campus map implementation, 21 December 2026
+
+Public map and Home observers are lifecycle-aware. A detail dialog stops observing on dismissal. Filter selection survives Activity recreation using view state. Map coordinates travel in intent extras. See CampusFlowTest.mapFilterRestoreAndClear and newVerificationAppearsThenResolutionRemovesIt.

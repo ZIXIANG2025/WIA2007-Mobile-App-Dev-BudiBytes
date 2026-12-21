@@ -89,6 +89,8 @@ public class Report {
         h.severity = severity;
         h.description = description;
         h.photoUri = photoUri;
+        h.pinX = pinX;
+        h.pinY = pinY;
         h.latitude = latitude;
         h.longitude = longitude;
         h.locationName = locationName;

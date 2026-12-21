@@ -1,0 +1,33 @@
+Environment,Suite,Test method,Result,Evidence
+JVM,ExampleUnitTest,addition_isCorrect,PASS,TEST-com.example.budibytes.ExampleUnitTest.xml
+JVM,CampusMapTest,noFivePinLimit,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+JVM,CampusMapTest,invalidPinsAreNeverPlottedAtRandom,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+JVM,CampusMapTest,filtersIntersectAndClear,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+JVM,CampusMapTest,publicTypeDoesNotCarryAccountData,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+JVM,CampusMapTest,visibilityIsAnAllowList,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+JVM,CampusMapTest,explicitPinOverridesLegacyName,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+JVM,CampusMapTest,nearestSiteSelectsZone,PASS,TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml
+API 37,ExampleInstrumentedTest,useAppContext,PASS,instrumentation.txt
+API 37,VerificationModuleTest,testAssignMaintenanceWorkflow,PASS,instrumentation.txt
+API 37,VerificationModuleTest,testVerifyReportWorkflow,PASS,instrumentation.txt
+API 37,VerificationModuleTest,testResolveReportWorkflow,PASS,instrumentation.txt
+API 37,ValidationTest,syntheticLabelBenchmark,PASS,instrumentation.txt
+API 37,ValidationTest,distinctReportsAndNoPrivateTextInLog,PASS,instrumentation.txt
+API 37,ValidationTest,wrongProposalCannotVerifyOrRewriteOriginal,PASS,instrumentation.txt
+API 37,ValidationTest,missingOutputStillReachesModerator,PASS,instrumentation.txt
+API 37,ValidationTest,engineErrorStillReachesModerator,PASS,instrumentation.txt
+API 37,ValidationTest,incompleteLabelsStillReachModerator,PASS,instrumentation.txt
+API 37,ValidationTest,timeoutStillReachesModerator,PASS,instrumentation.txt
+API 37,ValidationTest,emergencyAlertRoundTripAndDeactivation,PASS,instrumentation.txt
+API 37,ValidationTest,publicProjectionFollowsAllSixStatuses,PASS,instrumentation.txt
+API 37,CampusFlowTest,blankSpotSubmissionPersistsExactPinAndAwaitsReview,PASS,instrumentation.txt
+API 37,CampusFlowTest,duplicateWarningChangesWithCategory,PASS,instrumentation.txt
+API 37,CampusFlowTest,homeCountsMatchPublicFeed,PASS,instrumentation.txt
+API 37,CampusFlowTest,newVerificationAppearsThenResolutionRemovesIt,PASS,instrumentation.txt
+API 37,CampusFlowTest,notificationsBelongToSignedInUser,PASS,instrumentation.txt
+API 37,CampusFlowTest,mapFilterRestoreAndClear,PASS,instrumentation.txt
+API 37,CampusFlowTest,personalReportsExcludeOtherAccount,PASS,instrumentation.txt
+API 37,CampusFlowTest,tooShortDescriptionIsBlocked,PASS,instrumentation.txt
+API 37,CampusFlowTest,warmMapReadinessSample,PASS,instrumentation.txt
+API 37,CampusFlowTest,riskListUsesSameTwoPublicReports,PASS,instrumentation.txt
+API 37,CampusFlowTest,tapKk8PinAndPrefillReport,PASS,instrumentation.txt

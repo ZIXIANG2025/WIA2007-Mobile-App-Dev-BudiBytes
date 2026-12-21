@@ -1,7 +1,9 @@
 package com.um.rainguard.data.repository;
 
-import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
+import com.um.rainguard.data.model.Alert;
+import com.um.rainguard.data.model.AlertLevel;
+import com.um.rainguard.data.model.AlertSource;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
@@ -12,7 +14,6 @@ import com.um.rainguard.data.model.TaskStatus;
 import com.um.rainguard.data.model.User;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.model.VerificationLog;
-import com.um.rainguard.utils.UIUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -35,13 +36,20 @@ public final class DemoData {
     }
 
     public static void seedIfEmpty(RainGuardDatabase database) {
-        if (database.reportDao().count() > 0) return;
+        boolean needsReports = database.reportDao().count() == 0;
+        boolean needsAlerts = database.alertDao().count() == 0;
+        if (!needsReports && !needsAlerts) return;
 
         database.runInTransaction(() -> {
             long now = System.currentTimeMillis();
 
-            seedUsers(database);
-            seedReports(database, now);
+            if (needsReports) {
+                seedUsers(database);
+                seedReports(database, now);
+            }
+            if (needsAlerts) {
+                seedAlerts(database, now);
+            }
         });
     }
 
@@ -139,6 +147,55 @@ public final class DemoData {
         }
     }
 
+    private static void seedAlerts(RainGuardDatabase database, long now) {
+        String adminId = ReportRepository.userIdForEmail("admin@um.edu.my");
+
+        Alert heavyRain = new Alert();
+        heavyRain.alertId = demoId("alert-heavy-rain");
+        heavyRain.title = "Heavy rainfall warning across campus";
+        heavyRain.message = "Heavy downpour expected over Universiti Malaya for the next 3 hours. Expect rapid surface runoff near low-lying drains.";
+        heavyRain.level = AlertLevel.SEVERE;
+        heavyRain.affectedAreas = "";
+        heavyRain.precautions = "Use covered campus walkways where available\nAvoid low-lying car parks and basement entries\nMonitor updates before commuting";
+        heavyRain.source = AlertSource.MANUAL;
+        heavyRain.createdBy = adminId;
+        heavyRain.createdAt = now - 30 * MINUTE;
+        heavyRain.expiresAt = now + 6 * HOUR;
+        heavyRain.isActive = true;
+
+        Alert flashFlood = new Alert();
+        flashFlood.alertId = demoId("alert-flash-flood");
+        flashFlood.title = "Flash flood advisory: KK8 and Faculty buildings";
+        flashFlood.message = "Standing water reported along the KK8 bus stop path and Faculty of Engineering Block A culvert.";
+        flashFlood.level = AlertLevel.ADVISORY;
+        flashFlood.affectedAreas = "KK8,Faculty buildings";
+        flashFlood.precautions = "Do not walk through flowing or ankle-deep water\nTake the elevated footpath behind Faculty of Engineering\nReport worsening blockages via RainGuard";
+        flashFlood.source = AlertSource.MANUAL;
+        flashFlood.relatedReportId = demoId("demo-2");
+        flashFlood.createdBy = adminId;
+        flashFlood.createdAt = now - 75 * MINUTE;
+        flashFlood.expiresAt = now + 12 * HOUR;
+        flashFlood.isActive = true;
+
+        Alert crewDispatched = new Alert();
+        crewDispatched.alertId = demoId("alert-crew-dispatched");
+        crewDispatched.title = "Drainage crew dispatched to Faculty of Engineering";
+        crewDispatched.message = "JPPHB Drainage Team is currently inspecting and clearing the Block A box culvert.";
+        crewDispatched.level = AlertLevel.INFO;
+        crewDispatched.affectedAreas = "Faculty buildings";
+        crewDispatched.precautions = "Keep clear of maintenance cones near Block A\nExpect minor pedestrian detours";
+        crewDispatched.source = AlertSource.SYSTEM;
+        crewDispatched.relatedReportId = demoId("demo-1");
+        crewDispatched.createdBy = adminId;
+        crewDispatched.createdAt = now - 40 * MINUTE;
+        crewDispatched.expiresAt = now + 24 * HOUR;
+        crewDispatched.isActive = true;
+
+        database.alertDao().upsert(heavyRain);
+        database.alertDao().upsert(flashFlood);
+        database.alertDao().upsert(crewDispatched);
+    }
+
     private static Report report(String seed, String reporterEmail, String locationName, String zone,
                                  ReportCategory category, Severity severity, ReportStatus status,
                                  String description, long createdAt, int stillThere, int cleared) {
@@ -159,22 +216,8 @@ public final class DemoData {
     }
 
     private static AiTriage triage(Report report, long now) {
-        AiTriage triage = new AiTriage();
+        AiTriage triage = DemoTriage.evaluate(report, now, DemoTriage.Labels::new);
         triage.triageId = demoId("triage-" + report.reportId);
-        triage.reportId = report.reportId;
-        triage.status = AiStatus.SUCCESS;
-        triage.modelName = "demo-rule-based";
-        triage.latencyMs = 12L;
-        triage.confidence = 0.72f;
-        triage.suggestedCategory = report.category;
-        triage.suggestedSeverity = report.severity;
-        triage.summary = UIUtils.categoryLabel(report.category) + " reported at " + report.locationName
-                + ". " + report.description + " The affected area may create a slipping hazard and "
-                + "disrupt pedestrian movement. An on-site inspection is recommended. This is a demo "
-                + "rule-based summary; administrator review is required.";
-        triage.suggestedAction = "Inspect the location, confirm the hazard, then assign a maintenance team.";
-        triage.safetyAdviceGenerated = "Avoid walking or driving through standing water, and report any change in the hazard.";
-        triage.createdAt = now;
         return triage;
     }
 

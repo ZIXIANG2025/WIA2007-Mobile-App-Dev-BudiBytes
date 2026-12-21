@@ -102,7 +102,7 @@ public final class AiTriageService {
 
     private void fail(AiTriage triage, String message) {
         triage.status = AiStatus.FAILED;
-        triage.errorMessage = message;
+        triage.errorMessage = AiTriagePrivacy.redact(message);
         triage.suggestedCategory = null;
         triage.suggestedSeverity = null;
         triage.confidence = null;

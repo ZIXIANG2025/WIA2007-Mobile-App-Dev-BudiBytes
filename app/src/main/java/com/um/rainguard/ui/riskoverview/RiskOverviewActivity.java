@@ -2,14 +2,18 @@ package com.um.rainguard.ui.riskoverview;
 
 import android.view.View;
 
+import androidx.lifecycle.ViewModelProvider;
+
 import com.um.rainguard.R;
-import com.um.rainguard.data.model.Report;
-import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.alerts.AlertsViewModel;
+import com.um.rainguard.alerts.RiskOverview;
+import com.um.rainguard.data.model.HazardPublic;
+import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.Severity;
+import com.um.rainguard.databinding.ItemHotspotRiskCardBinding;
 import com.um.rainguard.databinding.ItemRiskReportCardBinding;
 import com.um.rainguard.databinding.ScreenRiskOverviewBinding;
 import com.um.rainguard.ui.base.BaseActivity;
-import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
 import java.util.ArrayList;
@@ -18,7 +22,10 @@ import java.util.Comparator;
 import java.util.List;
 
 public class RiskOverviewActivity extends BaseActivity {
+
     private ScreenRiskOverviewBinding binding;
+    private AlertsViewModel alertsViewModel;
+    private PublicHazards publicUi;
 
     @Override
     protected int getLayoutResourceId() {
@@ -36,23 +43,54 @@ public class RiskOverviewActivity extends BaseActivity {
         if (rootView == null) return;
 
         binding = ScreenRiskOverviewBinding.bind(rootView);
+        alertsViewModel = new ViewModelProvider(this).get(AlertsViewModel.class);
 
-        observe(repository.observeReports(), this::renderRisks);
-        renderRisks(repository.getReports());
+        observe(alertsViewModel.getRiskOverview(), this::renderRiskOverview);
+        alertsViewModel.loadRiskOverview();
+
+        publicUi = new PublicHazards(this, repository, role, userEmail);
+        repository.getMapHazards().observe(this, this::renderRisks);
     }
 
-    private void renderRisks(List<Report> reports) {
-        if (binding == null) return;
+    private void renderRiskOverview(RiskOverview overview) {
+        if (binding == null || overview == null) return;
+
+        binding.riskOutlookTitle.setText(overview.rainfallOutlook);
+        binding.riskOutlookSummary.setText(overview.outlookSummary);
+        binding.riskHotspotsContainer.removeAllViews();
+
+        for (RiskOverview.HotspotRisk hotspot : overview.hotspots) {
+            ItemHotspotRiskCardBinding cardBinding = ItemHotspotRiskCardBinding.inflate(
+                    getLayoutInflater(), binding.riskHotspotsContainer, false);
+
+            cardBinding.hotspotPlace.setText(hotspot.locationName);
+            cardBinding.hotspotScore.setText("Risk score " + hotspot.riskScore + "/100 · " + hotspot.zone);
+
+            cardBinding.hotspotRainPct.setText(hotspot.rainfallIntensity + "%");
+            cardBinding.hotspotRainBar.setProgress(hotspot.rainfallIntensity);
+
+            cardBinding.hotspotSlopePct.setText(hotspot.terrainSlope + "%");
+            cardBinding.hotspotSlopeBar.setProgress(hotspot.terrainSlope);
+
+            cardBinding.hotspotRecurrencePct.setText(hotspot.blockageRecurrence + "%");
+            cardBinding.hotspotRecurrenceBar.setProgress(hotspot.blockageRecurrence);
+
+            cardBinding.hotspotAdvice.setText(hotspot.advice);
+            binding.riskHotspotsContainer.addView(cardBinding.getRoot());
+        }
+    }
+
+    private void renderRisks(List<HazardPublic> reports) {
+        if (binding == null || reports == null) return;
 
         binding.riskActiveReportsContainer.removeAllViews();
 
-        List<Report> active = new ArrayList<>(reports);
-        active.removeIf(item -> item.status == ReportStatus.RESOLVED || item.status == ReportStatus.REJECTED);
+        List<HazardPublic> active = new ArrayList<>(reports);
         active.sort(Comparator.comparingInt(item -> riskRank(item.severity)));
         Collections.reverse(active);
 
         int rank = 1;
-        for (Report item : active) {
+        for (HazardPublic item : active) {
             addActiveRiskCard(item, rank++);
         }
     }
@@ -63,21 +101,20 @@ public class RiskOverviewActivity extends BaseActivity {
         return 1;
     }
 
-    private void addActiveRiskCard(Report item, int rank) {
+    private void addActiveRiskCard(HazardPublic item, int rank) {
         ItemRiskReportCardBinding cardBinding = ItemRiskReportCardBinding.inflate(getLayoutInflater(), binding.riskActiveReportsContainer, false);
         String risk = UIUtils.riskLabel(item.severity);
 
         cardBinding.riskRankNum.setText(String.valueOf(rank));
         cardBinding.riskItemPlace.setText(item.locationName);
-        cardBinding.riskItemSubtitle.setText(UIUtils.categoryLabel(item.category) + " · " + UIUtils.formatStamp(item.createdAt));
+        cardBinding.riskItemSubtitle.setText(
+                UIUtils.categoryLabel(item.category) + " · " + UIUtils.formatStamp(item.createdAt));
 
         cardBinding.riskItemTag.setText(risk + " risk");
         cardBinding.riskItemTag.setTextColor(UIUtils.riskColor(risk));
 
-        cardBinding.riskBtnViewDetails.setOnClickListener(v -> NavigationHelper.navigateTo(
-                this, role, userEmail, "report-details", item.reportId, currentPage));
-        cardBinding.getRoot().setOnClickListener(v -> NavigationHelper.navigateTo(
-                this, role, userEmail, "report-details", item.reportId, currentPage));
+        cardBinding.riskBtnViewDetails.setOnClickListener(v -> publicUi.details(item.reportId));
+        cardBinding.getRoot().setOnClickListener(v -> publicUi.details(item.reportId));
 
         binding.riskActiveReportsContainer.addView(cardBinding.getRoot());
     }

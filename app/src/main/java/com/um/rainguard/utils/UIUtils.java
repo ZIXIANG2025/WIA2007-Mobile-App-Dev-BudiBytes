@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 
+import com.um.rainguard.data.model.AlertLevel;
 import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.ReviewAction;
@@ -49,6 +50,34 @@ public class UIUtils {
         if ("In progress".equals(status)) return Color.rgb(254, 243, 199);
         if ("Resolved".equals(status) || "Completed".equals(status)) return Color.rgb(240, 253, 244);
         if ("Rejected".equals(status)) return Color.rgb(254, 226, 226);
+        return Color.rgb(239, 246, 255);
+    }
+
+    public static String alertLevelLabel(AlertLevel level) {
+        if (level == null) return "Info";
+        switch (level) {
+            case EMERGENCY:
+                return "Emergency";
+            case SEVERE:
+                return "Severe";
+            case ADVISORY:
+                return "Advisory";
+            default:
+                return "Info";
+        }
+    }
+
+    public static int alertLevelColor(AlertLevel level) {
+        if (level == AlertLevel.EMERGENCY) return Constants.DANGER;
+        if (level == AlertLevel.SEVERE) return Color.rgb(194, 65, 12);
+        if (level == AlertLevel.ADVISORY) return Constants.WARNING;
+        return Constants.NAVY;
+    }
+
+    public static int alertLevelBgColor(AlertLevel level) {
+        if (level == AlertLevel.EMERGENCY) return Color.rgb(254, 226, 226);
+        if (level == AlertLevel.SEVERE) return Color.rgb(255, 237, 213);
+        if (level == AlertLevel.ADVISORY) return Color.rgb(254, 243, 199);
         return Color.rgb(239, 246, 255);
     }
 

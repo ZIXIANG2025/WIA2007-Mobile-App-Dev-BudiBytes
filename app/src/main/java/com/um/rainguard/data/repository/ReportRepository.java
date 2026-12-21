@@ -12,8 +12,8 @@ import com.um.rainguard.aitriage.AiTriageClient;
 import com.um.rainguard.aitriage.AiTriagePrivacy;
 import com.um.rainguard.aitriage.AiTriageService;
 import com.um.rainguard.aitriage.DemoAiTriageClient;
-import com.um.rainguard.aitriage.UnconfiguredAiTriageClient;
 import com.um.rainguard.data.model.AiStatus;
+import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.data.model.Report;
@@ -133,6 +133,18 @@ public class ReportRepository {
     }
 
     // --- reading -----------------------------------------------------------
+
+    public LiveData<List<HazardPublic>> getMapHazards() {
+        return database.reportDao().observePublicHazards();
+    }
+
+    public LiveData<HazardPublic> getHazardDetails(String id) {
+        return database.reportDao().observePublicHazard(id);
+    }
+
+    public LiveData<Integer> observeResolvedCount() {
+        return database.reportDao().observeResolvedCount();
+    }
 
     public LiveData<List<Report>> observeReports() {
         return reportsLive;
@@ -288,12 +300,23 @@ public class ReportRepository {
     public String createReport(String reporterId, String locationName, String zone,
                                ReportCategory category, Severity severity,
                                String description, String photoUri) {
+        return createReport(reporterId, locationName, zone, category, severity, description, photoUri,
+                null, null, 0, 0);
+    }
+
+    public String createReport(String reporterId, String locationName, String zone,
+                               ReportCategory category, Severity severity, String description,
+                               String photoUri, Float x, Float y, double latitude, double longitude) {
         long now = System.currentTimeMillis();
 
         Report report = new Report();
         report.reporterId = reporterId;
         report.locationName = locationName;
         report.zone = zone;
+        report.pinX = x;
+        report.pinY = y;
+        report.latitude = latitude;
+        report.longitude = longitude;
         report.category = category;
         report.severity = severity;
         report.description = description;
@@ -378,6 +401,16 @@ public class ReportRepository {
                 }
             });
         });
+    }
+
+    // Called inside the submission transaction. Triage failure cannot strand a report.
+    static void saveForReview(RainGuardDatabase db, Report report, long now,
+                              DemoTriage.Engine engine, String duplicates) {
+        db.reportDao().upsert(report);
+        AiTriage row = DemoTriage.evaluate(report, now, engine);
+        row.possibleDuplicateIds = duplicates;
+        db.aiTriageDao().upsert(row);
+        db.reportDao().updateStatus(report.reportId, ReportStatus.PENDING_MODERATOR, now);
     }
 
     public void verify(String reportId, String actorId) {

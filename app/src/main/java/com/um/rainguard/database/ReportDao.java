@@ -18,7 +18,7 @@ import java.util.List;
 public interface ReportDao {
 
     /** The ONLY columns the public map may read. reporterId is deliberately not here. */
-    String PUBLIC_COLUMNS = "reportId, category, severity, description, photoUri, latitude, longitude, "
+    String PUBLIC_COLUMNS = "reportId, category, severity, description, photoUri, latitude, longitude, pinX, pinY, "
             + "locationName, zone, status, createdAt, stillThereCount, clearedCount";
 
     /**
@@ -66,6 +66,10 @@ public interface ReportDao {
     @Query("SELECT " + PUBLIC_COLUMNS + " FROM reports "
             + "WHERE reportId = :reportId AND status IN ('VERIFIED','IN_PROGRESS')")
     HazardPublic getPublicHazard(String reportId);
+
+    // Closed reports contribute only an aggregate, never a public detail row.
+    @Query("SELECT COUNT(*) FROM reports WHERE status = 'RESOLVED'")
+    LiveData<Integer> observeResolvedCount();
 
     // Module 4: admin queue + "All Reports"
     @Query("SELECT * FROM reports WHERE status = 'PENDING_MODERATOR' ORDER BY createdAt ASC")
