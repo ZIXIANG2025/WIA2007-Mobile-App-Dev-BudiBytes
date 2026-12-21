@@ -389,14 +389,10 @@ installed `rainguard.db` stays valid.
 
 ### 9.3 Still open
 
-`pinX`/`pinY` are still absent from `HazardPublic` and `PUBLIC_COLUMNS` (DB-F-04); Module 2's filters
-remain thin (DB-F-05); DB-F-06 is closed (`AlertDao.observeActiveUnexpired` + `AlertsRepository`), and
-`Result<T>` plus Module 5's `AlertsRepository` and `AlertsViewModel` are now in place while Modules
-1–4 still need their own repositories and ViewModels (DB-F-07); the schema is still `exportSchema = false`
-with destructive migration (DB-F-08); and the demo sign-in is still not a real login (open question 1).
-and Module 5's alert query are still thin (DB-F-05, DB-F-06); `Result<T>` and a ViewModel per module
-still do not exist (DB-F-07); the schema is still `exportSchema = false` with destructive migration
-(DB-F-08); and the demo sign-in is still not a real login (open question 1).
+DB-F-06 is closed (`AlertDao.observeActiveUnexpired` + `AlertsRepository`), and `Result<T>` plus
+Module 5's `AlertsRepository` and `AlertsViewModel` are now in place while Modules 1–4 still need
+their own repositories and ViewModels (DB-F-07); the schema is still `exportSchema = false` with
+destructive migration (DB-F-08); and the demo sign-in is still not a real login (open question 1).
 
 ## Campus map implementation, 21 December 2026
 

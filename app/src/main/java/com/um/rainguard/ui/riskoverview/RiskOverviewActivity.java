@@ -7,8 +7,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.um.rainguard.R;
 import com.um.rainguard.alerts.AlertsViewModel;
 import com.um.rainguard.alerts.RiskOverview;
-import com.um.rainguard.data.model.Report;
-import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.Severity;
@@ -82,10 +80,9 @@ public class RiskOverviewActivity extends BaseActivity {
         }
     }
 
-    private void renderRisks(List<Report> reports) {
-        if (binding == null) return;
-
     private void renderRisks(List<HazardPublic> reports) {
+        if (binding == null || reports == null) return;
+
         binding.riskActiveReportsContainer.removeAllViews();
 
         List<HazardPublic> active = new ArrayList<>(reports);
