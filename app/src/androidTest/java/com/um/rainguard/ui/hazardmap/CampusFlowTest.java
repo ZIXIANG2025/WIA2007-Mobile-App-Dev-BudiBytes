@@ -29,6 +29,7 @@ import java.util.function.Predicate;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.*;
@@ -102,16 +103,17 @@ public class CampusFlowTest {
 
     @Test public void tapKk8PinAndPrefillReport() throws Exception {
         try (ActivityScenario<HazardMapActivity> scene = ActivityScenario.launch(open(HazardMapActivity.class))) {
-            await(scene,a -> count(a,R.id.map_results_container) == 2 && a.findViewById(R.id.map_sketch_view).getWidth()>0);
+            await(scene,a -> a.hasWindowFocus() && count(a,R.id.map_results_container) == 2
+                    && a.findViewById(R.id.map_sketch_view).getWidth()>0);
             scene.onActivity(a -> {
                 View map = a.findViewById(R.id.map_sketch_view);
                 tap(map,map.getWidth() * .21f,map.getHeight() * .27f);
             });
-            onView(withText("KK8 walkway to bus stop")).check(matches(isDisplayed()));
-            onView(withText(containsString("High risk"))).check(matches(isDisplayed()));
+            onView(withText("KK8 walkway to bus stop")).inRoot(isDialog()).check(matches(isDisplayed()));
+            onView(withText(containsString("High risk"))).inRoot(isDialog()).check(matches(isDisplayed()));
             capture("details");
             Instrumentation.ActivityMonitor monitor = inst.addMonitor(ReportSubmissionActivity.class.getName(),null,false);
-            onView(withText("Report here")).perform(click());
+            onView(withText("Report here")).inRoot(isDialog()).perform(click());
             Activity form = inst.waitForMonitorWithTimeout(monitor, 10000);
             inst.removeMonitor(monitor);
             assertNotNull(form);
