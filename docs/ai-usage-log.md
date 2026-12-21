@@ -291,6 +291,260 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 * Run the app on the API 37 emulator: confirm the theme keeps its background, colours and `NoActionBar` parent, and that the navigation bar still renders light.
 * `docs/activity-lifecycle-plan.md` still documents the removed `onBackPressed()` override (PR #7 replaced it with `OnBackPressedDispatcher`); that needs its own documentation pass.
 
+### AI-2026-12-06-01 — Add unexpired alert DAO queries and demo alert seeding
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): add unexpired alert queries and demo alert seed` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `database/AlertDao.java`, `data/repository/DemoData.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25 (Room verified SQL queries at compile time). **Not run on a device.** |
+| **Human changes** | Author requested breaking Module 5 implementation into 5–8 incremental commits with AI usage log entries and owns review/merge of the branch. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/database/AlertDao.java` — switched `upsert` to `@Upsert` and added `observeActiveUnexpired(long)`, `getActiveUnexpired(long)`, and `count()` to exclude expired alerts at query level (DB-F-06).
+* `app/src/main/java/com/um/rainguard/data/repository/DemoData.java` — added `seedAlerts` with three sample UM campus alerts (`SEVERE`, `ADVISORY`, `INFO`) seeded when `alerts` is empty.
+* `docs/database-layer.md` — updated §4 (`getActiveAlerts`) and §6 (`DB-F-06`) to match the new DAO queries.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Not verified on a physical device or emulator yet; runtime seeding on first launch remains to be verified on device.
+
+**What stayed human**
+
+* Splitting Module 5 into incremental commits, enforcing the repository's AI-01 commit rules, and approving build verification commands.
+
+**Follow-ups**
+
+* Implement active alert filtering, zone/preference matching, and alert detail lookup in `AlertsRepository` (Part 2).
+
+### AI-2026-12-06-02 — Implement active alert filtering, zone/preference matching, and alert details
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement active alert filtering and alert details lookup` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `alerts/AlertsRepository.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author directed the multi-part Module 5 breakdown and owns code review and acceptance testing. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/alerts/AlertsRepository.java` — implemented `getActiveAlerts`, `getActiveAlertsForUser`, `filterActiveAlerts`, `filterActiveAlertsForUser`, `getAlertDetails`, `isAlertExpired`, `matchesSubscribedZones`, and `matchesUserPreferences` per MS-01 Module 5.
+* `docs/database-layer.md` — marked DB-F-06 fixed.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Unit tests for filtering rules will be added in Part 7; not run on a device yet.
+
+**What stayed human**
+
+* Product contract in MS-01 Module 5 (whole-campus empty areas, emergency delivery, preference toggles) and commit review.
+
+**Follow-ups**
+
+* Implement admin `createAlert` and `deactivateAlert` with role and input validation (Part 3).
+
+### AI-2026-12-06-03 — Implement admin alert creation and deactivation with validation
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement admin alert creation and deactivation` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `alerts/AlertsRepository.java` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author requested the staged commit plan and owns code review and device testing. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/alerts/AlertsRepository.java` — implemented `createAlert`, `deactivateAlert`, `areValidZones`, zone canonicalisation against `CampusZones.ALL`, admin role enforcement, required title/message and expiry validation, and push notification trigger/cancellation hooks.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Unit tests covering admin/non-admin permissions and validation rules will be added in Part 7; not run on a device yet.
+
+**What stayed human**
+
+* Role access rules and validation constraints defined in MS-01 Module 5, plus review and commit approval.
+
+**Follow-ups**
+
+* Implement `getPreferences`, `savePreferences`, and `getRiskOverview` in `AlertsRepository` (Part 4).
+
+### AI-2026-12-06-04 — Implement user alert preferences and campus risk overview
+
+| | |
+|---|---|
+| **Date** | 2026-12-06 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement notification preferences and sample risk overview` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `alerts/AlertsRepository.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author guided the multi-part Module 5 breakdown and owns code review and verification on device. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/alerts/AlertsRepository.java` — implemented `getPreferences`, `savePreferences` (validating zones against `CampusZones.ALL` and persisting to `UserDao`), and `getRiskOverview` (sample UM campus rainfall outlook and hotspot recurrence cards).
+* `docs/database-layer.md` — updated §4 `getRiskOverview` entry.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Unit tests for preferences validation and risk overview will be added in Part 7; not run on a device yet.
+
+**What stayed human**
+
+* Zone list (`CampusZones.ALL`), hotspot sample content from `screen_risk_overview.xml`, and review/commit approval.
+
+**Follow-ups**
+
+* Implement `AlertNotificationDispatcher` push notifications, `POST_NOTIFICATIONS` manifest permission, and `AlertsViewModel` background wiring (Part 5).
+
+### AI-2026-12-07-01 — Implement emergency push notifications and AlertsViewModel async wiring
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): implement emergency push notifications and AlertsViewModel wiring` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `AndroidManifest.xml`, `alerts/AlertNotificationDispatcher.java`, `alerts/AlertsViewModel.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac` and `:app:lintDebug` passed with JDK 25 (including Android 13 `POST_NOTIFICATIONS` lint check). **Not run on a device.** |
+| **Human changes** | Author paused and resumed work on 2026-12-07, confirmed the date for log entries, and owns code review and device notification testing. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+> 2. "ok sorry to stop you, now you can continue part 5 but a reminder that today is 2026-12-07"
+
+**What the AI produced**
+
+* `app/src/main/AndroidManifest.xml` — declared `android.permission.POST_NOTIFICATIONS` for Android 13+ push notifications.
+* `app/src/main/java/com/um/rainguard/alerts/AlertNotificationDispatcher.java` — implemented notification channels (O+), `shouldTriggerPush` (`isActive && EMERGENCY`), deduplicated `dispatchEmergencyNotification` with API 33 permission guard and precautions `BigTextStyle`, and `cancelNotification`.
+* `app/src/main/java/com/um/rainguard/alerts/AlertsViewModel.java` — wired `getActiveAlertsForUser`, `loadAlertDetails`, `createAlert`, `deactivateAlert`, `loadPreferences`, `savePreferences`, and `loadRiskOverview` onto `RainGuardDatabase.databaseExecutor` and `LiveData`.
+* `docs/database-layer.md` — updated DB-F-07 to record `Result<T>` and Module 5's Repository/ViewModel.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Push notification display on Android 13+ has not been run on a device/emulator yet.
+
+**What stayed human**
+
+* Date tracking for the AI usage log (`2026-12-07`), acceptance of notification channel behaviour, and commit review.
+
+**Follow-ups**
+
+* Wire Module 5 UI screens (`NotificationsActivity`, `RiskOverviewActivity`, `BaseActivity` preferences sheet, alert detail & admin create dialogs) in Part 6.
+
+### AI-2026-12-07-02 — Wire Module 5 UI screens for alerts, admin actions, preferences, and risk overview
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(alerts): wire Module 5 UI for alerts, admin actions, preferences, and risk overview` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `NotificationsActivity.java`, `RiskOverviewActivity.java`, `BaseActivity.java`, `UIUtils.java`, `screen_notifications.xml`, `screen_risk_overview.xml`, `item_alert_card.xml`, `dialog_create_alert.xml`, `item_hotspot_risk_card.xml`, `docs/layout-view-hierarchy.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:compileDebugJavaWithJavac`, `:app:lintDebug`, and `:app:assembleDebug` passed with JDK 25 (APK built cleanly). **Not run on a device.** |
+| **Human changes** | Author resumed the staged Module 5 todo list on 2026-12-07 and owns UI review and on-device testing of notification dialogs, preferences, and risk cards. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+> 2. "continue the to-do-list"
+
+**What the AI produced**
+
+* `app/src/main/res/layout/item_alert_card.xml`, `dialog_create_alert.xml`, `item_hotspot_risk_card.xml` — added reusable alert card, admin alert creation dialog, and hotspot risk card layouts.
+* `app/src/main/res/layout/screen_notifications.xml`, `app/src/main/java/com/um/rainguard/ui/notifications/NotificationsActivity.java` — wired `AlertsViewModel` to display live active campus alerts filtered by user preferences and zones, alert details with safety precautions, admin alert publishing/deactivation dialogs, and Android 13+ notification permission request.
+* `app/src/main/res/layout/screen_risk_overview.xml`, `app/src/main/java/com/um/rainguard/ui/riskoverview/RiskOverviewActivity.java` — replaced static hotspot XML cards with dynamic `RiskOverview` rendering from `AlertsViewModel`.
+* `app/src/main/java/com/um/rainguard/ui/base/BaseActivity.java` — routed preferences bottom sheet saves through `AlertsRepository.savePreferences` with `Result<User>` feedback and exposed `bindZonePills` for reuse.
+* `app/src/main/java/com/um/rainguard/utils/UIUtils.java` — added `alertLevelLabel`, `alertLevelColor`, and `alertLevelBgColor` helpers.
+* `docs/layout-view-hierarchy.md` — updated §5.1 and §5.2 layout catalogues for the updated screens and 3 new layouts.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:lintDebug :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* UI rendering, dialog interaction, and push notification display have not been exercised on a device or emulator yet.
+
+**What stayed human**
+
+* Screen structure, palette/card conventions from UI-01, role visibility rules from MS-01, and commit review.
+
+**Follow-ups**
+
+* Add JVM unit tests for Module 5 (`AlertsRepositoryTest`), sync documentation, and run the full CI task suite (`lintDebug`, `testDebugUnitTest`, `assembleDebug`) in Part 7.
+
+### AI-2026-12-07-03 — Add Module 5 JVM unit tests and sync engineering documentation
+
+| | |
+|---|---|
+| **Date** | 2026-12-07 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `test(alerts): add Module 5 unit tests and sync engineering docs` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `app/src/test/java/com/um/rainguard/alerts/AlertsRepositoryTest.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | Full CI task set (`:app:lintDebug`, `:app:testDebugUnitTest`, `:app:assembleDebug`) passed with JDK 25; all 10 unit tests in `AlertsRepositoryTest` passed (0 failures, 0 errors, 0 skipped). **Not run on a device.** |
+| **Human changes** | Author directed the 7-part Module 5 breakdown and owns final PR review, device verification, and merge. |
+
+**Prompts**
+
+> 1. "ok nice, now seperate this module into 5-8 part, and now you can include the AI usage log entries, then every part do a commit , remember to follow the commit rules"
+> 2. "continue the to-do-list"
+
+**What the AI produced**
+
+* `app/src/test/java/com/um/rainguard/alerts/AlertsRepositoryTest.java` — added 10 JVM unit tests covering admin-only `createAlert`/`deactivateAlert`, validation rules, emergency push notification dispatch and cancellation, `getAlertDetails`, expiry/zone/toggle filtering, `getPreferences`/`savePreferences` zone validation, `getRiskOverview`, and `AlertNotificationDispatcher.shouldTriggerPush`.
+* `docs/database-layer.md` — synced §9.3 ("Still open") to reflect DB-F-06 closed and Module 5's `Result<T>`, `AlertsRepository`, and `AlertsViewModel`.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**.
+* Inspected `app/build/test-results/testDebugUnitTest/TEST-com.um.rainguard.alerts.AlertsRepositoryTest.xml`: 10/10 passed.
+* Not verified on a physical device or emulator yet.
+
+**What stayed human**
+
+* Acceptance criteria from MS-01 Module 5 ("Done when"), repository commit conventions, and final review/device testing before merging PR.
+
+**Follow-ups**
+
+* Exercise the debug APK on an Android 13+ emulator/device to verify notification permission prompts, `EMERGENCY` push delivery, preferences persistence, and admin alert create/deactivate dialogs end-to-end.
 ### AI-2026-11-20-01 — Add and fix VerificationModuleTest for Module 4 workflow
 
 | | |
@@ -339,3 +593,40 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 | Used for | Codex implemented the Module 2 draft and the public data handoff, revised demo triage safety and fallback handling, wrote and debugged tests, ran the Android emulator and drafted the results and documentation. |
 | Verification | Agent-executed Gradle build and lint, 8 JVM checks, two runs of 24 Android checks, screenshots and 12 synthetic triage cases. See qa-devops-deliverables/validation.md. |
 | Human changes | No human review, corrections, acceptance test or UM participant session is claimed. The team must review the implementation, rerun tests and assess permitted use before submission. |
+
+### AI-2026-12-21-02 — Fix PR #10 merge conflict artifacts in RiskOverviewActivity and database-layer.md
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `fix(alerts): resolve merge conflict artifacts in RiskOverviewActivity and DB-01` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `ui/riskoverview/RiskOverviewActivity.java`, `docs/database-layer.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest` (18/18 passed: `AlertsRepositoryTest` 10, `CampusMapTest` 7, `ExampleUnitTest` 1), `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author requested checking and resolving the PR #10 conflict failure and owns final PR review and merge. |
+
+**Prompts**
+
+> 1. "gh pr checkout 10
+>    its now got conflict issue, please help me to check and solve it"
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/ui/riskoverview/RiskOverviewActivity.java` — removed the stray unclosed `renderRisks(List<Report>)` signature left by merge commit `00d8458` above `renderRisks(List<HazardPublic>)`, restored the `binding == null || reports == null` guard inside `renderRisks(List<HazardPublic>)`, and removed unused `Report` and `ReportStatus` imports.
+* `docs/database-layer.md` — removed duplicated pre-merge sentences in §9.3 left over from merge commit `00d8458`.
+
+**How it was checked**
+
+* Inspected GitHub Actions failed job `156736352279` on PR #10 (`RiskOverviewActivity.java:88: error: illegal start of expression`) and audited the merge diff of `00d8458` plus scanned the repo for leftover conflict markers (none found).
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**; 18/18 JVM unit tests passed.
+* Not run on a physical device or emulator.
+
+**What stayed human**
+
+* Initiating the PR #10 check, reviewing the conflict fix, and approving the pull request merge.
+
+**Follow-ups**
+
+* Verify PR #10's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing.

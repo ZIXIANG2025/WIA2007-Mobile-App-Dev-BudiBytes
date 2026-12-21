@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/card_background"
+    android:orientation="vertical"
+    android:padding="15dp">
+
+    <TextView
+        android:id="@+id/hotspot_place"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#0F172A"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        tools:text="Faculty of Engineering, Block A" />
+
+    <TextView
+        android:id="@+id/hotspot_score"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#1B4965"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Risk score 92/100 · Faculty buildings" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Rainfall intensity"
+            android:textColor="#667986"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/hotspot_rain_pct"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#475569"
+            android:textSize="12sp"
+            tools:text="90%" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/hotspot_rain_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginBottom="6dp"
+        android:max="100"
+        android:progressBackgroundTint="#E2E8F0"
+        android:progressTint="#1B4965"
+        tools:progress="90" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Terrain slope"
+            android:textColor="#667986"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/hotspot_slope_pct"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#475569"
+            android:textSize="12sp"
+            tools:text="60%" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/hotspot_slope_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginBottom="6dp"
+        android:max="100"
+        android:progressBackgroundTint="#E2E8F0"
+        android:progressTint="#1B4965"
+        tools:progress="60" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Blockage recurrence"
+            android:textColor="#667986"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/hotspot_recurrence_pct"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#475569"
+            android:textSize="12sp"
+            tools:text="95%" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/hotspot_recurrence_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginBottom="6dp"
+        android:max="100"
+        android:progressBackgroundTint="#E2E8F0"
+        android:progressTint="#1B4965"
+        tools:progress="95" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="4dp" />
+
+    <TextView
+        android:id="@+id/hotspot_advice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#667986"
+        android:textSize="12sp"
+        tools:text="Clear before 2 PM rain peak; install leaf guard on box culvert" />
+</LinearLayout>

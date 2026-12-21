@@ -275,10 +275,10 @@ The screen is a **two-state form**: `role_selection` and `login_form` are swappe
 | `screen_report_details.xml` | `ReportDetailsActivity` | `LinearLayout` | 5 | 58 | 36 | Densest control surface: 10 buttons, visibility driven by role × status |
 | `screen_hazard_map.xml` | `HazardMapActivity` | `LinearLayout` | 5 | 37 | 20 | 4 spinners, pill strip, custom `MapSketchView` |
 | `screen_report_submission.xml` | `ReportSubmissionActivity` | `LinearLayout` | 4 | 25 | 16 | 3 spinners, multiline `EditText`, duplicate-report box |
-| `screen_risk_overview.xml` | `RiskOverviewActivity` | `LinearLayout` | 5 | 64 | 6 | Largest file: 3 hand-written cards × 3 `ProgressBar`s |
+| `screen_risk_overview.xml` | `RiskOverviewActivity` | `LinearLayout` | 5 | 17 | 9 | Rainfall outlook banner + dynamic `item_hotspot_risk_card` and active risk report containers |
 | `screen_maintenance_tasks.xml` | `MaintenanceTasksActivity` | `LinearLayout` | 3 | 10 | 8 | 1 spinner + container; simplest workspace |
 | `screen_analytics.xml` | `AnalyticsActivity` | `LinearLayout` | 4 | 23 | 8 | Half static (3 hotspot cards), half built in code (breakdown rows) |
-| `screen_notifications.xml` | `NotificationsActivity` | `LinearLayout` | 5 | 15 | 7 | Static warning card + item container |
+| `screen_notifications.xml` | `NotificationsActivity` | `LinearLayout` | 4 | 15 | 10 | Admin "+ Alert" button, live active campus alerts container (`item_alert_card`), and report updates container |
 | `screen_settings.xml` | `SettingsActivity` | `LinearLayout` | 4 | 19 | 9 | 3 read-only rows + 2 buttons |
 
 ### 5.2 Reusable and overlay layouts
@@ -291,10 +291,13 @@ The screen is a **two-state form**: `role_selection` and `login_form` are swappe
 | `item_risk_report_card.xml` | list item | `LinearLayout` | 3 | 10 | 5 | Risk overview |
 | `item_task_card.xml` | list item | `LinearLayout` | 1 | 5 | 4 | Maintenance tasks |
 | `item_notification_card.xml` | list item | `LinearLayout` | 3 | 6 | 3 | Notifications |
+| `item_alert_card.xml` | list item | `LinearLayout` | 3 | 11 | 7 | Notifications (active campus alerts) |
+| `item_hotspot_risk_card.xml` | list item | `LinearLayout` | 2 | 17 | 9 | Risk overview (dynamic hotspot cards from `RiskOverview`) |
 | `item_activity_entry.xml` | list item | `LinearLayout` | 2 | 5 | 2 | Admin dashboard, analytics |
 | `item_history_entry.xml` | timeline row | `LinearLayout` | 2 | 5 | 2 | Report details |
 | `dialog_navigation_menu.xml` | `AlertDialog` content | `LinearLayout` | 3 | 10 | 5 | `BaseActivity.showNavigationMenu()` |
 | `dialog_admin_action.xml` | `AlertDialog` content | `LinearLayout` | 1 | 7 | 6 | `ReportDetailsActivity.showActionDialog()` |
+| `dialog_create_alert.xml` | `AlertDialog` content | `ScrollView` | 2 | 14 | 6 | `NotificationsActivity.showCreateAlertDialog()` (Admin only) |
 | `bottom_sheet_preferences.xml` | `BottomSheetDialog` content | `LinearLayout` | 3 | 19 | 6 | `BaseActivity.showPreferencesBottomSheet()` |
 | `popup_profile.xml` | `PopupWindow` content | `LinearLayout` | 1 | 4 | 3 | `BaseActivity.showProfileBubble()` |
 

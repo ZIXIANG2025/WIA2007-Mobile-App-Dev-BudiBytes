@@ -1,6 +1,9 @@
 package com.um.rainguard.data.repository;
 
 import com.um.rainguard.data.model.AiTriage;
+import com.um.rainguard.data.model.Alert;
+import com.um.rainguard.data.model.AlertLevel;
+import com.um.rainguard.data.model.AlertSource;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
@@ -33,13 +36,20 @@ public final class DemoData {
     }
 
     public static void seedIfEmpty(RainGuardDatabase database) {
-        if (database.reportDao().count() > 0) return;
+        boolean needsReports = database.reportDao().count() == 0;
+        boolean needsAlerts = database.alertDao().count() == 0;
+        if (!needsReports && !needsAlerts) return;
 
         database.runInTransaction(() -> {
             long now = System.currentTimeMillis();
 
-            seedUsers(database);
-            seedReports(database, now);
+            if (needsReports) {
+                seedUsers(database);
+                seedReports(database, now);
+            }
+            if (needsAlerts) {
+                seedAlerts(database, now);
+            }
         });
     }
 
@@ -135,6 +145,55 @@ public final class DemoData {
         for (VerificationLog entry : logs) {
             database.verificationLogDao().insert(entry);
         }
+    }
+
+    private static void seedAlerts(RainGuardDatabase database, long now) {
+        String adminId = ReportRepository.userIdForEmail("admin@um.edu.my");
+
+        Alert heavyRain = new Alert();
+        heavyRain.alertId = demoId("alert-heavy-rain");
+        heavyRain.title = "Heavy rainfall warning across campus";
+        heavyRain.message = "Heavy downpour expected over Universiti Malaya for the next 3 hours. Expect rapid surface runoff near low-lying drains.";
+        heavyRain.level = AlertLevel.SEVERE;
+        heavyRain.affectedAreas = "";
+        heavyRain.precautions = "Use covered campus walkways where available\nAvoid low-lying car parks and basement entries\nMonitor updates before commuting";
+        heavyRain.source = AlertSource.MANUAL;
+        heavyRain.createdBy = adminId;
+        heavyRain.createdAt = now - 30 * MINUTE;
+        heavyRain.expiresAt = now + 6 * HOUR;
+        heavyRain.isActive = true;
+
+        Alert flashFlood = new Alert();
+        flashFlood.alertId = demoId("alert-flash-flood");
+        flashFlood.title = "Flash flood advisory: KK8 and Faculty buildings";
+        flashFlood.message = "Standing water reported along the KK8 bus stop path and Faculty of Engineering Block A culvert.";
+        flashFlood.level = AlertLevel.ADVISORY;
+        flashFlood.affectedAreas = "KK8,Faculty buildings";
+        flashFlood.precautions = "Do not walk through flowing or ankle-deep water\nTake the elevated footpath behind Faculty of Engineering\nReport worsening blockages via RainGuard";
+        flashFlood.source = AlertSource.MANUAL;
+        flashFlood.relatedReportId = demoId("demo-2");
+        flashFlood.createdBy = adminId;
+        flashFlood.createdAt = now - 75 * MINUTE;
+        flashFlood.expiresAt = now + 12 * HOUR;
+        flashFlood.isActive = true;
+
+        Alert crewDispatched = new Alert();
+        crewDispatched.alertId = demoId("alert-crew-dispatched");
+        crewDispatched.title = "Drainage crew dispatched to Faculty of Engineering";
+        crewDispatched.message = "JPPHB Drainage Team is currently inspecting and clearing the Block A box culvert.";
+        crewDispatched.level = AlertLevel.INFO;
+        crewDispatched.affectedAreas = "Faculty buildings";
+        crewDispatched.precautions = "Keep clear of maintenance cones near Block A\nExpect minor pedestrian detours";
+        crewDispatched.source = AlertSource.SYSTEM;
+        crewDispatched.relatedReportId = demoId("demo-1");
+        crewDispatched.createdBy = adminId;
+        crewDispatched.createdAt = now - 40 * MINUTE;
+        crewDispatched.expiresAt = now + 24 * HOUR;
+        crewDispatched.isActive = true;
+
+        database.alertDao().upsert(heavyRain);
+        database.alertDao().upsert(flashFlood);
+        database.alertDao().upsert(crewDispatched);
     }
 
     private static Report report(String seed, String reporterEmail, String locationName, String zone,
