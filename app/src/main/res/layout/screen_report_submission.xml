@@ -26,14 +26,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:paddingTop="4dp"
             android:paddingBottom="24dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Report a drainage issue"
+                android:text="Report a campus hazard"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -187,19 +188,37 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btn_choose_photo"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="16dp"
-                android:background="@drawable/secondary_button_background"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="14dp"
-                android:text="Choose File  No file chosen"
-                android:textAllCaps="false"
-                android:textColor="#0F172A"
-                android:textSize="13sp" />
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/btn_choose_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:background="@drawable/secondary_button_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:text="Choose File  No file chosen"
+                    android:textAllCaps="false"
+                    android:textColor="#0F172A"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_remove_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/secondary_button_background"
+                    android:text="Remove photo"
+                    android:textAllCaps="false"
+                    android:textColor="#B82318"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <!-- Submit Button -->
             <Button

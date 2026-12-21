@@ -885,3 +885,49 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Verify PR #14's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing, and test report submission + admin AI override on an emulator/device.
+
+
+### AI-2026-12-21-08 — Integrate Module 1 (`feature/module-1-hazardreporting`) cleanly with `main` (Modules 2 & 3)
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(hazardreporting): merge main into feature/module-1-hazardreporting and resolve regressions AI-2026-12-21-08` |
+| **Tool** | Antigravity AI coding assistant |
+| **AI used for** | `ReportRepository.java`, `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `MyReportsActivity.java`, `HazardMapActivity.java`, `screen_report_submission.xml`, `HazardReportingModuleTest.java`, `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, `docs/activity-lifecycle-plan.md`, `docs/ai-usage-log.md` (and removed duplicate `utils/Result.java`) |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` executed with JDK 25 (**BUILD SUCCESSFUL**). **Not run on a physical device or emulator in this session.** |
+| **Human changes** | Author audited `main` vs. unmerged branches first, then selected `origin/feature/module-1-hazardreporting` (`05f6921`) as the first integration task and explicitly highlighted the four regressions to prevent (`utils.Result` duplication, Module 2 `pinX`/`pinY` & `PublicHazards` overwrite, Module 3 `AiTriageService` & safety-advice dialog overwrite, and `ReportDetailsActivity` owner/admin privacy gate). |
+
+**Prompts**
+
+> 1. "now check the main repositories, check about is that logic requirement fullfill the documentation listed, and also check if theres is any unmatch, logic error, or any module still left behind, DONT EDIT ANY things"
+> 2. "ok i think we will solve this, focus on this task first
+>    1. Modules Left Behind / Unmerged Work
+>    Module 1 branch is still unmerged on remote (origin/feature/module-1-hazardreporting @ 05f6921)..."
+
+**What the AI produced**
+
+* Removed duplicate `app/src/main/java/com/um/rainguard/utils/Result.java` and standardized Module 1 methods and `HazardReportingModuleTest` on `com.um.rainguard.data.model.Result<T>`.
+* `ReportRepository.java` — merged Module 1 functions (`createReport` returning `Result<String>` without UI-thread `CountDownLatch` blocking, `uploadPhoto` 2 MB stream + bitmap bounds validation, `findSimilarReport` open-report matching, `getMyReports` over `ReportDao.observeByReporter`, `getReportDetails` enforcing owner/admin `"not allowed"` with sanitized `AiTriage`, and `confirmStillThere`/`markCleared` campus-user-only voting with duplicate-vote guard) while preserving `main`'s `pinX`/`pinY` coordinates and `AiTriageService` (`DemoAiTriageClient`) pipeline.
+* `ReportSubmissionActivity.java` & `screen_report_submission.xml` — combined Module 1's `uploadPhoto` check, `btn_remove_photo`, `onSaveInstanceState`/`onRestoreInstanceState`, open-report duplicate banner, and `confirmStillThere` vote guard with Module 2's map pin prefill and Module 3's post-submission `"Report submitted"` safety-advice dialog.
+* `ReportDetailsActivity.java` — rejected `05f6921`'s `isPublicHazard` bypass so non-owners cannot open another user's `Report` details (enforcing MS-01 Module 1 *"Owner or admin only"*), and wired `confirmStillThere` / `markCleared`.
+* `HazardMapActivity.java` — preserved `main`'s Module 2 `PublicHazards` + `MapSketchView` implementation.
+* `MyReportsActivity.java` — wired `repository.getMyReports(userId)` for campus users and dynamically populated all `ReportCategory` filter options.
+* `HazardReportingModuleTest.java` — migrated to `data.model.Result`, replaced fragile `Thread.sleep(150)` calls with bounded polling, and added admin community-vote rejection assertions.
+* Updated `DB-01` §4, `UI-01` §5.1 / §6.6 / §15.1, `LC-01` §5.5 / §5.6, and appended this `AI-01` entry.
+
+**How it was checked**
+
+* Verified zero Git conflict markers remain across the repository and recalculated `screen_report_submission.xml` node counts via the `UI-01 §15.2` PowerShell check (`depth=4`, `elements=27`, `ids=17`).
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` under JDK 25: **BUILD SUCCESSFUL**.
+* Instrumented device tests (`HazardReportingModuleTest`, `CampusFlowTest`) were compiled and type-checked against Room/ViewBinding, not executed on an attached emulator in this turn.
+
+**What stayed human**
+
+* Architectural audit direction, task prioritization, and final review before pushing/opening or merging the Module 1 pull request.
+
+**Follow-ups**
+
+* Push `feature/module-1-hazardreporting` and open/merge the Pull Request into `main` (or run `HazardReportingModuleTest` + `CampusFlowTest` on a disposable emulator).

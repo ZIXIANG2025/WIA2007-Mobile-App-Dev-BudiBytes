@@ -13,16 +13,16 @@ import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.MaintenanceTeams;
 import com.um.rainguard.data.model.Report;
-import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.ReviewAction;
+import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.TaskStatus;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.model.VerificationLog;
+import com.um.rainguard.data.repository.ReportRepository;
 import com.um.rainguard.databinding.DialogAdminActionBinding;
 import com.um.rainguard.databinding.ItemHistoryEntryBinding;
 import com.um.rainguard.databinding.ScreenReportDetailsBinding;
-import com.um.rainguard.data.repository.ReportRepository;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
@@ -55,14 +55,27 @@ public class ReportDetailsActivity extends BaseActivity {
 
         binding = ScreenReportDetailsBinding.bind(rootView);
 
+        if (selectedReportId == null || selectedReportId.isEmpty()) {
+            showToast("No report selected.");
+            NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
+            finish();
+            return;
+        }
+
         selectedReport = repository.findReport(selectedReportId);
         if (selectedReport != null && (isAdmin() || userId.equals(selectedReport.reporterId))) {
             setupReportDetailsUI();
         }
 
         observe(repository.observeReport(selectedReportId), report -> {
-            if (report == null || (!isAdmin() && !userId.equals(report.reporterId))) {
-                // The report was deleted or the id is stale — go back rather than show an empty page.
+            if (report == null) {
+                showToast("Report not found.");
+                NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
+                finish();
+                return;
+            }
+            if (!isAdmin() && !userId.equals(report.reporterId)) {
+                showToast("Access denied: not allowed");
                 NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
                 finish();
                 return;
@@ -199,13 +212,25 @@ public class ReportDetailsActivity extends BaseActivity {
         binding.btnDetailCleared.setText("Cleared (" + selectedReport.clearedCount + ")");
 
         binding.btnDetailStillThere.setOnClickListener(v -> {
-            repository.addStillThere(selectedReport.reportId);
-            showToast("Still There observation recorded.");
+            int newCount = repository.confirmStillThere(selectedReport.reportId, !isAdmin(), userId);
+            if (newCount == -2) {
+                showToast("You have already recorded your vote for this hazard.");
+            } else if (newCount == -1) {
+                showToast("Campus users only.");
+            } else {
+                showToast("Still There observation recorded (Count: " + newCount + ").");
+            }
         });
 
         binding.btnDetailCleared.setOnClickListener(v -> {
-            repository.addCleared(selectedReport.reportId);
-            showToast("Cleared observation recorded.");
+            int newCount = repository.markCleared(selectedReport.reportId, isAdmin(), userId);
+            if (newCount == -2) {
+                showToast("You have already recorded your vote for this hazard.");
+            } else if (newCount == -1) {
+                showToast("Campus users only.");
+            } else {
+                showToast("Cleared observation recorded (Count: " + newCount + ").");
+            }
         });
     }
 
