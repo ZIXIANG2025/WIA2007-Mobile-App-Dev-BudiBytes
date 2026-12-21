@@ -1,0 +1,16 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.FieldFlow
+INSTRUMENTATION_STATUS: test=relaunch
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD History Resolved expected=4 actual=4
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAINT-002 confirmed after process restart
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAP public cards with two public rows=2
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAP counts by status above. Expected 2
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.FieldFlow
+INSTRUMENTATION_STATUS: test=relaunch
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 8.891
+OK (1 test)

@@ -1,0 +1,22 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=net
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD NETWORK active=false internet=false validated=false manifestInternet=-1
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD DEFAULT FAILED Device is offline; network connectivity required for AI triage.
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=net
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=notification
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD SYSTEM permission=-1 found=false activeCount=0
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD SYSTEM after revoke found=false activeCount=0
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=notification
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 2.188
+OK (2 tests)

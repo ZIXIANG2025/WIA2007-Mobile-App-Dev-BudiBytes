@@ -1,0 +1,24 @@
+measurement,sample,milliseconds
+Map ready (warm),1,1309
+Map ready (warm),2,1335
+Map ready (warm),3,1312
+Map ready (warm),4,1417
+Map ready (warm),5,1803
+Map ready (warm),6,1002
+Map ready (warm),7,1316
+Map ready (warm),8,1270
+Map ready (warm),9,1187
+Map ready (warm),10,1206
+Report form ready (warm),1,1456
+Report form ready (warm),2,1291
+Report form ready (warm),3,1233
+Report form ready (warm),4,1313
+Report form ready (warm),5,1132
+Report form ready (warm),6,1460
+Report form ready (warm),7,1272
+Report form ready (warm),8,1415
+Report form ready (warm),9,1537
+Report form ready (warm),10,1478
+Sign-in cold start,1,1522
+Sign-in cold start,2,1561
+Sign-in cold start,3,1394

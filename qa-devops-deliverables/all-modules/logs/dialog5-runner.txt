@@ -1,0 +1,8 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ui.hazardmap.DialogProbeTest
+INSTRUMENTATION_STATUS: test=blankSpotSubmissionPersistsExactPinAndAwaitsReview
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ui.hazardmap.DialogProbeTest
+INSTRUMENTATION_STATUS: test=blankSpotSubmissionPersistsExactPinAndAwaitsReview
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 8.265
+OK (1 test)

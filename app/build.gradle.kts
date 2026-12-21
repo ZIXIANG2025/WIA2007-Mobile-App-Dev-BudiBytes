@@ -28,6 +28,10 @@ android {
     buildFeatures {
         viewBinding = true
     }
+    // These scenarios require isolated emulator state and ordered process restarts.
+    if (providers.gradleProperty("extendedQa").orNull == "true") {
+        sourceSets.getByName("androidTest").java.srcDir("src/extendedQa/java")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

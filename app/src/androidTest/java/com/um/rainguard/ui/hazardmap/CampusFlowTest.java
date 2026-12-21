@@ -225,7 +225,7 @@ public class CampusFlowTest {
                 form.findViewById(R.id.btn_submit_report).performClick();
             });
             inst.waitForIdleSync();
-            onView(withText("Continue")).perform(click());
+            onView(withText("Continue")).inRoot(isDialog()).perform(click());
             Activity reports = inst.waitForMonitorWithTimeout(list,10000);
             inst.removeMonitor(list);
             assertNotNull(reports);
