@@ -394,3 +394,10 @@ remain thin (DB-F-05); DB-F-06 is closed (`AlertDao.observeActiveUnexpired` + `A
 `Result<T>` plus Module 5's `AlertsRepository` and `AlertsViewModel` are now in place while Modules
 1–4 still need their own repositories and ViewModels (DB-F-07); the schema is still `exportSchema = false`
 with destructive migration (DB-F-08); and the demo sign-in is still not a real login (open question 1).
+and Module 5's alert query are still thin (DB-F-05, DB-F-06); `Result<T>` and a ViewModel per module
+still do not exist (DB-F-07); the schema is still `exportSchema = false` with destructive migration
+(DB-F-08); and the demo sign-in is still not a real login (open question 1).
+
+## Campus map implementation, 21 December 2026
+
+Public queries now project pinX and pinY from existing columns. ReportRepository.getMapHazards and getHazardDetails observe the DAO queries. observeResolvedCount returns only an integer. No table or schema version changed. DemoTriage handles null, incomplete, exceptional and timed-out suggestions and queues the original for moderation. New summaries use structured labels only.

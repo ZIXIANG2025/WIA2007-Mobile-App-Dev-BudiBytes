@@ -16,3 +16,7 @@ This folder is a standalone handoff bundle for the QA, DevOps & Test Automation 
 The workflow runs on pull requests and pushes to `main` or `develop`, and can be started manually. It runs Android lint, JVM unit tests, builds the debug APK, and uploads the APK for 14 days as the `app-debug-apk` artifact. Instrumentation/UI tests are not included because this project currently has only the generated sample instrumentation test and no stable emulator CI setup.
 
 The workflow uses Temurin Java 25 to match the checked-in Gradle daemon JVM criteria. Android SDK Platform 37 and Build Tools 37.0.0 are installed on the GitHub-hosted runner. If Android Gradle Plugin 9.4.1 requires a different SDK package revision, update the SDK install step to the exact package shown by the Actions failure log.
+
+## Campus map implementation, 21 December 2026
+
+The historical November execution report and manual cases are preserved. See [December validation](validation.md) for the JVM and emulator suites. Use run-emulator.ps1 on a dedicated emulator with only the seeded demo reports.

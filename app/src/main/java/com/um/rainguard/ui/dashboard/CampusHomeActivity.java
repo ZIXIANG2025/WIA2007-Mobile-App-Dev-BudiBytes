@@ -3,6 +3,7 @@ package com.um.rainguard.ui.dashboard;
 import android.view.View;
 
 import com.um.rainguard.R;
+import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.databinding.ItemReportCardBinding;
@@ -34,6 +35,10 @@ public class CampusHomeActivity extends BaseActivity {
         binding = ScreenDashboardBinding.bind(rootView);
         setupCampusHomeUI();
 
+        if (!isAdmin()) {
+            new PublicHazards(this, repository, role, userEmail).bindHome(binding);
+            return;
+        }
         observe(repository.observeReports(), this::renderReports);
         renderReports(repository.getReports());
     }
@@ -57,6 +62,7 @@ public class CampusHomeActivity extends BaseActivity {
     private void renderReports(List<Report> reports) {
         if (binding == null) return;
 
+        binding.dashRainAlert.setText("High-risk reports: " + repository.countHighRisk());
         binding.statOpenCount.setText(String.valueOf(repository.openCount()));
         binding.statProgressCount.setText(String.valueOf(repository.countStatus("In progress")));
         binding.statResolvedCount.setText(String.valueOf(repository.countStatus("Resolved")));

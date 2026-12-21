@@ -5,7 +5,7 @@ import android.content.Context;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.um.rainguard.data.model.AiStatus;
+import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.data.model.Report;
@@ -117,6 +117,18 @@ public class ReportRepository {
     }
 
     // --- reading -----------------------------------------------------------
+
+    public LiveData<List<HazardPublic>> getMapHazards() {
+        return database.reportDao().observePublicHazards();
+    }
+
+    public LiveData<HazardPublic> getHazardDetails(String id) {
+        return database.reportDao().observePublicHazard(id);
+    }
+
+    public LiveData<Integer> observeResolvedCount() {
+        return database.reportDao().observeResolvedCount();
+    }
 
     public LiveData<List<Report>> observeReports() {
         return reportsLive;
@@ -279,12 +291,23 @@ public class ReportRepository {
     public void createReport(String reporterId, String locationName, String zone,
                              ReportCategory category, Severity severity,
                              String description, String photoUri) {
+        createReport(reporterId, locationName, zone, category, severity, description, photoUri,
+                null, null, 0, 0);
+    }
+
+    public void createReport(String reporterId, String locationName, String zone,
+                             ReportCategory category, Severity severity, String description,
+                             String photoUri, Float x, Float y, double latitude, double longitude) {
         long now = System.currentTimeMillis();
 
         Report report = new Report();
         report.reporterId = reporterId;
         report.locationName = locationName;
         report.zone = zone;
+        report.pinX = x;
+        report.pinY = y;
+        report.latitude = latitude;
+        report.longitude = longitude;
         report.category = category;
         report.severity = severity;
         report.description = description;
@@ -294,10 +317,18 @@ public class ReportRepository {
         report.updatedAt = now;
 
         write(() -> {
-            database.reportDao().upsert(report);
-            database.aiTriageDao().upsert(buildTriage(report, now));
-            database.reportDao().updateStatus(report.reportId, ReportStatus.PENDING_MODERATOR, now);
+            saveForReview(database, report, now, DemoTriage.Labels::new, joinDuplicates(report));
         });
+    }
+
+    // Called inside the submission transaction. Triage failure cannot strand a report.
+    static void saveForReview(RainGuardDatabase db, Report report, long now,
+                              DemoTriage.Engine engine, String duplicates) {
+        db.reportDao().upsert(report);
+        AiTriage row = DemoTriage.evaluate(report, now, engine);
+        row.possibleDuplicateIds = duplicates;
+        db.aiTriageDao().upsert(row);
+        db.reportDao().updateStatus(report.reportId, ReportStatus.PENDING_MODERATOR, now);
     }
 
     public void verify(String reportId, String actorId) {
@@ -427,27 +458,9 @@ public class ReportRepository {
     }
 
     private AiTriage buildTriage(Report report, long now) {
-        AiTriage triage = new AiTriage();
-        triage.reportId = report.reportId;
-        triage.status = AiStatus.SUCCESS;
-        triage.modelName = "demo-rule-based";
-        triage.latencyMs = 12L;
-        triage.confidence = 0.72f;
-        triage.suggestedCategory = report.category;
-        triage.suggestedSeverity = report.severity;
-        triage.summary = summaryFor(report);
-        triage.suggestedAction = "Inspect the location, confirm the hazard, then assign a maintenance team.";
-        triage.safetyAdviceGenerated = "Avoid walking or driving through standing water, and report any change in the hazard.";
+        AiTriage triage = DemoTriage.evaluate(report, now, DemoTriage.Labels::new);
         triage.possibleDuplicateIds = joinDuplicates(report);
-        triage.createdAt = now;
         return triage;
-    }
-
-    private String summaryFor(Report report) {
-        return UIUtils.categoryLabel(report.category) + " reported at " + report.locationName + ". "
-                + report.description + " The affected area may create a slipping hazard and disrupt "
-                + "pedestrian movement. An on-site inspection is recommended. This is a demo "
-                + "rule-based summary; administrator review is required.";
     }
 
     private String joinDuplicates(Report report) {

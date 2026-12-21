@@ -21,6 +21,8 @@ public class HazardPublic {
     public String description = "";
     @Nullable
     public String photoUri;
+    @Nullable public Float pinX;
+    @Nullable public Float pinY;
     public double latitude;
     public double longitude;
     @NonNull

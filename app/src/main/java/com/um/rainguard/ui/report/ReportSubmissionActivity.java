@@ -8,7 +8,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
 import com.um.rainguard.R;
-import com.um.rainguard.data.model.Report;
+import com.um.rainguard.ui.hazardmap.CampusMap;
+import java.util.ArrayList;
+import java.util.List;
+import com.um.rainguard.data.model.HazardPublic;
+import android.widget.AdapterView;
 import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.databinding.ScreenReportSubmissionBinding;
@@ -20,6 +24,8 @@ import com.um.rainguard.utils.UIUtils;
 public class ReportSubmissionActivity extends BaseActivity {
     private ScreenReportSubmissionBinding binding;
     private Uri selectedPhoto;
+    private List<HazardPublic> active = new ArrayList<>();
+    private HazardPublic similar;
 
     @Override
     protected int getLayoutResourceId() {
@@ -43,26 +49,38 @@ public class ReportSubmissionActivity extends BaseActivity {
     private void setupReportFormUI() {
         if (binding == null) return;
 
-        setupSpinner(binding.placeSpinner, new String[]{
-                "Faculty of Engineering, Block A", "KK8 walkway to bus stop",
-                "Main Library back entrance", "Rimba Ilmu car park",
-                "Dewan Tunku Canselor side drain"
-        });
+        List<String> places = new ArrayList<>();
+        for (CampusMap.Site site : CampusMap.SITES) places.add(site.name);
+        String selected = getIntent().getStringExtra("place");
+        if (selected != null && !places.contains(selected)) places.add(selected);
+        setupSpinner(binding.placeSpinner, places.toArray(new String[0]));
+        if (selected != null) binding.placeSpinner.setSelection(places.indexOf(selected));
 
-        setupSpinner(binding.categorySpinner, new String[]{"Clogged", "Stagnant water", "Overflow", "Sediment"});
+        List<String> categories = new ArrayList<>();
+        for (ReportCategory c : ReportCategory.values()) categories.add(UIUtils.categoryLabel(c));
+        setupSpinner(binding.categorySpinner, categories.toArray(new String[0]));
         setupSpinner(binding.riskSpinner, new String[]{"Medium", "Low", "High"});
 
+        binding.activeReportBox.setVisibility(View.GONE);
+        AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> p, View v, int pos, long id) { matchReport(); }
+            @Override public void onNothingSelected(AdapterView<?> p) {}
+        };
+        binding.placeSpinner.setOnItemSelectedListener(listener);
+        binding.categorySpinner.setOnItemSelectedListener(listener);
+        repository.getMapHazards().observe(this, rows -> {
+            active = rows;
+            matchReport();
+        });
+        binding.btnContinueNew.setOnClickListener(v -> {
+            binding.activeReportBox.setVisibility(View.GONE);
+            binding.descriptionInput.requestFocus();
+        });
         binding.btnConfirmExisting.setOnClickListener(v -> {
-            String place = binding.placeSpinner.getSelectedItem().toString();
-            ReportCategory category = UIUtils.categoryFromLabel(binding.categorySpinner.getSelectedItem().toString());
-            Report existing = repository.findSimilar(place, category);
-            if (existing != null) {
-                repository.addStillThere(existing.reportId);
-                showToast("Existing report confirmed.");
-            } else {
-                showToast("No similar open report. Submit a new one.");
-            }
-            NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
+            if (similar == null) return;
+            repository.addStillThere(similar.reportId);
+            showToast("Existing report confirmed.");
+            NavigationHelper.navigateTo(this, role, userEmail, "map", null, "report");
             finish();
         });
 
@@ -88,6 +106,23 @@ public class ReportSubmissionActivity extends BaseActivity {
         });
     }
 
+    private void matchReport() {
+        Object place = binding.placeSpinner.getSelectedItem();
+        ReportCategory category = UIUtils.categoryFromLabel(String.valueOf(binding.categorySpinner.getSelectedItem()));
+        similar = null;
+        for (HazardPublic h : active) {
+            if (h.locationName.equals(place) && h.category == category) {
+                similar = h;
+                break;
+            }
+        }
+        binding.activeReportBox.setVisibility(similar == null ? View.GONE : View.VISIBLE);
+        if (similar == null) return;
+        binding.activeReportTitle.setText("Similar active report: " + UIUtils.reportCode(similar.reportId));
+        binding.activeReportSubtitle.setText(similar.locationName + " / " + UIUtils.categoryLabel(similar.category)
+                + " / " + UIUtils.statusLabel(similar.status));
+    }
+
     private void setupSpinner(Spinner spinner, String[] options) {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -106,7 +141,29 @@ public class ReportSubmissionActivity extends BaseActivity {
         String photoUri = selectedPhoto == null ? null : selectedPhoto.toString();
 
         // The repository stores the report, writes the demo AI row and moves it to the review queue.
-        repository.createReport(userId, place, zone, category, severity, details, photoUri);
+        Float x = null, y = null;
+        double lat = 0, lon = 0;
+        for (CampusMap.Site site : CampusMap.SITES) {
+            if (site.name.equals(place)) {
+                x = site.x;
+                y = site.y;
+                zone = site.zone;
+                break;
+            }
+        }
+        Intent launch = getIntent();
+        if (place.equals(launch.getStringExtra("place"))) {
+            String suppliedZone = launch.getStringExtra("zone");
+            if (suppliedZone != null && !suppliedZone.isEmpty()) zone = suppliedZone;
+            if (launch.hasExtra("pinX") && launch.hasExtra("pinY")) {
+                x = launch.getFloatExtra("pinX", 0);
+                y = launch.getFloatExtra("pinY", 0);
+            }
+            lat = launch.getDoubleExtra("latitude", 0);
+            lon = launch.getDoubleExtra("longitude", 0);
+        }
+        repository.createReport(userId, place, zone, category, severity, details, photoUri,
+                x, y, lat, lon);
 
         selectedPhoto = null;
         showToast("Report submitted. Awaiting administrator review.");

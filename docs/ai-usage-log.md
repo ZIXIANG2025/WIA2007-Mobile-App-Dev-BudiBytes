@@ -579,3 +579,17 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Optional addition of `AiTriageModuleTest.java` for Module 3 AI Triage log testing.
+
+### AI-2026-12-21-01
+
+| Field | Entry |
+|---|---|
+| Date | 2026-12-21 (Asia/Kuala_Lumpur) |
+| Author | Local contributor with Codex assistance |
+| Commit | feat: implement campus hazard map and automate validation |
+| Tool | OpenAI Codex desktop, GPT-6 |
+| Prompt | 帮我完成， 然后同时我也是 test automation engineer，跟着这张图来test |
+| Context | Group module assignment, the project GitHub URL and an image of Section 5 covering testing, AI evaluation and user study results if conducted. |
+| Used for | Codex implemented the Module 2 draft and the public data handoff, revised demo triage safety and fallback handling, wrote and debugged tests, ran the Android emulator and drafted the results and documentation. |
+| Verification | Agent-executed Gradle build and lint, 8 JVM checks, two runs of 24 Android checks, screenshots and 12 synthetic triage cases. See qa-devops-deliverables/validation.md. |
+| Human changes | No human review, corrections, acceptance test or UM participant session is claimed. The team must review the implementation, rerun tests and assess permitted use before submission. |
