@@ -60,8 +60,24 @@ public final class CampusMap {
         return null;
     }
 
+    public enum Window {
+        ALL(0), DAY(1), WEEK(7);
+
+        final long durationMs;
+
+        Window(int days) {
+            durationMs = java.util.concurrent.TimeUnit.DAYS.toMillis(days);
+        }
+    }
+
     public static List<HazardPublic> filter(List<HazardPublic> rows, String zone,
             ReportCategory category, Severity severity, ReportStatus status) {
+        return filter(rows, zone, category, severity, status, Window.ALL, 0);
+    }
+
+    public static List<HazardPublic> filter(List<HazardPublic> rows, String zone,
+            ReportCategory category, Severity severity, ReportStatus status,
+            Window window, long now) {
         List<HazardPublic> result = new ArrayList<>();
         for (HazardPublic h : rows) {
             if (h.status != ReportStatus.VERIFIED && h.status != ReportStatus.IN_PROGRESS) continue;
@@ -69,6 +85,8 @@ public final class CampusMap {
             if (category != null && category != h.category) continue;
             if (severity != null && severity != h.severity) continue;
             if (status != null && status != h.status) continue;
+            if (window != Window.ALL
+                    && (h.createdAt < now - window.durationMs || h.createdAt > now)) continue;
             result.add(h);
         }
         return result;

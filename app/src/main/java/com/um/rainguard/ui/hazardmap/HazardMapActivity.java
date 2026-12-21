@@ -23,7 +23,7 @@ import java.util.List;
 public class HazardMapActivity extends BaseActivity {
     private static final Severity[] RISKS = {null, Severity.HIGH, Severity.MEDIUM, Severity.LOW};
     private static final ReportStatus[] STATES = {null, ReportStatus.VERIFIED, ReportStatus.IN_PROGRESS};
-    private static final int[][] PRESETS = {{0,0,0,0}, {0,0,1,0}, {0,2,0,0}, {0,1,0,0}, {0,0,0,2}};
+    private static final int[][] PRESETS = {{0,0,0,0,0}, {0,0,1,0,0}, {0,2,0,0,0}, {0,1,0,0,0}, {0,0,0,2,0}};
     private ScreenHazardMapBinding binding;
     private List<HazardPublic> rows = Collections.emptyList();
     private PublicHazards publicUi;
@@ -38,7 +38,7 @@ public class HazardMapActivity extends BaseActivity {
         publicUi = new PublicHazards(this, repository, role, userEmail);
         binding.mapSketchView.setListener(publicUi);
         filters = new Spinner[]{binding.mapZoneSpinner, binding.mapCategorySpinner,
-                binding.mapRiskSpinner, binding.mapStatusSpinner};
+                binding.mapRiskSpinner, binding.mapStatusSpinner, binding.mapRecencySpinner};
         pills = new TextView[]{binding.pillAll, binding.pillHighRisk, binding.pillStagnant,
                 binding.pillClogged, binding.pillProgress};
         List<String> zones = new ArrayList<>(CampusZones.ALL);
@@ -50,6 +50,7 @@ public class HazardMapActivity extends BaseActivity {
         setup(filters[1], categories.toArray(new String[0]));
         setup(filters[2], "All", "High", "Medium", "Low");
         setup(filters[3], "All", "Verified", "In progress");
+        setup(filters[4], "All", "Last 24 hours", "Last 7 days");
         for (int i = 0; i < pills.length; i++) {
             int[] preset = PRESETS[i];
             pills[i].setOnClickListener(v -> {
@@ -73,6 +74,11 @@ public class HazardMapActivity extends BaseActivity {
         });
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (filters != null) render();
+    }
+
     private void render() {
         int[] selected = new int[filters.length];
         for (int i = 0; i < selected.length; i++) {
@@ -87,7 +93,8 @@ public class HazardMapActivity extends BaseActivity {
         List<HazardPublic> result = CampusMap.filter(rows,
                 selected[0] == 0 ? null : CampusZones.ALL.get(selected[0] - 1),
                 selected[1] == 0 ? null : ReportCategory.values()[selected[1] - 1],
-                RISKS[selected[2]], STATES[selected[3]]);
+                RISKS[selected[2]], STATES[selected[3]],
+                CampusMap.Window.values()[selected[4]], System.currentTimeMillis());
         binding.mapSketchView.setMapReports(result);
         binding.mapEmptyText.setVisibility(result.isEmpty() ? View.VISIBLE : View.GONE);
         binding.mapResultsContainer.removeAllViews();

@@ -931,3 +931,7 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Push `feature/module-1-hazardreporting` and open/merge the Pull Request into `main` (or run `HazardReportingModuleTest` + `CampusFlowTest` on a disposable emulator).
+
+## 22 December 2026 — Module 2 and QA follow-up
+
+OpenAI Codex assisted with the rolling time filter, boundary and screen recreation tests, English report notes and the regression record. The public map still excludes photos and free text. The team should review the design explanation and the open cross-module test results before submission.
