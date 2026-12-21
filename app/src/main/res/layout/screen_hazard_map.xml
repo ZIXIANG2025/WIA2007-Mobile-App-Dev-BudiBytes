@@ -133,6 +133,23 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:labelFor="@id/map_recency_spinner"
+                android:text="Reported within"
+                android:textColor="#667986"
+                android:textSize="12sp" />
+
+            <Spinner
+                android:id="@+id/map_recency_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:background="@drawable/card_background"
+                android:padding="6dp" />
+
             <!-- Section Title -->
             <TextView
                 android:layout_width="match_parent"

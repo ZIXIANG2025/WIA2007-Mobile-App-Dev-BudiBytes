@@ -18,3 +18,16 @@ Test-matrix.csv contains 34 original checklist cases. Its statuses refer to expe
 - Raw log extracts retain assertion messages and runner status; verbose Android hierarchies are excluded. The limited pattern scan was performed on the reachable history of main. The current emulator log buffer had zero matches for the three synthetic contact markers after the privacy test. This does not constitute an exhaustive security assessment.
 - CI evidence: PR 14 workflow 50803030631 and main workflow 50810961806 both completed successfully. Both included lint, JVM tests, APK build and upload. app-debug-apk sizes reported by GitHub were 6245654 and 6246637 bytes respectively. Local lint reported 0 errors and 373 warnings. No new workflow was triggered.
 - No human participants, production alerts, external API load, or server-side authorisation tests. The development branch did not exist. No remote state was changed.
+
+## 22 December | QA-1 and QA-2 follow-up
+
+GitHub Actions Android CI run 50854014080 (run 32) succeeded for main cb7f4d1. This checks the baseline only. The local map changes below have not run on GitHub. The original 34 rows above are historical. Five follow-up rows in Test-matrix.csv record new checks or newer results. NOTIF-003-R1 supersedes the earlier pass for expiry while open.
+
+On a disposable API 37 emulator, the debug build succeeded and all 25 JVM tests passed. The first Android run on existing data passed 27 of 30. Two counts exceeded the expected fixture counts and the KK8 form launch monitor timed out. On fresh app data 28 of 30 passed, including KK8 navigation, report prefilling, filter recreation and reset. The two remaining failures were as follows.
+
+- A blank map submission saved the correct pin and remained private for moderation. The AI status was FAILED instead of SUCCESS. The test does not establish the cause.
+- The timed notification was still visible after the wait at AlertExpiryTest line 79. The same check failed in isolation. The resume step was not reached in these two runs. Check the notification refresh timer and emulator timing before closing this issue.
+
+The clean warm map samples in milliseconds were 1603, 1667, 1599, 1482, 1639, 1915, 1863, 1738, 1475 and 1427. The nearest-rank p95 was 1915 ms, below 3000 ms. These timings exclude cold start and do not measure list scrolling.
+
+See logs/map-recency.csv for per-test outcomes. The JVM test used different report ages. The emulator used two recent reports and checked selection, recreation and reset. The mixed-age manual procedure in docs/module-2-map-report.md remains pending. QA-2 still needs the final post-merge regression and UM user testing. The extended probes and the entire original checklist were not rerun.
