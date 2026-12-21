@@ -8,7 +8,11 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
 import com.um.rainguard.R;
+import com.um.rainguard.data.model.AiStatus;
+import com.um.rainguard.data.model.AiTriage;
+import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.VerificationLog;
 import com.um.rainguard.databinding.ItemActivityEntryBinding;
@@ -19,11 +23,17 @@ import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
+
 import java.util.List;
 
 public class DashboardActivity extends BaseActivity {
     private ScreenDashboardBinding studentBinding;
     private ScreenAdminDashboardBinding adminBinding;
+    private String observedBriefReportId;
+    private LiveData<AiTriage> briefTriage;
+    private Observer<AiTriage> briefObserver;
 
     @Override
     protected int getLayoutResourceId() {
@@ -57,6 +67,7 @@ public class DashboardActivity extends BaseActivity {
             setupStudentDashboardUI();
 
             new PublicHazards(this, repository, role, userEmail).bindHome(studentBinding);
+            repository.getMapHazards().observe(this, this::updateAiIncidentBrief);
         }
     }
 
@@ -74,6 +85,44 @@ public class DashboardActivity extends BaseActivity {
         studentBinding.dashViewMapLink.setOnClickListener(v -> navigate("map"));
     }
 
+    private void updateAiIncidentBrief(List<HazardPublic> hazards) {
+        if (studentBinding == null) return;
+        if (hazards == null || hazards.isEmpty()) {
+            clearBriefObserver();
+            studentBinding.dashAiBriefText.setText("No recent AI triage is available.");
+            studentBinding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
+            observedBriefReportId = null;
+            return;
+        }
+
+        HazardPublic latest = hazards.get(0);
+        if (latest.reportId.equals(observedBriefReportId)) return;
+        clearBriefObserver();
+        observedBriefReportId = latest.reportId;
+        briefTriage = repository.getAiSuggestion(latest.reportId, UserRole.STUDENT);
+        briefObserver = suggestion -> {
+            if (studentBinding == null) return;
+            boolean available = suggestion != null
+                    && suggestion.status == AiStatus.SUCCESS
+                    && suggestion.safetyAdviceGenerated != null
+                    && !suggestion.safetyAdviceGenerated.trim().isEmpty();
+            studentBinding.dashAiBriefText.setText(available
+                    ? suggestion.safetyAdviceGenerated
+                    : "AI unavailable, manual review");
+            studentBinding.dashAiBriefFootnote.setText(available
+                    ? "Safety advice only · AI suggestions require human review"
+                    : "AI suggestions only · reports require human review");
+        };
+        briefTriage.observe(this, briefObserver);
+    }
+
+    private void clearBriefObserver() {
+        if (briefTriage != null && briefObserver != null) {
+            briefTriage.removeObserver(briefObserver);
+        }
+        briefTriage = null;
+        briefObserver = null;
+    }
     // --- ADMIN DASHBOARD ---
     private void setupAdminDashboardUI() {
         if (adminBinding == null) return;

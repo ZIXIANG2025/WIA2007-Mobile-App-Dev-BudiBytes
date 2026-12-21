@@ -157,6 +157,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/detail_safety_advice_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -329,6 +330,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:id="@+id/detail_ai_status_text"
                         android:text="Demo rule-based output · not a live AI model"
                         android:textColor="#667986"
                         android:textSize="11sp" />
@@ -343,14 +345,14 @@
                         tools:text="Generate a draft summary to support your review." />
 
                     <Button
-                        android:id="@+id/btn_generate_summary"
+                        android:id="@+id/btn_override_severity"
                         android:layout_width="match_parent"
                         android:layout_height="36dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/secondary_button_background"
-                        android:text="Generate Summary"
+                        android:text="Override suggested severity"
                         android:textAllCaps="false"
-                        android:textColor="#075985"
+                        android:textColor="@color/primary_dark"
                         android:textSize="11sp" />
 
                     <TextView
@@ -364,20 +366,22 @@
                         tools:text="Suggested risk: High" />
 
                     <TextView
+                        android:id="@+id/detail_ai_action_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sample rainfall intensity peaks at 18 mm/h. Affects drainage capacity and pedestrian access."
-                        android:textColor="#667986"
+                        android:text="Suggested next action"
+                        android:textColor="@color/foreground"
                         android:textSize="12sp" />
 
                     <TextView
+                        android:id="@+id/detail_ai_override_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="The administrator makes the final decision. This summary never verifies, assigns or resolves reports."
-                        android:textColor="#667986"
-                        android:textSize="11sp" />
+                        android:textColor="@color/foreground"
+                        android:textSize="11sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- Duplicates Box -->

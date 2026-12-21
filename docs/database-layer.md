@@ -133,13 +133,12 @@ scale; recorded here so it is a decision rather than an accident.
 | Times are epoch milliseconds | `long createdAt = System.currentTimeMillis()`, `Long resolvedAt/expiresAt/…` | ✅ |
 | `reporterId` private; public uses `HazardPublic` with no reporter fields | `HazardPublic` + `ReportDao.PUBLIC_COLUMNS` + `Report.toPublic()` — no `reporterId`, no email | ✅ |
 | "Each module package contains a Repository, a ViewModel and its screens" | No Repository, no ViewModel, no module packages | ❌ |
-| Function outputs typed `Flow<List<…>>` / `Result<…>` (Kotlin) | `LiveData` / `void` (Java) | ❌ |
-| Open decision: "Programming language — Kotlin" | Java 11 | ❌ |
+| Function outputs typed `LiveData<List<…>>` / `Result<…>` | `LiveData` and repository methods; `Result<T>` is still absent | ❌ |
+| Open decision: programming language | Java 11, as settled in MS-01 | ✅ |
 
-**17 of the 20 statements above are satisfied exactly** — all five tables, every enum, both constant
-lists, the UUID/epoch convention and the public/private split. The three misses are not schema
-detail; they are the language and layering decisions MS-01 assumed and this repository made
-differently.
+**18 of the 20 statements above are satisfied exactly** — all five tables, every enum, both constant
+lists, the UUID/epoch convention and the public/private split. The two remaining gaps are the
+module-specific Repository/ViewModel structure and the missing `Result<T>` wrapper.
 
 ## 4. Are the 31 module functions serviceable?
 
@@ -150,10 +149,10 @@ never a complete answer — but it shows how much of each contract the data laye
 |---|---|---|---|---|
 | Module 1 — Hazard Reporting | 4 | 1 | 1 | 1 |
 | Module 2 — Campus Hazard Map | 1 | 1 | 2 | 0 |
-| Module 3 — AI Triage | 1 | 2 | 1 | 0 |
+| Module 3 — AI Triage | 4 | 0 | 0 | 0 |
 | Module 4 — Verification | 2 | 6 | 1 | 0 |
 | Module 5 — Alerts | 5 | 1 | 1 | 0 |
-| **Total (31)** | **13** | **11** | **6** | **1** |
+| **Total (31)** | **16** | **9** | **5** | **1** |
 
 | Module | Function | Data layer status |
 |---|---|---|
@@ -167,10 +166,10 @@ never a complete answer — but it shows how much of each contract the data laye
 | 2 | `getHazardDetails` | `observePublicHazard` / `getPublicHazard` (public statuses only) |
 | 2 | `startReportAtLocation` | **Missing** — nothing derives a zone from lat/long |
 | 2 | `getHazardCounts` | **Missing** — no count-by-severity query |
-| 3 | `triageReport` | `AiTriageDao.upsert` + `ReportDao.updateStatus`, but as two separate writes |
-| 3 | `getAiSuggestion` | `getByReportId` / `observeByReportId` |
-| 3 | `findDuplicates` | **Missing** — the `possibleDuplicateIds` column exists, the search does not |
-| 3 | `recordModeratorOverride` | Two writes (`ai_triage` + `verification_logs`), no shared transaction |
+| 3 | `triageReport` | `ReportRepository.createReport` inserts `PENDING_AI`, calls `AiTriageService` (10-second bound), then transactionally saves one `AiTriage` and advances to `PENDING_MODERATOR` |
+| 3 | `getAiSuggestion` | `AiTriageDao.observeByReportId` through `ReportRepository.getAiSuggestion`; campus users receive status and safety advice only, admins receive all fields |
+| 3 | `findDuplicates` | `ReportDao.findPotentialDuplicates` matches category and place/zone using enum parameters; report IDs are stored in `possibleDuplicateIds` |
+| 3 | `recordModeratorOverride` | `ReportRepository.recordModeratorOverride` checks the Room user role and transactionally updates `ai_triage`, `reports.severity` (effective severity), and `verification_logs` (`OVERRIDE_AI`); typed `ReportDao.updateSeverity` persists the enum and updated time |
 | 4 | `getReviewQueue` | `observeReviewQueue` (oldest first, `PENDING_MODERATOR`) |
 | 4 | `getAllReports` | `observeAll` — no status/category/severity/date/search filtering |
 | 4 | `verifyReport` … `resolveReport` | `updateStatus` / `update` + `VerificationLogDao.insert`, never in one transaction |

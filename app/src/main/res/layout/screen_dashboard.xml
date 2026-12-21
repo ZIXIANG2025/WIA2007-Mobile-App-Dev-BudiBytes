@@ -385,18 +385,20 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/dash_ai_brief_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="4 reports in the past 24h cite blocked box culverts at Faculty of Engineering Block A, caused by fallen acacia leaves after last night's storm. Recurrence pattern matches the October 2025 cluster."
+                    android:text="No recent AI triage is available."
                     android:textColor="@color/surface"
                     android:textSize="14sp" />
 
                 <TextView
+                    android:id="@+id/dash_ai_brief_footnote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Demo summary · sample community reports"
+                    android:text="AI suggestions only · reports require human review"
                     android:textColor="#93C5FD"
                     android:textSize="11sp" />
             </LinearLayout>

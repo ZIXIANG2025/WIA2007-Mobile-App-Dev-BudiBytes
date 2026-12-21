@@ -2,7 +2,9 @@ package com.um.rainguard.database;
 
 import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.data.model.Severity;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -38,6 +40,13 @@ public interface ReportDao {
     @Query("SELECT * FROM reports WHERE reportId = :reportId")
     LiveData<Report> observeById(String reportId);
 
+    @Query("SELECT * FROM reports WHERE reportId != :reportId "
+            + "AND category = :category AND status != :excludedStatus "
+            + "AND (LOWER(locationName) = LOWER(:locationName) OR zone = :zone) "
+            + "ORDER BY createdAt DESC")
+    List<Report> findPotentialDuplicates(String reportId, ReportCategory category,
+                                        ReportStatus excludedStatus, String locationName, String zone);
+
     @Query("SELECT COUNT(*) FROM reports")
     int count();
 
@@ -71,6 +80,9 @@ public interface ReportDao {
 
     @Query("UPDATE reports SET status = :status, updatedAt = :now WHERE reportId = :reportId")
     void updateStatus(String reportId, ReportStatus status, long now);
+
+    @Query("UPDATE reports SET severity = :severity, updatedAt = :now WHERE reportId = :reportId")
+    void updateSeverity(String reportId, Severity severity, long now);
 
     @Query("UPDATE reports SET updatedAt = :now WHERE reportId = :reportId")
     void touch(String reportId, long now);

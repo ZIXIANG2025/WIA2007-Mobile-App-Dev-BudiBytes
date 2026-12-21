@@ -9,15 +9,20 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.um.rainguard.R;
+import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.MaintenanceTeams;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.data.model.ReviewAction;
 import com.um.rainguard.data.model.TaskStatus;
+import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.model.VerificationLog;
 import com.um.rainguard.databinding.DialogAdminActionBinding;
 import com.um.rainguard.databinding.ItemHistoryEntryBinding;
 import com.um.rainguard.databinding.ScreenReportDetailsBinding;
+import com.um.rainguard.data.repository.ReportRepository;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
@@ -72,9 +77,12 @@ public class ReportDetailsActivity extends BaseActivity {
             setupHistorySection();
         });
 
-        observe(repository.observeTriage(selectedReportId), suggestion -> {
+        observe(repository.getAiSuggestion(selectedReportId,
+                isAdmin() ? UserRole.ADMIN : UserRole.STUDENT), suggestion -> {
             triage = suggestion;
             setupAiSection();
+            setupSafetyAdvice();
+            if (isAdmin()) setupDuplicateSuggestions();
         });
     }
 
@@ -118,6 +126,7 @@ public class ReportDetailsActivity extends BaseActivity {
                 binding.detailCommunitySection.setVisibility(View.GONE);
             }
         }
+        setupSafetyAdvice();
     }
 
     private void setupPhotos() {
@@ -177,6 +186,7 @@ public class ReportDetailsActivity extends BaseActivity {
 
         if (timeline == null) return;
         for (VerificationLog entry : timeline) {
+            if (!isAdmin() && entry.action == ReviewAction.OVERRIDE_AI) continue;
             ItemHistoryEntryBinding historyBinding = ItemHistoryEntryBinding.inflate(getLayoutInflater(), binding.detailHistoryContainer, false);
             historyBinding.historyText.setText(entry.remarks);
             historyBinding.historyDate.setText(UIUtils.formatStamp(entry.createdAt) + " MYT");
@@ -203,39 +213,65 @@ public class ReportDetailsActivity extends BaseActivity {
     private void setupAiSection() {
         if (binding == null || selectedReport == null || !isAdmin()) return;
 
-        boolean hasSummary = triage != null && triage.summary != null && !triage.summary.isEmpty();
-        binding.detailAiSummaryText.setText(hasSummary
-                ? triage.summary
-                : triage != null && triage.errorMessage != null ? triage.errorMessage
-                : "Generate a draft summary to support your review.");
-        binding.btnGenerateSummary.setText(hasSummary ? "Regenerate Summary" : "Generate Summary");
+        boolean available = triage != null && triage.status == AiStatus.SUCCESS;
+        binding.detailAiStatusText.setText(available
+                ? "AI suggestion · administrator makes the final decision"
+                : "AI unavailable, manual review");
+        binding.detailAiSummaryText.setText(available && hasText(triage.summary)
+                ? triage.summary : "AI unavailable, manual review");
+        binding.detailSuggestedRiskText.setText(available
+                ? "Suggested category: " + UIUtils.categoryLabel(triage.suggestedCategory)
+                    + " · severity: " + UIUtils.riskLabel(triage.suggestedSeverity)
+                    + " · confidence: " + Math.round((triage.confidence == null ? 0f : triage.confidence) * 100f) + "%"
+                : "No AI severity suggestion");
+        binding.detailAiActionText.setText(available && hasText(triage.suggestedAction)
+                ? "Suggested next action: " + triage.suggestedAction : "");
 
-        binding.btnGenerateSummary.setOnClickListener(v -> {
-            repository.generateSummary(selectedReport.reportId);
-            showToast("Summary requested. No status change.");
-        });
+        binding.btnOverrideSeverity.setVisibility(available && triage.suggestedSeverity != null
+                ? View.VISIBLE : View.GONE);
+        binding.btnOverrideSeverity.setOnClickListener(v -> showActionDialog("override_ai"));
 
-        String suggested = triage != null && triage.suggestedSeverity != null
-                ? UIUtils.riskLabel(triage.suggestedSeverity)
-                : UIUtils.riskLabel(selectedReport.severity);
-        binding.detailSuggestedRiskText.setText("Suggested risk: " + suggested);
+        if (triage != null && triage.overrideSeverity != null) {
+            binding.detailAiOverrideText.setVisibility(View.VISIBLE);
+            binding.detailAiOverrideText.setText("Moderator override: "
+                    + UIUtils.riskLabel(triage.overrideSeverity) + " · " + triage.overrideReason);
+        } else {
+            binding.detailAiOverrideText.setVisibility(View.GONE);
+        }
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
+
+    private void setupSafetyAdvice() {
+        if (binding == null) return;
+        binding.detailSafetyAdviceText.setText(
+                triage != null
+                        && triage.status == AiStatus.SUCCESS
+                        && hasText(triage.safetyAdviceGenerated)
+                        ? triage.safetyAdviceGenerated
+                        : "AI unavailable, manual review");
     }
 
     private void setupDuplicateSuggestions() {
         if (binding == null || selectedReport == null) return;
 
         binding.detailDuplicatesContainer.removeAllViews();
-        List<Report> duplicates = repository.findDuplicates(selectedReport);
-
-        for (Report other : duplicates) {
+        List<String> duplicateIds = triage == null ? java.util.Collections.emptyList() : triage.duplicates();
+        int shown = 0;
+        for (String duplicateId : duplicateIds) {
+            Report other = repository.findReport(duplicateId);
+            if (other == null) continue;
             TextView dupTv = new TextView(this);
             dupTv.setText(UIUtils.reportCode(other.reportId) + " · "
                     + UIUtils.categoryLabel(other.category) + " · " + UIUtils.statusLabel(other.status));
             dupTv.setTextColor(Constants.MUTED);
             dupTv.setTextSize(12);
             binding.detailDuplicatesContainer.addView(dupTv);
+            shown++;
         }
-        binding.detailDuplicateBox.setVisibility(duplicates.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.detailDuplicateBox.setVisibility(shown == 0 ? View.GONE : View.VISIBLE);
     }
 
     private void setupAdminActionButtons() {
@@ -298,9 +334,17 @@ public class ReportDetailsActivity extends BaseActivity {
                 int index = Arrays.asList(progressOptions).indexOf(UIUtils.taskStatusLabel(selectedReport.taskStatus));
                 if (index >= 0) dialogBinding.dialogStatusSpinner.setSelection(index);
             }
+        } else if ("override_ai".equals(action)) {
+            dialogBinding.dialogStatusLabel.setVisibility(View.VISIBLE);
+            dialogBinding.dialogStatusLabel.setText("Suggested severity");
+            dialogBinding.dialogStatusSpinner.setVisibility(View.VISIBLE);
+            String[] severityOptions = Arrays.stream(Severity.values())
+                    .map(UIUtils::riskLabel).toArray(String[]::new);
+            setupSpinner(dialogBinding.dialogStatusSpinner, severityOptions);
         }
 
-        String notesLabel = "reject".equals(action) ? "Rejection reason"
+        String notesLabel = "override_ai".equals(action) ? "Override reason"
+                : "reject".equals(action) ? "Rejection reason"
                 : "resolve".equals(action) ? "Resolution notes"
                 : "assign".equals(action) ? "Maintenance instructions"
                 : "Inspection / repair notes";
@@ -309,14 +353,16 @@ public class ReportDetailsActivity extends BaseActivity {
         dialogBinding.dialogNotesInput.setHint(notesLabel);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("reject".equals(action) ? "Reject report"
+                .setTitle("override_ai".equals(action) ? "Override AI severity"
+                        : "reject".equals(action) ? "Reject report"
                         : "assign".equals(action) ? "Assign maintenance"
                         : "resolve".equals(action) ? "Complete task & resolve report"
                         : "Update maintenance progress")
                 .setMessage(UIUtils.reportCode(selectedReport.reportId) + " · " + selectedReport.locationName)
                 .setView(dialogBinding.getRoot())
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("reject".equals(action) ? "Confirm rejection"
+                .setPositiveButton("override_ai".equals(action) ? "Save override"
+                        : "reject".equals(action) ? "Confirm rejection"
                         : "assign".equals(action) ? "Confirm assignment"
                         : "resolve".equals(action) ? "Confirm completion" : "Save progress", null)
                 .create();
@@ -368,6 +414,21 @@ public class ReportDetailsActivity extends BaseActivity {
             repository.updateProgress(reportId, userId, taskStatus, notes);
         } else if ("resolve".equals(action)) {
             repository.resolve(reportId, userId, notes);
+        } else if ("override_ai".equals(action)) {
+            Severity overrideSeverity = UIUtils.severityFromLabel(taskStatusLabel);
+            repository.recordModeratorOverride(reportId, userId, overrideSeverity, notes,
+                    new ReportRepository.ModeratorOverrideCallback() {
+                        @Override
+                        public void onSuccess() {
+                            showToast("AI severity override recorded.");
+                        }
+
+                        @Override
+                        public void onFailure(String message) {
+                            showToast(message);
+                        }
+                    });
+            return true;
         }
 
         showToast("reject".equals(action) ? "Report rejected."

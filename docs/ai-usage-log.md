@@ -600,7 +600,7 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 |---|---|
 | **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
 | **Author** | leejiancheng41-create |
-| **Commit** | `TBD` — `fix(alerts): resolve merge conflict artifacts in RiskOverviewActivity and DB-01` |
+| **Commit** | `8e58c56` — `fix(alerts): resolve merge conflict artifacts in RiskOverviewActivity and DB-01` |
 | **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
 | **AI used for** | `ui/riskoverview/RiskOverviewActivity.java`, `docs/database-layer.md` |
 | **Prompts** | see below |
@@ -630,3 +630,258 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Verify PR #10's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing.
+
+### AI-2026-12-21-03 — Implement MS-01 Module 3 AI-assisted report triage
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `feat(aitriage): implement AI-assisted report triage` |
+| **Tool** | GitHub Copilot, model name not exposed to this session, Copilot SDK in VS Code |
+| **AI used for** | `aitriage/`, `ReportRepository.java`, `ReportDao.java`, report submission/details/dashboard UI, related XML, `AiTriageServiceTest.java`, DB-01, UI-01 |
+| **Prompts** | see below |
+| **Verification** | `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:testDebugUnitTest` passes, including four focused JVM tests. **Not tested on a device or emulator.** |
+| **Human changes** | The user supplied MS-01 Module 3 behavior, privacy requirements and the existing architecture constraints; no provider was selected, so the implementation uses an explicit unavailable-client fallback. Human review and device QA remain outstanding. |
+
+**Prompts**
+
+> 1. "You are helping me implement **Module 3: AI-Assisted Report Triage (`aitriage`)** in the **UM RainGuard** Android project. … Start by inspecting the existing files listed above, summarize any mismatches between `docs/` and the current Java codebase (such as the Kotlin default in MS-01 vs Java 11 in README), and propose a brief file-by-file plan before generating the code."
+
+**What the AI produced**
+
+* `app/src/main/java/com/um/rainguard/aitriage/` — provider interface, allowlisted input, structured result, privacy redaction, 10-second service and an explicit unconfigured-provider implementation.
+* `ReportRepository.java`, `ReportDao.java` — automatic triage after report creation, persisted duplicate IDs, role-filtered suggestions, and transactional admin override plus audit log.
+* `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `DashboardActivity.java`, `CampusHomeActivity.java`, `screen_report_details.xml`, `screen_dashboard.xml` — student advice-only submission/detail views, role-filtered incident brief, admin review card, duplicate suggestions and reason-required severity override.
+* `AiTriageServiceTest.java` — tests successful structured output, no-provider fallback, malformed output/privacy redaction and timeout.
+* `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, this entry — updated function-to-DAO mapping, view hierarchy counts/content, and AI-use declaration.
+
+**How it was checked**
+
+* With the installed JDK 25 and Android SDK selected, `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac :app:testDebugUnitTest` completed successfully; Room query verification and generated ViewBinding compilation ran.
+* The four focused JVM tests passed. `git diff --check` reported no whitespace errors.
+* UI-01's XML counts were rechecked: 539 elements, 258 IDs and 240 `TextView`s.
+* No device or emulator run was performed, so screen behavior and the full report-to-review flow still need manual QA.
+
+**What stayed human**
+
+* The user-owned MS-01 requirements, Java/Room architecture and privacy boundary were followed. The AI provider and API key remain unselected; no live provider call was made.
+* A teammate review and device/emulator acceptance test have not yet been completed.
+
+**Follow-ups**
+
+* Select and configure an AI provider behind `AiTriageClient`, then validate its network timeout and structured-response behavior.
+* Run report submission, admin review/override and both role-specific incident briefs on a device or emulator.
+
+### AI-2026-12-21-04 — Polish Module 3 report details visibility and contrast
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `fix(aitriage): polish report details visibility and contrast` |
+| **Tool** | GitHub Copilot, model name not exposed to this session, Copilot SDK in VS Code |
+| **AI used for** | `ReportDetailsActivity.java`, `screen_report_details.xml`, `docs/layout-view-hierarchy.md`, this entry |
+| **Verification** | `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` and `git diff --check` completed; no device or emulator test was run. |
+| **Human changes** | The user specified the contrast, duplicate-advice and role-visibility requirements; implementation follows those requirements without changing the existing enum values. |
+
+**Prompts**
+
+> "Please make three small UI/logic polish fixes in the Report Details screen for **Module 3 (`aitriage`)** in the UM RainGuard project (Java 11 + XML views, no Compose):
+>
+> 1. **Fix low-contrast text & button in the Admin "AI-assisted review" card**
+>    - In the **AI-assisted review** card on the Admin Report Details screen, the **"Override suggested severity"** button text, *Suggested next action*, *Safety advice*, and *Moderator override* text lines have very low contrast against the light grey card background.
+>    - Darken the text colors using existing high-contrast theme/color resources (e.g. primary/secondary dark text colors in `res/values/colors.xml`) so all labels meet readable contrast.
+>    - Style the **"Override suggested severity"** button so it clearly looks clickable (e.g. outlined button or tinted background with high-contrast text matching the app's existing style).
+>
+> 2. **Remove duplicate Safety advice on the Admin view**
+>    - Currently, *Safety advice* appears twice on the Admin Report Details screen: once in the top orange **Safety advice** banner and again inside the **AI-assisted review** card.
+>    - Keep the orange **Safety advice** banner at the top and remove/hide the duplicate *Safety advice* line inside the **AI-assisted review** card (keep the Campus User view's orange banner unchanged).
+>
+> 3. **Filter internal `OVERRIDE_AI` entries from Campus User timeline**
+>    - On the Campus User **Report details** screen, the **Report history & updates** timeline currently displays `OVERRIDE_AI` rows (e.g., *"AI severity overridden to High. Reason: ..."*).
+>    - Per **MS-01 Module 3** role visibility rules (students see only `safetyAdviceGenerated`), filter out `OVERRIDE_AI` `VerificationLog` rows when rendering the timeline for non-admin users. Admins should still see all `OVERRIDE_AI` rows.
+>
+> ### Documentation & AI Usage Log
+> - Update `docs/layout-view-hierarchy.md` (§5/§6) only if you change view structure/visibility rules.
+> - Append one new entry to `docs/ai-usage-log.md` §5 documenting these fixes with the exact prompt used and how they were verified.
+> - Keep all enum references from the existing Java models and run `./gradlew :app:compileDebugJavaWithJavac` (or `.\gradlew.bat` on Windows) to verify the build compiles cleanly."
+
+**What the AI produced**
+
+* `screen_report_details.xml` — uses existing high-contrast color resources for the review action/text and removes the duplicated advice row from the admin card.
+* `ReportDetailsActivity.java` — keeps the orange advice banner and excludes `ReviewAction.OVERRIDE_AI` entries from non-admin timelines while leaving admin timelines unchanged.
+* `docs/layout-view-hierarchy.md` — documents the shared advice banner, updated review card and role-filtered history.
+
+**How it was checked**
+
+* `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` completed successfully, including ViewBinding generation after removal of the duplicate advice view.
+* `git diff --check` completed without whitespace errors.
+* Not run on a device or emulator; rendered contrast and role-specific timeline behavior still need manual QA.
+
+**What stayed human**
+
+* The requested behavior and visual requirements came from the user. Existing `ReviewAction.OVERRIDE_AI` and other model enums were preserved.
+
+**Follow-ups**
+
+* Verify the Admin and Campus User Report Details screens on a device or emulator.
+
+### AI-2026-12-21-05 — Sync effective report severity after moderator override
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `fix(aitriage): sync effective severity after override` |
+| **Tool** | GitHub Copilot, model name not exposed to this session, Copilot SDK in VS Code |
+| **AI used for** | `ReportDao.java`, `ReportRepository.java`, `database-layer.md`, `module-specification.md`, this entry |
+| **Verification** | `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` and `git diff --check` completed; no device or emulator test was run. |
+| **Human changes** | The user specified that the moderator-selected enum becomes the effective `reports.severity`; the existing admin role, required-reason checks, AI override and audit behavior were preserved. |
+
+**Prompts**
+
+> "Please update **Module 3 (`aitriage`)** in the UM RainGuard project (Java 11 + XML views, Room) so the top severity/risk badge stays consistent in **both** the Campus User and Admin Report Details views after a moderator overrides the AI severity.
+>
+> ### What to Fix
+> 1. **Sync `reports.severity` on override (`recordModeratorOverride`)**
+>    - In the `aitriage` repository / `ReportRepository`, when `recordModeratorOverride(reportId, adminId, overrideSeverity, reason)` succeeds:
+>      - Continue updating the override fields on `AiTriage` and writing the `OVERRIDE_AI` row to `verification_logs` (admin-only, non-empty reason required).
+>      - **Also update `reports.severity` to `overrideSeverity`** in the same flow so the report's effective severity immediately reflects the admin's decision everywhere (Report Details badge, Review Queue, My Reports, and later Module 2 map pins once verified).
+>    - Use the existing severity enum (`com.um.rainguard.database` / model enum)—no free-text strings.
+>
+> 2. **Consistent badge display on both views**
+>    - On **Report Details** (both **Campus User** and **Admin** views), ensure the top risk badge (e.g., `Medium risk` → `High risk`) and its color/label styling are driven directly by the updated `Report.severity` (via `UIUtils`), with no stale cached value after returning from the override dialog.
+>    - Immediately refresh the UI after the override saves so the admin sees the top badge update right away without leaving the screen.
+>
+> 3. **Keep Campus User privacy rules intact**
+>    - While the Campus User now sees the updated **effective risk badge** (e.g., `High risk`), ensure they still do **not** see internal AI triage fields (`summary`, `suggestedSeverity`, `confidence`, `suggestedAction`, `possibleDuplicateIds`).
+>
+> ### Verification & Documentation
+> - Update `docs/database-layer.md` §4 only if you add or modify a DAO query (e.g., updating `severity` on `reports`) or repository method.
+> - Update `docs/module-specification.md` (*Open decisions* or Module 3 note) briefly to record the team decision that `recordModeratorOverride` updates `reports.severity` to the effective severity.
+> - Append one new entry to `docs/ai-usage-log.md` §5 following the existing template, noting the prompt used and how it was verified.
+> - Run `.\gradlew.bat :app:compileDebugJavaWithJavac` (on Windows) to confirm the build compiles cleanly with Room query verification."
+
+**What the AI produced**
+
+* `ReportDao.java` — added typed `updateSeverity` to persist the effective severity and update timestamp.
+* `ReportRepository.java` — calls that DAO method inside the existing moderator override transaction with the same `Severity` enum value used for the AI override fields and audit row.
+* `database-layer.md` and `module-specification.md` — documented the DAO/repository update and the team's effective-severity decision.
+
+**How it was checked**
+
+* `.\gradlew.bat --no-daemon :app:compileDebugJavaWithJavac` completed successfully, including Room query verification and generated Java compilation.
+* `git diff --check` completed without whitespace errors.
+* The details screen's existing `observeReport` callback re-renders from the updated Room `Report`; `setupReportDetailsUI()` uses `Report.severity` with `UIUtils` for the label and color. The privacy-filtered `getAiSuggestion` projection is unchanged.
+* Not run on a device or emulator; immediate visual refresh and Campus User privacy behavior still need manual QA.
+
+**What stayed human**
+
+* The user specified that moderator override severity becomes effective for every view. Existing role checks, validation, model enums and `OVERRIDE_AI` audit behavior remain intact.
+
+**Follow-ups**
+
+* Verify the Admin override and Campus User badge refresh on a device or emulator, and confirm private AI fields remain absent from the student view.
+
+### AI-2026-12-21-06 — Implement local rule-based DemoAiTriageClient with offline fallback
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | @HinataTsuji (commit author to confirm) |
+| **Commit** | `TBD` — `feat(aitriage): add rule-based DemoAiTriageClient with offline fallback` |
+| **Tool** | Gemini in Android Studio IDE |
+| **AI used for** | `DemoAiTriageClient.java`, `TriageInput.java`, `AiTriageUnavailableException.java`, `AiTriageService.java`, `ReportRepository.java`, `AiTriageServiceTest.java`, this entry |
+| **Verification** | `gradle_build("app:compileDebugJavaWithJavac")` and `gradle_build("app:testDebugUnitTest")` (7/7 passed) completed successfully. |
+| **Human changes** | The prompt requirements specified implementing a rule-based demo triage generator using non-personal report fields, populating duplicate suggestions, preserving offline & error fallbacks, and maintaining a swappable client interface for future cloud AI integration. |
+
+**Prompts**
+
+> "Please update **Module 3 (`aitriage`)** in the UM RainGuard project (Java 11 + XML views, Room) so **demo mode** automatically runs a **rule-based triage generator** on newly submitted reports, while still preserving the offline/failure fallback:
+>
+> ### What to Change
+> 1. **Add a local rule-based `DemoAiTriageClient` (or update the default client)**
+>    - Implement the existing AI client interface so it generates a realistic, structured triage result using **only non-personal report fields** (`category`, `description`, `zone`, `locationName`, and whether a photo is attached). Never read, log, or store `reporterId`, email, matric number, or phone number.
+>    - Return:
+>      - `suggestedCategory` (from the report's category enum or keyword match)
+>      - `suggestedSeverity` (from keyword heuristics in description, falling back to the report's severity)
+>      - `confidence` (reasonable demo value, e.g., 0.65–0.85)
+>      - `summary` (concise demo summary clearly labelled as a rule-based demo summary, matching the style of `RG-5EEA`)
+>      - `suggestedAction` (e.g., inspect location, confirm hazard, assign maintenance team)
+>      - `safetyAdviceGenerated` (clear, relevant safety advice for the hazard)
+>    - Also run `findDuplicates` so `possibleDuplicateIds` is populated when another open report shares the same location/category.
+>
+> 2. **Preserve the offline & error fallback**
+>    - Before running triage, check network connectivity (or keep a switchable flag for demo/offline testing).
+>    - If the device is **offline** or an exception/timeout (>10s) occurs, continue saving `AiTriage` with status `FAILED` or `TIMEOUT` and an `errorMessage`, and still advance `reports.status` to `PENDING_MODERATOR`.
+>    - If a real cloud AI provider/API key is added later, keep it cleanly swappable behind the same interface.
+>
+> ### Verification & Documentation
+> - Append one new entry to `docs/ai-usage-log.md` §5 documenting this prompt and noting how it was verified.
+> - Run `.\gradlew.bat :app:compileDebugJavaWithJavac` to confirm a clean compile."
+
+**What the AI produced**
+
+* `DemoAiTriageClient.java` — implemented local rule-based AI client generating structured triage suggestions (`suggestedCategory`, `suggestedSeverity`, `confidence`, `summary`, `suggestedAction`, `safetyAdviceGenerated`, `modelName = "demo-rule-based-v1"`) from non-personal `TriageInput` fields, with connectivity check and switchable offline flag.
+* `TriageInput.java` — added `severity` field to input allowlist.
+* `AiTriageUnavailableException.java` — added custom message constructor.
+* `AiTriageService.java` — preserved exception messages from `AiTriageUnavailableException` when present.
+* `ReportRepository.java` — wired `DemoAiTriageClient` as default client, added `setAiTriageClient()` for swappability, and updated duplicate matching to filter non-resolved open reports.
+* `AiTriageServiceTest.java` — added unit tests verifying rule-based triage generation and offline fallback behavior.
+
+**How it was checked**
+
+* `gradle_build("app:compileDebugJavaWithJavac")` completed with status `Build finished successfully.`.
+* `gradle_build("app:testDebugUnitTest")` passed all 7 unit tests (100% pass rate).
+
+**What stayed human**
+
+* All privacy constraints, fallback status logic, and swappable client interface architecture were explicitly specified and preserved.
+
+**Follow-ups**
+
+* Optional QA on device/emulator to visually verify submitted report triage suggestions on the Admin details screen.
+
+### AI-2026-12-21-07 — Merge main into PR #14 (Module 3), resolve conflicts, and fix MissingPermission lint errors
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `fix(aitriage): merge main into PR #14, resolve conflicts, and fix lint permission` |
+| **Tool** | DeepSeek Harness (`dsh`) coding agent, model `gemini-4-neon`, web interface |
+| **AI used for** | `AndroidManifest.xml`, `AiTriageService.java`, `ReportRepository.java`, `DashboardActivity.java`, `CampusHomeActivity.java`, `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `CampusFlowTest.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest` (24/24 passed: `AiTriageServiceTest` 6, `AlertsRepositoryTest` 10, `CampusMapTest` 7, `ExampleUnitTest` 1), `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` passed with JDK 25. **Not run on a device.** |
+| **Human changes** | Author requested checking PR #14, explaining Module 3's AI design/routing, and resolving the merge conflicts and lint failures following `README.md` and `docs/`. |
+
+**Prompts**
+
+> 1. "gh pr checkout 14
+>    this time pr 14 have issue already, can you check with it? also tell me how she approach this AI featuree, what the AI she use and how she route it"
+> 2. "yes, remember to use the README + all the documentation"
+
+**What the AI produced**
+
+* `app/src/main/AndroidManifest.xml` — declared `android.permission.ACCESS_NETWORK_STATE` to fix the 3 `[MissingPermission]` Android Lint errors in `DemoAiTriageClient.isNetworkAvailable()`.
+* `app/src/main/java/com/um/rainguard/aitriage/AiTriageService.java` — passed `triage.errorMessage` through `AiTriagePrivacy.redact(...)` in `fail()` so provider exception text cannot leak personal data into `ai_triage`.
+* `app/src/main/java/com/um/rainguard/data/repository/ReportRepository.java` — merged Module 2's coordinate-aware `createReport(..., x, y, latitude, longitude)`, `getMapHazards`, `getHazardDetails`, `observeResolvedCount`, and `saveForReview` with Module 3's `AiTriageService` pipeline, `reportId` return value, `getAiSuggestion`, `findDuplicateIds`, and `recordModeratorOverride`.
+* `app/src/main/java/com/um/rainguard/ui/dashboard/DashboardActivity.java`, `CampusHomeActivity.java` — preserved Module 2's `PublicHazards.bindHome` privacy projection for campus users while wiring Module 3's student-only AI Incident Brief to `getMapHazards()` + `getAiSuggestion(..., UserRole.STUDENT)`.
+* `app/src/main/java/com/um/rainguard/ui/report/ReportSubmissionActivity.java`, `app/src/androidTest/java/com/um/rainguard/ui/hazardmap/CampusFlowTest.java` — kept Module 2's map pin prefill and duplicate box alongside Module 3's post-submit safety advice dialog, and updated `CampusFlowTest` to tap `"Continue"` on that dialog.
+* `app/src/main/java/com/um/rainguard/ui/reportdetails/ReportDetailsActivity.java` — resolved `setupAiSection()` to Module 3's AI review card and override severity action matching `screen_report_details.xml`.
+* `docs/ai-usage-log.md` — resolved merge conflict by keeping `main`'s `AI-2026-12-21-01` and `AI-2026-12-21-02` first, renumbering PR #14's unmerged entries sequentially to `AI-2026-12-21-03`..`06`, and appending this entry.
+
+**How it was checked**
+
+* Audited all 6 merge-conflicted files and all auto-merged files (`ReportDao.java`, `screen_dashboard.xml`, `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, `docs/module-specification.md`) and verified zero conflict markers remain.
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` with JDK 25: **BUILD SUCCESSFUL**; 24/24 JVM unit tests passed.
+* Not executed on a physical device or emulator yet.
+
+**What stayed human**
+
+* Reviewing Module 3's approach, approving the merge-conflict resolution strategy, and owning final PR #14 approval/merge.
+
+**Follow-ups**
+
+* Verify PR #14's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing, and test report submission + admin AI override on an emulator/device.

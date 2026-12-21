@@ -185,7 +185,7 @@ Admin report details ("AI-assisted review" card, duplicate suggestions), Home "A
 | `triageReport` | `Report` (category, description, zone, locationName, photo if used). Called automatically after `createReport` | Saves one `AiTriage` row, then sets the report status to `PENDING_MODERATOR` | Always moves the report on, even when the AI fails. Timeout about 10 seconds. On failure saves `AiTriage` with status `FAILED` or `TIMEOUT` and an `errorMessage`, and the moderator reviews manually |
 | `getAiSuggestion` | reportId | `AiTriage?` with summary, suggestedSeverity, suggestedAction, safetyAdviceGenerated, possibleDuplicateIds | A student sees only `safetyAdviceGenerated`. An admin sees every field. If status is not `SUCCESS` the UI shows "AI unavailable, manual review" |
 | `findDuplicates` | reportId | list of reportIds with a similar place and category | Stored in `possibleDuplicateIds`. Suggestion only; an admin decides |
-| `recordModeratorOverride` | reportId, adminId, overrideSeverity, reason | Updates the override fields on `AiTriage` and writes a `VerificationLog` row with action `OVERRIDE_AI` | Admin only. Reason is required |
+| `recordModeratorOverride` | reportId, adminId, overrideSeverity, reason | Updates the override fields on `AiTriage`, sets `reports.severity` to the effective `overrideSeverity`, and writes a `VerificationLog` row with action `OVERRIDE_AI` | Admin only. Reason is required. The report's effective severity updates immediately for all views |
 
 ### AI integration plan
 
