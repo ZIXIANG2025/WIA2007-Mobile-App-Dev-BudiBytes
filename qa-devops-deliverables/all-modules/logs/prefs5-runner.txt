@@ -1,0 +1,17 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ScreenQA
+INSTRUMENTATION_STATUS: test=pref
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD PREF flash flood changed and retained on reopen. Student create alert hidden
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ScreenQA
+INSTRUMENTATION_STATUS: test=pref
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ui.hazardmap.CampusFlowTest
+INSTRUMENTATION_STATUS: test=blankSpotSubmissionPersistsExactPinAndAwaitsReview
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ui.hazardmap.CampusFlowTest
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<SUCCESS> but was:<FAILED>
+INSTRUMENTATION_STATUS: test=blankSpotSubmissionPersistsExactPinAndAwaitsReview
+INSTRUMENTATION_STATUS_CODE: -2
+Time: 19.015
+Tests run: 2,  Failures: 1

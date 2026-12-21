@@ -1,0 +1,38 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=net
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD NETWORK active=false internet=false validated=false manifestInternet=-1
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD DEFAULT FAILED Device is offline; network connectivity required for AI triage.
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=net
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=defaultSubmission
+INSTRUMENTATION_STATUS_CODE: 1
+QA5 DEFAULT FAILED error=Device is offline; network connectivity required for AI triage. model=null category=null severity=null queue=PENDING_MODERATOR
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<SUCCESS> but was:<FAILED>
+INSTRUMENTATION_STATUS: test=defaultSubmission
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=progress
+INSTRUMENTATION_STATUS_CODE: 1
+QA5 PROGRESS verified, assigned, inspection, repair, closure; new events=5
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=progress
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=taskRole
+INSTRUMENTATION_STATUS_CODE: 1
+QA5 TASK student assign expected=VERIFIED actual=IN_PROGRESS complete expected=IN_PROGRESS actual=RESOLVED
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+INSTRUMENTATION_STATUS: test=taskRole
+INSTRUMENTATION_STATUS_CODE: -2
+Time: 2.648
+Tests run: 4,  Failures: 2
