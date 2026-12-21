@@ -51,12 +51,12 @@ public class ReportDetailsActivity extends BaseActivity {
         binding = ScreenReportDetailsBinding.bind(rootView);
 
         selectedReport = repository.findReport(selectedReportId);
-        if (selectedReport != null) {
+        if (selectedReport != null && (isAdmin() || userId.equals(selectedReport.reporterId))) {
             setupReportDetailsUI();
         }
 
         observe(repository.observeReport(selectedReportId), report -> {
-            if (report == null) {
+            if (report == null || (!isAdmin() && !userId.equals(report.reporterId))) {
                 // The report was deleted or the id is stale — go back rather than show an empty page.
                 NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
                 finish();
@@ -67,6 +67,7 @@ public class ReportDetailsActivity extends BaseActivity {
         });
 
         observe(repository.observeTimeline(selectedReportId), logs -> {
+            if (!isAdmin() && (selectedReport == null || !userId.equals(selectedReport.reporterId))) return;
             timeline = logs;
             setupHistorySection();
         });
@@ -205,12 +206,13 @@ public class ReportDetailsActivity extends BaseActivity {
         boolean hasSummary = triage != null && triage.summary != null && !triage.summary.isEmpty();
         binding.detailAiSummaryText.setText(hasSummary
                 ? triage.summary
+                : triage != null && triage.errorMessage != null ? triage.errorMessage
                 : "Generate a draft summary to support your review.");
         binding.btnGenerateSummary.setText(hasSummary ? "Regenerate Summary" : "Generate Summary");
 
         binding.btnGenerateSummary.setOnClickListener(v -> {
             repository.generateSummary(selectedReport.reportId);
-            showToast("Demo report summary generated. No status change.");
+            showToast("Summary requested. No status change.");
         });
 
         String suggested = triage != null && triage.suggestedSeverity != null

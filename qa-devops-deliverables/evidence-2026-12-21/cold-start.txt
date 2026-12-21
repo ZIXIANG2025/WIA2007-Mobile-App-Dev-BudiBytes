@@ -1,0 +1,8 @@
+Stopping: com.example.budibytes
+Starting: Intent { cmp=com.example.budibytes/com.um.rainguard.ui.auth.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.budibytes/com.um.rainguard.ui.auth.MainActivity
+TotalTime: 1977
+WaitTime: 1980
+Complete

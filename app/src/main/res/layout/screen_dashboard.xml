@@ -263,7 +263,7 @@
                     android:background="@drawable/warning_background"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="10dp"
-                    android:text="⚠ 3 high-risk drains near you need attention"
+                    android:text="Active high-risk hazards"
                     android:textColor="#D97706"
                     android:textSize="13sp"
                     android:textStyle="bold" />

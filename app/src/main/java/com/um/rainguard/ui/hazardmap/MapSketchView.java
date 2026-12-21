@@ -1,168 +1,165 @@
 package com.um.rainguard.ui.hazardmap;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
-import com.um.rainguard.data.model.Report;
-import com.um.rainguard.utils.Constants;
+import com.um.rainguard.data.model.HazardPublic;
+import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.utils.UIUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/** Offline diagram with a stable coordinate system independent of sort order or filters. */
 public class MapSketchView extends View {
+    private final Path roads = new Path();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final List<Report> mapReports = new ArrayList<>();
+    private final List<Pin> pins = new ArrayList<>();
+    private PublicHazards listener;
+    private float startX, startY;
 
-    public MapSketchView(Context context) {
-        super(context);
-        init();
+    private static final class Pin {
+        final CampusMap.Site site;
+        final List<HazardPublic> items = new ArrayList<>();
+        Severity risk = Severity.LOW;
+        Pin(CampusMap.Site site) { this.site = site; }
     }
 
-    public MapSketchView(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        init();
+    public MapSketchView(Context context) { this(context, null); }
+    public MapSketchView(Context context, AttributeSet attrs) { this(context, attrs, 0); }
+    public MapSketchView(Context context, AttributeSet attrs, int style) {
+        super(context, attrs, style);
+        setClickable(true);
+        setContentDescription("Campus diagram. Select a report in the list below for details.");
     }
 
-    public MapSketchView(Context context, AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        init();
-    }
+    public void setListener(PublicHazards listener) { this.listener = listener; }
 
-    private void init() {
-        setBackgroundColor(Color.rgb(235, 244, 246));
-    }
-
-    public void setMapReports(List<Report> reports) {
-        this.mapReports.clear();
-        if (reports != null) {
-            this.mapReports.addAll(reports);
+    public void setMapReports(List<HazardPublic> reports) {
+        pins.clear();
+        for (HazardPublic h : reports) {
+            CampusMap.Site site = CampusMap.position(h);
+            if (site == null) continue;
+            Pin match = null;
+            for (Pin p : pins) {
+                if (p.site.x == site.x && p.site.y == site.y) { match = p; break; }
+            }
+            if (match == null) {
+                match = new Pin(site);
+                pins.add(match);
+            }
+            match.items.add(h);
+            if (h.severity.ordinal() > match.risk.ordinal()) match.risk = h.severity;
         }
         invalidate();
     }
 
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        float width = getWidth();
-        float height = getHeight();
+    private int dp(int n) { return UIUtils.dp(getContext(), n); }
+    private float w() { return Math.max(1, getWidth() - 2 * dp(18)); }
+    private float h() { return Math.max(1, getHeight() - dp(62)); }
+    private float x(CampusMap.Site s) { return dp(18) + s.x * w() / 100; }
+    private float y(CampusMap.Site s) { return dp(18) + s.y * h() / 100; }
 
-        // Canvas Border
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(Color.rgb(203, 213, 225));
-        paint.setStrokeWidth(dp(1));
-        canvas.drawRoundRect(1, 1, width - 1, height - 1, dp(16), dp(16), paint);
-
-        // Main road curve
-        paint.setColor(Color.rgb(196, 218, 217));
-        paint.setStrokeWidth(dp(16));
-        paint.setStyle(Paint.Style.STROKE);
-        Path road = new Path();
-        road.moveTo(0, height * .42f);
-        road.cubicTo(width * .35f, height * .28f, width * .55f, height * .68f, width, height * .45f);
-        canvas.drawPath(road, paint);
-
-        // Dashed branch road
-        paint.setStrokeWidth(dp(6));
-        paint.setColor(Color.rgb(180, 205, 204));
-        paint.setPathEffect(new DashPathEffect(new float[]{dp(8), dp(6)}, 0));
-        Path dashRoad = new Path();
-        dashRoad.moveTo(0, height * .22f);
-        dashRoad.lineTo(width * .45f, height * .52f);
-        canvas.drawPath(dashRoad, paint);
-        paint.setPathEffect(null);
-
-        // Map Pins & Tooltip
-        float[][] positions = {
-                {.32f, .32f}, {.65f, .42f}, {.48f, .55f}, {.25f, .72f}, {.72f, .70f}
-        };
-
+    @Override protected void onDraw(Canvas c) {
+        super.onDraw(c);
         paint.setStyle(Paint.Style.FILL);
-
-        for (int i = 0; i < mapReports.size() && i < positions.length; i++) {
-            Report item = mapReports.get(i);
-            float px = width * positions[i][0];
-            float py = height * positions[i][1];
-
-            // Outer glow circle
-            paint.setColor(UIUtils.riskColor(item.severity));
-            canvas.drawCircle(px, py, dp(16), paint);
-
-            // Inner symbol drop circle
-            paint.setColor(Constants.WHITE);
-            canvas.drawCircle(px, py, dp(6), paint);
-
-            // Draw tooltip label for main pin
-            if (i == 0) {
-                String place = item.locationName;
-                String labelText = place.length() > 16 ? place.substring(0, 16) + "..." : place;
-                paint.setTextSize(dp(11));
-                paint.setTypeface(Typeface.DEFAULT_BOLD);
-                float textWidth = paint.measureText(labelText);
-
-                float boxWidth = textWidth + dp(20);
-                float boxHeight = dp(24);
-                float boxLeft = px - boxWidth / 2f;
-                float boxTop = py - dp(34);
-
-                paint.setColor(Constants.WHITE);
-                canvas.drawRoundRect(boxLeft, boxTop, boxLeft + boxWidth, boxTop + boxHeight, dp(12), dp(12), paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setColor(Color.rgb(203, 213, 225));
-                paint.setStrokeWidth(dp(1));
-                canvas.drawRoundRect(boxLeft, boxTop, boxLeft + boxWidth, boxTop + boxHeight, dp(12), dp(12), paint);
-
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Color.rgb(15, 23, 42));
-                canvas.drawText(labelText, boxLeft + dp(10), boxTop + dp(16), paint);
-            }
+        paint.setColor(0xffe5f2ed);
+        c.drawRoundRect(0, 0, getWidth(), getHeight(), dp(16), dp(16), paint);
+        paint.setColor(0xffc7e4ea);
+        c.drawOval(w() * .40f, h() * .70f, w() * .63f, h() * .98f, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        roads.reset();
+        roads.moveTo(0, h() * .29f);
+        roads.cubicTo(w() * .46f, h() * .32f, w() * .48f, h() * .85f, getWidth(), h() * .66f);
+        roads.moveTo(w() * .19f, h() * 1.1f);
+        roads.lineTo(w() * .85f, 0);
+        paint.setStrokeWidth(dp(12));
+        paint.setColor(0xffd1e2dc);
+        c.drawPath(roads, paint);
+        paint.setStrokeWidth(dp(9));
+        paint.setColor(0xfffcfdfb);
+        c.drawPath(roads, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextSize(dp(12));
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setFakeBoldText(true);
+        for (CampusMap.Site site : CampusMap.SITES) {
+            paint.setColor(0xff88afa5);
+            c.drawCircle(x(site), y(site), dp(4), paint);
+            paint.setColor(0xff294e52);
+            c.drawText(site.label, x(site), y(site) + dp(27), paint);
         }
-
-        // Map Legend overlay box at bottom left
-        float legendLeft = dp(14);
-        float legendBottom = height - dp(14);
-        float legendWidth = dp(110);
-        float legendHeight = dp(62);
-        float legendTop = legendBottom - legendHeight;
-
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Constants.WHITE);
-        canvas.drawRoundRect(legendLeft, legendTop, legendLeft + legendWidth, legendBottom, dp(10), dp(10), paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(Color.rgb(226, 232, 240));
-        paint.setStrokeWidth(dp(1));
-        canvas.drawRoundRect(legendLeft, legendTop, legendLeft + legendWidth, legendBottom, dp(10), dp(10), paint);
-
-        paint.setStyle(Paint.Style.FILL);
-        paint.setTextSize(dp(10));
-
-        // Legend item 1: High risk
-        paint.setColor(Constants.DANGER);
-        canvas.drawCircle(legendLeft + dp(12), legendTop + dp(14), dp(4), paint);
-        paint.setColor(Color.rgb(15, 23, 42));
-        canvas.drawText("High risk", legendLeft + dp(22), legendTop + dp(17), paint);
-
-        // Legend item 2: Medium risk
-        paint.setColor(Constants.WARNING);
-        canvas.drawCircle(legendLeft + dp(12), legendTop + dp(31), dp(4), paint);
-        paint.setColor(Color.rgb(15, 23, 42));
-        canvas.drawText("Medium risk", legendLeft + dp(22), legendTop + dp(34), paint);
-
-        // Legend item 3: Low risk
-        paint.setColor(Constants.SUCCESS);
-        canvas.drawCircle(legendLeft + dp(12), legendTop + dp(48), dp(4), paint);
-        paint.setColor(Color.rgb(15, 23, 42));
-        canvas.drawText("Low risk", legendLeft + dp(22), legendTop + dp(51), paint);
+        for (Pin p : pins) {
+            float px = x(p.site), py = y(p.site);
+            paint.setColor(0x260e3942);
+            c.drawCircle(px, py + dp(2), dp(16), paint);
+            paint.setColor(0xffffffff);
+            c.drawCircle(px, py, dp(15), paint);
+            paint.setColor(UIUtils.riskColor(p.risk));
+            c.drawCircle(px, py, dp(12), paint);
+            paint.setColor(0xffffffff);
+            c.drawText(p.items.size() > 1 ? String.valueOf(p.items.size()) : p.risk.name().substring(0,1),
+                    px, py + dp(4), paint);
+        }
+        paint.setTextAlign(Paint.Align.LEFT);
+        paint.setTextSize(dp(11));
+        Severity[] risks = {Severity.HIGH, Severity.MEDIUM, Severity.LOW};
+        for (int i = 0; i < risks.length; i++) {
+            float left = getWidth() * (0.10f + i * 0.30f);
+            paint.setColor(UIUtils.riskColor(risks[i]));
+            c.drawCircle(left, getHeight() - dp(20), dp(5), paint);
+            paint.setColor(0xff294e52);
+            c.drawText(UIUtils.riskLabel(risks[i]), left + dp(11), getHeight() - dp(16), paint);
+        }
     }
 
-    private int dp(int value) {
-        return UIUtils.dp(getContext(), value);
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            startX = e.getX();
+            startY = e.getY();
+        } else if (e.getActionMasked() == MotionEvent.ACTION_UP &&
+                Math.hypot(startX - e.getX(), startY - e.getY()) <=
+                        ViewConfiguration.get(getContext()).getScaledTouchSlop()) {
+            performClick();
+            if (listener != null) tap(startX, startY);
+        }
+        return true;
+    }
+
+    @Override public boolean performClick() {
+        super.performClick();
+        return true;
+    }
+
+    private void tap(float px, float py) {
+        List<HazardPublic> hits = new ArrayList<>();
+        for (Pin pin : pins) {
+            if (Math.hypot(x(pin.site) - px, y(pin.site) - py) <= dp(24)) hits.addAll(pin.items);
+        }
+        if (hits.size() == 1) {
+            listener.details(hits.get(0).reportId);
+        } else if (!hits.isEmpty()) {
+            String[] labels = new String[hits.size()];
+            for (int i = 0; i < hits.size(); i++) {
+                HazardPublic item = hits.get(i);
+                labels[i] = item.locationName + " · " + UIUtils.categoryLabel(item.category)
+                        + " · " + UIUtils.reportCode(item.reportId);
+            }
+            new AlertDialog.Builder(getContext()).setTitle("Select a hazard").setItems(labels,
+                    (dialog, index) -> listener.details(hits.get(index).reportId)).show();
+        } else if (py <= getHeight() - dp(34)) {
+            listener.chooseLocation(percent(px, w()), percent(py, h()));
+        }
+    }
+
+    private float percent(float point, float span) {
+        return Math.max(0f, Math.min(100f, (point - dp(18)) * 100f / span));
     }
 }

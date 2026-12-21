@@ -155,7 +155,7 @@ Reads `reports` through the public projection only. Writes nothing.
 
 ### Decisions needed
 
-- Real map (Google Maps with latitude and longitude) or the campus picture with x and y pins. The database stores both, so either works.
+- This implementation uses the offline diagram with percentage pins and five named reference sites. GPS coordinates, if provided, pass through the report form. The diagram is illustrative.
 - Whether `IN_PROGRESS` hazards stay on the map. This spec says yes, because the hazard is still there until it is fixed.
 
 ### Done when
@@ -341,7 +341,7 @@ specification.
 | Local database only, or also a cloud backend | Room only now; String IDs and epoch times keep a cloud sync possible later | Assumed | All modules |
 | Programming language | **Java 11** — `sourceCompatibility 11`; Kotlin is not used anywhere in the app | **Decided 18 Nov 2026** | All modules |
 | Which AI provider and model | Not chosen | Open | Module 3 |
-| Real map or campus picture map | Both coordinate types are stored | Assumed | Module 2 |
+| Campus picture map | Normalized x/y with legacy site lookup | Implemented in this branch | Module 2 |
 | Hazard categories | Drain categories plus flooded road, fallen tree, other | Assumed | Modules 1, 2, 3 |
 | Real login or demo login | **Real login**, with the roles Student, Staff, Lecturer and Admin | **Decided 18 Nov 2026** | Modules 1, 4, 5 |
 | Which authentication provider | Not chosen — for example Firebase Auth or a UM single sign-on | **Open** | Modules 1, 4, 5 |
@@ -364,3 +364,7 @@ specification.
 
 Maintaining this file: change the Word original and re-run the conversion, or edit the Markdown
 directly and note the change in the commit message. The two must not drift apart silently.
+
+## Campus map implementation, 21 December 2026
+
+Module 2 uses the offline diagram with pinX and pinY. The public source includes VERIFIED and IN_PROGRESS only. A separate aggregate counts closed reports on Home. Unknown sites without pins remain accessible by card. No location permission or network service is required.
