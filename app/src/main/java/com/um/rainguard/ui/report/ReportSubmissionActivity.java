@@ -1,5 +1,6 @@
 package com.um.rainguard.ui.report;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 
@@ -8,9 +9,12 @@ import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
 import com.um.rainguard.R;
+import com.um.rainguard.data.model.AiStatus;
+import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.Severity;
+import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.databinding.ScreenReportSubmissionBinding;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.Constants;
@@ -20,6 +24,7 @@ import com.um.rainguard.utils.UIUtils;
 public class ReportSubmissionActivity extends BaseActivity {
     private ScreenReportSubmissionBinding binding;
     private Uri selectedPhoto;
+    private boolean submissionConfirmationShown;
 
     @Override
     protected int getLayoutResourceId() {
@@ -105,13 +110,34 @@ public class ReportSubmissionActivity extends BaseActivity {
         String zone = UIUtils.zoneForPlace(place);
         String photoUri = selectedPhoto == null ? null : selectedPhoto.toString();
 
-        // The repository stores the report, writes the demo AI row and moves it to the review queue.
-        repository.createReport(userId, place, zone, category, severity, details, photoUri);
+        String reportId = repository.createReport(userId, place, zone, category, severity, details, photoUri);
 
         selectedPhoto = null;
-        showToast("Report submitted. Awaiting administrator review.");
-        NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
-        finish();
+        binding.btnSubmitReport.setEnabled(false);
+        showToast("Report submitted. Preparing safety advice.");
+        observe(repository.getAiSuggestion(reportId, UserRole.STUDENT), this::showSubmissionConfirmation);
+    }
+
+    private void showSubmissionConfirmation(AiTriage suggestion) {
+        if (submissionConfirmationShown || suggestion == null) return;
+        submissionConfirmationShown = true;
+
+        String advice = suggestion.status == AiStatus.SUCCESS
+                && suggestion.safetyAdviceGenerated != null
+                && !suggestion.safetyAdviceGenerated.trim().isEmpty()
+                ? suggestion.safetyAdviceGenerated
+                : "AI unavailable, manual review";
+        new AlertDialog.Builder(this)
+                .setTitle("Report submitted")
+                .setMessage("Your report has been sent for administrator review.\n"
+                        + "Reference: " + UIUtils.reportCode(suggestion.reportId)
+                        + "\n\nSafety advice\n" + advice)
+                .setPositiveButton("Continue", (dialog, which) -> {
+                    NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
+                    finish();
+                })
+                .setCancelable(false)
+                .show();
     }
 
     @Override

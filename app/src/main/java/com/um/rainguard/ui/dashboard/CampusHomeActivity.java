@@ -3,18 +3,27 @@ package com.um.rainguard.ui.dashboard;
 import android.view.View;
 
 import com.um.rainguard.R;
+import com.um.rainguard.data.model.AiStatus;
+import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.databinding.ItemReportCardBinding;
 import com.um.rainguard.databinding.ScreenDashboardBinding;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
+
 import java.util.List;
 
 public class CampusHomeActivity extends BaseActivity {
     private ScreenDashboardBinding binding;
+    private String observedBriefReportId;
+    private LiveData<AiTriage> briefTriage;
+    private Observer<AiTriage> briefObserver;
 
     @Override
     protected int getLayoutResourceId() {
@@ -68,6 +77,59 @@ public class CampusHomeActivity extends BaseActivity {
             addReportCard(item, !isAdmin());
             if (++shown == 3) break;
         }
+        updateAiIncidentBrief(reports);
+    }
+
+    private void updateAiIncidentBrief(List<Report> reports) {
+        if (binding == null) return;
+        if (reports == null || reports.isEmpty()) {
+            clearBriefObserver();
+            binding.dashAiBriefText.setText("No recent AI triage is available.");
+            binding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
+            observedBriefReportId = null;
+            return;
+        }
+
+        Report latest = reports.get(0);
+        if (latest.reportId.equals(observedBriefReportId)) return;
+        clearBriefObserver();
+        observedBriefReportId = latest.reportId;
+        UserRole viewerRole = isAdmin() ? UserRole.ADMIN : UserRole.STUDENT;
+        briefTriage = repository.getAiSuggestion(latest.reportId, viewerRole);
+        briefObserver = suggestion -> {
+            if (binding == null) return;
+            boolean available = suggestion != null && suggestion.status == AiStatus.SUCCESS;
+            if (!available) {
+                binding.dashAiBriefText.setText("AI unavailable, manual review");
+                binding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
+                return;
+            }
+
+            if (isAdmin()) {
+                binding.dashAiBriefText.setText(
+                        "Summary: " + suggestion.summary
+                                + "\nCategory: " + UIUtils.categoryLabel(suggestion.suggestedCategory)
+                                + " · severity: " + UIUtils.riskLabel(suggestion.suggestedSeverity)
+                                + " · confidence: " + Math.round(
+                                (suggestion.confidence == null ? 0f : suggestion.confidence) * 100f) + "%"
+                                + "\nNext action: " + suggestion.suggestedAction
+                                + "\nSafety advice: " + suggestion.safetyAdviceGenerated);
+                binding.dashAiBriefFootnote.setText("AI suggestion only · administrator decides");
+            } else {
+                binding.dashAiBriefText.setText(suggestion.safetyAdviceGenerated);
+                binding.dashAiBriefFootnote.setText(
+                        "Safety advice only · AI suggestions require human review");
+            }
+        };
+        briefTriage.observe(this, briefObserver);
+    }
+
+    private void clearBriefObserver() {
+        if (briefTriage != null && briefObserver != null) {
+            briefTriage.removeObserver(briefObserver);
+        }
+        briefTriage = null;
+        briefObserver = null;
     }
 
     private void addReportCard(Report item, boolean communityActions) {

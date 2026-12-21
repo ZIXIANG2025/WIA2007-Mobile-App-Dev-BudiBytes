@@ -1,10 +1,18 @@
 package com.um.rainguard.data.repository;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
+import com.um.rainguard.aitriage.AiTriageClient;
+import com.um.rainguard.aitriage.AiTriagePrivacy;
+import com.um.rainguard.aitriage.AiTriageService;
+import com.um.rainguard.aitriage.DemoAiTriageClient;
+import com.um.rainguard.aitriage.UnconfiguredAiTriageClient;
 import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.database.RainGuardDatabase;
@@ -48,12 +56,14 @@ public class ReportRepository {
     private static volatile ReportRepository instance;
 
     private final RainGuardDatabase database;
+    private volatile AiTriageService aiTriageService;
     private final MutableLiveData<List<Report>> reportsLive = new MutableLiveData<>(Collections.emptyList());
     private volatile List<Report> cachedReports = Collections.emptyList();
 
     private ReportRepository(Context context) {
         Context appContext = context.getApplicationContext();
         database = RainGuardDatabase.getInstance(appContext);
+        aiTriageService = new AiTriageService(new DemoAiTriageClient(appContext));
 
         // Keeps the synchronous snapshot warm and fans every table change out to the screens.
         database.reportDao().observeAll().observeForever(list -> {
@@ -74,6 +84,12 @@ public class ReportRepository {
             }
         }
         return instance;
+    }
+
+    public void setAiTriageClient(AiTriageClient client) {
+        if (client != null) {
+            this.aiTriageService = new AiTriageService(client);
+        }
     }
 
     // --- identity ----------------------------------------------------------
@@ -134,8 +150,19 @@ public class ReportRepository {
         return database.verificationLogDao().observeRecent(limit);
     }
 
-    public LiveData<AiTriage> observeTriage(String reportId) {
-        return database.aiTriageDao().observeByReportId(reportId);
+    /**
+     * Module 3 retrieval. Non-admin callers receive a copy containing only status and safety
+     * advice, so other AI fields cannot accidentally reach a campus-user screen.
+     */
+    public LiveData<AiTriage> getAiSuggestion(String reportId, UserRole viewerRole) {
+        return Transformations.map(database.aiTriageDao().observeByReportId(reportId), triage -> {
+            if (triage == null || viewerRole == UserRole.ADMIN) return triage;
+            AiTriage campusSuggestion = new AiTriage();
+            campusSuggestion.reportId = triage.reportId;
+            campusSuggestion.status = triage.status;
+            campusSuggestion.safetyAdviceGenerated = triage.safetyAdviceGenerated;
+            return campusSuggestion;
+        });
     }
 
     public LiveData<User> observeUser(String userId) {
@@ -164,20 +191,6 @@ public class ReportRepository {
             }
         }
         return null;
-    }
-
-    /** Reports at the same place and category that an admin may want to merge — never the report itself. */
-    public List<Report> findDuplicates(Report report) {
-        List<Report> duplicates = new ArrayList<>();
-        if (report == null) return duplicates;
-        for (Report other : cachedReports) {
-            if (other.reportId.equals(report.reportId)) continue;
-            if (other.status == ReportStatus.REJECTED) continue;
-            if (other.locationName.equalsIgnoreCase(report.locationName) && other.category == report.category) {
-                duplicates.add(other);
-            }
-        }
-        return duplicates;
     }
 
     // --- filtering and counting -------------------------------------------
@@ -271,14 +284,10 @@ public class ReportRepository {
         });
     }
 
-    /**
-     * Module 1 + Module 3 in one transaction: the report is stored as PENDING_AI, the demo triage
-     * row is written, and the report moves to PENDING_MODERATOR — so it never sits waiting for an
-     * AI that is not there.
-     */
-    public void createReport(String reporterId, String locationName, String zone,
-                             ReportCategory category, Severity severity,
-                             String description, String photoUri) {
+    /** Module 1 creates the report; Module 3 then triages it away from the UI thread. */
+    public String createReport(String reporterId, String locationName, String zone,
+                               ReportCategory category, Severity severity,
+                               String description, String photoUri) {
         long now = System.currentTimeMillis();
 
         Report report = new Report();
@@ -293,10 +302,81 @@ public class ReportRepository {
         report.createdAt = now;
         report.updatedAt = now;
 
-        write(() -> {
-            database.reportDao().upsert(report);
-            database.aiTriageDao().upsert(buildTriage(report, now));
-            database.reportDao().updateStatus(report.reportId, ReportStatus.PENDING_MODERATOR, now);
+        RainGuardDatabase.databaseExecutor.execute(() -> {
+            database.runInTransaction(() -> database.reportDao().upsert(report));
+            List<String> duplicateIds = findDuplicateIds(report);
+            AiTriage triage = aiTriageService.triageReport(report, duplicateIds);
+            long triagedAt = System.currentTimeMillis();
+            database.runInTransaction(() -> {
+                database.aiTriageDao().upsert(triage);
+                database.reportDao().updateStatus(
+                        report.reportId, ReportStatus.PENDING_MODERATOR, triagedAt);
+            });
+        });
+        return report.reportId;
+    }
+
+    public interface ModeratorOverrideCallback {
+        void onSuccess();
+        void onFailure(String message);
+    }
+
+    /** Module 3 override. Role, effective severity and audit writes are handled in one transaction. */
+    public void recordModeratorOverride(String reportId, String adminId, Severity overrideSeverity,
+                                        String reason, ModeratorOverrideCallback callback) {
+        if (callback == null) throw new IllegalArgumentException("A callback is required.");
+        if (overrideSeverity == null) throw new IllegalArgumentException("A severity is required.");
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new IllegalArgumentException("An override reason is required.");
+        }
+        String safeReason = AiTriagePrivacy.redact(reason).trim();
+        if (safeReason.replace("[redacted]", "").replaceAll("[\\p{Punct}\\s]", "").isEmpty()) {
+            new Handler(Looper.getMainLooper()).post(
+                    () -> callback.onFailure("Provide a reason without personal contact details."));
+            return;
+        }
+
+        RainGuardDatabase.databaseExecutor.execute(() -> {
+            String[] failure = {null};
+            long now = System.currentTimeMillis();
+            database.runInTransaction(() -> {
+                User admin = database.userDao().getById(adminId);
+                if (admin == null || admin.role != UserRole.ADMIN) {
+                    failure[0] = "Administrators only.";
+                    return;
+                }
+
+                AiTriage triage = database.aiTriageDao().getByReportId(reportId);
+                Report report = database.reportDao().getById(reportId);
+                if (triage == null || report == null) {
+                    failure[0] = "AI triage is not available for this report.";
+                    return;
+                }
+                if (triage.status != AiStatus.SUCCESS || triage.suggestedSeverity == null) {
+                    failure[0] = "There is no successful AI severity suggestion to override.";
+                    return;
+                }
+
+                triage.overrideSeverity = overrideSeverity;
+                triage.overriddenBy = adminId;
+                triage.overrideReason = safeReason;
+                triage.overriddenAt = now;
+                database.aiTriageDao().upsert(triage);
+                database.reportDao().updateSeverity(reportId, overrideSeverity, now);
+                database.verificationLogDao().insert(log(
+                        reportId, adminId, ReviewAction.OVERRIDE_AI, report.status, report.status,
+                        "AI severity overridden to " + UIUtils.riskLabel(overrideSeverity)
+                                + ". Reason: " + safeReason,
+                        null, now));
+            });
+
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (failure[0] == null) {
+                    callback.onSuccess();
+                } else {
+                    callback.onFailure(failure[0]);
+                }
+            });
         });
     }
 
@@ -381,16 +461,6 @@ public class ReportRepository {
         });
     }
 
-    /** Rebuild the demo AI row for one report (the "Generate Summary" button). */
-    public void generateSummary(String reportId) {
-        long now = System.currentTimeMillis();
-        write(() -> {
-            Report report = database.reportDao().getById(reportId);
-            if (report == null) return;
-            database.aiTriageDao().upsert(buildTriage(report, now));
-        });
-    }
-
     public void savePreferences(String userId, boolean notifyHeavyRain, boolean notifyFlashFlood,
                                 boolean weeklySummary, List<String> zones) {
         write(() -> {
@@ -426,35 +496,16 @@ public class ReportRepository {
         return entry;
     }
 
-    private AiTriage buildTriage(Report report, long now) {
-        AiTriage triage = new AiTriage();
-        triage.reportId = report.reportId;
-        triage.status = AiStatus.SUCCESS;
-        triage.modelName = "demo-rule-based";
-        triage.latencyMs = 12L;
-        triage.confidence = 0.72f;
-        triage.suggestedCategory = report.category;
-        triage.suggestedSeverity = report.severity;
-        triage.summary = summaryFor(report);
-        triage.suggestedAction = "Inspect the location, confirm the hazard, then assign a maintenance team.";
-        triage.safetyAdviceGenerated = "Avoid walking or driving through standing water, and report any change in the hazard.";
-        triage.possibleDuplicateIds = joinDuplicates(report);
-        triage.createdAt = now;
-        return triage;
-    }
-
-    private String summaryFor(Report report) {
-        return UIUtils.categoryLabel(report.category) + " reported at " + report.locationName + ". "
-                + report.description + " The affected area may create a slipping hazard and disrupt "
-                + "pedestrian movement. An on-site inspection is recommended. This is a demo "
-                + "rule-based summary; administrator review is required.";
-    }
-
-    private String joinDuplicates(Report report) {
+    private List<String> findDuplicateIds(Report report) {
         List<String> ids = new ArrayList<>();
-        for (Report other : findDuplicates(report)) {
-            ids.add(other.reportId);
+        List<Report> matches = database.reportDao().findPotentialDuplicates(
+                report.reportId, report.category, ReportStatus.REJECTED,
+                report.locationName, report.zone);
+        for (Report other : matches) {
+            if (other.status != ReportStatus.RESOLVED) {
+                ids.add(other.reportId);
+            }
         }
-        return String.join(",", ids);
+        return ids;
     }
 }
