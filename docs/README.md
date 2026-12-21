@@ -71,3 +71,7 @@ measured against. It is documentation only — nothing here changes runtime beha
 | A finding is fixed | Move it out of UI-01 §12 / LC-01 §8 / DB-01 §6 and note the fix in the commit message |
 | **Any commit at all** | Append one entry to AI-01 §5 before committing — see the rule in AI-01 §2. No entry, no merge. |
 | The Word specification changes | Update it, then re-run the conversion described in MS-01 Appendix A; if a decision is settled, record it in MS-01 "Open decisions" and list it in Appendix A |
+
+## Campus map implementation, 21 December 2026
+
+See [validation results and reproduction instructions](../qa-devops-deliverables/validation.md) for Module 2, the local triage evaluation, and device-level evidence. The implementation notes at the ends of MS-01, UI-01, LC-01 and DB-01 supersede their original snapshots for this branch.

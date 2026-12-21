@@ -1,6 +1,5 @@
 package com.um.rainguard.data.repository;
 
-import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.data.model.Report;
@@ -12,7 +11,6 @@ import com.um.rainguard.data.model.TaskStatus;
 import com.um.rainguard.data.model.User;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.model.VerificationLog;
-import com.um.rainguard.utils.UIUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -159,22 +157,8 @@ public final class DemoData {
     }
 
     private static AiTriage triage(Report report, long now) {
-        AiTriage triage = new AiTriage();
+        AiTriage triage = DemoTriage.evaluate(report, now, DemoTriage.Labels::new);
         triage.triageId = demoId("triage-" + report.reportId);
-        triage.reportId = report.reportId;
-        triage.status = AiStatus.SUCCESS;
-        triage.modelName = "demo-rule-based";
-        triage.latencyMs = 12L;
-        triage.confidence = 0.72f;
-        triage.suggestedCategory = report.category;
-        triage.suggestedSeverity = report.severity;
-        triage.summary = UIUtils.categoryLabel(report.category) + " reported at " + report.locationName
-                + ". " + report.description + " The affected area may create a slipping hazard and "
-                + "disrupt pedestrian movement. An on-site inspection is recommended. This is a demo "
-                + "rule-based summary; administrator review is required.";
-        triage.suggestedAction = "Inspect the location, confirm the hazard, then assign a maintenance team.";
-        triage.safetyAdviceGenerated = "Avoid walking or driving through standing water, and report any change in the hazard.";
-        triage.createdAt = now;
         return triage;
     }
 

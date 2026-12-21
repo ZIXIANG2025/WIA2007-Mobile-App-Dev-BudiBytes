@@ -1,0 +1,1270 @@
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:76: Warning: Field requires API level 26 (current min is 24): android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR [InlinedApi]
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\auth\MainActivity.java:32: Warning: Field requires API level 26 (current min is 24): android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR [InlinedApi]
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+[project]\app\build.gradle.kts:47: Warning: A newer version of androidx.lifecycle:lifecycle-livedata than 2.6.2 is available: 2.11.0 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-livedata:2.6.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\build.gradle.kts:48: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel than 2.6.2 is available: 2.11.0 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.6.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+[project]\app\src\main\AndroidManifest.xml:3: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+        android:allowBackup="false"
+                             ~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:63: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+            <LinearLayout
+             ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:128: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+            <LinearLayout
+             ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:193: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+            <LinearLayout
+             ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:136: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+                <LinearLayout
+                 ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:273: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+            <LinearLayout
+             ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:34: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+            <LinearLayout
+             ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:85: Warning: Set android:baselineAligned="false" on this element for better performance [DisableBaselineAlignment]
+            <LinearLayout
+             ~~~~~~~~~~~~
+
+   Explanation for issues of type "DisableBaselineAlignment":
+   When a LinearLayout is used to distribute the space proportionally between
+   nested layouts, the baseline alignment property should be turned off to
+   make the layout computation faster.
+
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:6: Warning: Possible overdraw: Root element paints background @color/surface with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/surface"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\dialog_navigation_menu.xml:6: Warning: Possible overdraw: Root element paints background @color/surface with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/surface"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:6: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_maintenance_tasks.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_notifications.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:7: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:4: Warning: Possible overdraw: Root element paints background @color/background with a theme that also paints a background (inferred theme is @style/AppTheme) [Overdraw]
+    android:background="@color/background"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "Overdraw":
+   If you set a background drawable on a root view, then you should use a
+   custom theme where the theme background is null. Otherwise, the theme
+   background will be painted first, only to have your custom background
+   completely cover it; this is called "overdraw".
+
+   NOTE: This detector relies on figuring out which layouts are associated
+   with which activities based on scanning the Java code, and it's currently
+   doing that using an inexact pattern matching algorithm. Therefore, it can
+   incorrectly conclude which activity the layout is associated with and then
+   wrongly complain that a background-theme is hidden.
+
+   If you want your custom background on multiple pages, then you should
+   consider making a custom theme with your custom background and just using
+   that theme instead of a root element background.
+
+   Of course it's possible that your custom drawable is translucent and you
+   want it to be mixed with the background. However, you will get better
+   performance if you pre-mix the background with your drawable and use that
+   resulting image or color as a custom theme background instead.
+
+[project]\app\src\main\res\xml\backup_rules.xml:8: Warning: The resource R.xml.backup_rules appears to be unused [UnusedResources]
+<full-backup-content>
+^
+[project]\app\src\main\res\values\colors.xml:10: Warning: The resource R.color.warning appears to be unused [UnusedResources]
+    <color name="warning">#B66A08</color>
+           ~~~~~~~~~~~~~~
+[project]\app\src\main\res\values\colors.xml:12: Warning: The resource R.color.danger appears to be unused [UnusedResources]
+    <color name="danger">#B42318</color>
+           ~~~~~~~~~~~~~
+[project]\app\src\main\res\values\colors.xml:13: Warning: The resource R.color.danger_light appears to be unused [UnusedResources]
+    <color name="danger_light">#FDECEA</color>
+           ~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\values\colors.xml:14: Warning: The resource R.color.success appears to be unused [UnusedResources]
+    <color name="success">#157347</color>
+           ~~~~~~~~~~~~~~
+[project]\app\src\main\res\values\colors.xml:15: Warning: The resource R.color.success_light appears to be unused [UnusedResources]
+    <color name="success_light">#E7F5EC</color>
+           ~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\values\colors.xml:16: Warning: The resource R.color.accent appears to be unused [UnusedResources]
+    <color name="accent">#F5C451</color>
+           ~~~~~~~~~~~~~
+[project]\app\src\main\res\xml\data_extraction_rules.xml:6: Warning: The resource R.xml.data_extraction_rules appears to be unused [UnusedResources]
+<data-extraction-rules>
+^
+[project]\app\src\main\res\mipmap-hdpi\ic_launcher.webp: Warning: The resource R.mipmap.ic_launcher appears to be unused [UnusedResources]
+[project]\app\src\main\res\drawable\ic_launcher_background.xml:2: Warning: The resource R.drawable.ic_launcher_background appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+[project]\app\src\main\res\drawable\ic_launcher_foreground.xml:1: Warning: The resource R.drawable.ic_launcher_foreground appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+[project]\app\src\main\res\mipmap-hdpi\ic_launcher_round.webp: Warning: The resource R.mipmap.ic_launcher_round appears to be unused [UnusedResources]
+[project]\app\src\main\res\layout\screen_all_reports.xml:2: Warning: The resource R.layout.screen_all_reports appears to be unused [UnusedResources]
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+^
+[project]\app\src\main\res\layout\screen_campus_home.xml:2: Warning: The resource R.layout.screen_campus_home appears to be unused [UnusedResources]
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+^
+[project]\app\src\main\res\values\themes.xml:3: Warning: The resource R.style.Base_Theme_BudiBytes appears to be unused [UnusedResources]
+    <style name="Base.Theme.BudiBytes" parent="Theme.Material3.DayNight.NoActionBar">
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\values\themes.xml:8: Warning: The resource R.style.Theme_BudiBytes appears to be unused [UnusedResources]
+    <style name="Theme.BudiBytes" parent="Base.Theme.BudiBytes" />
+           ~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+[project]\app\src\main\res\layout\item_notification_card.xml:11: Warning: This LinearLayout layout or its LinearLayout parent is unnecessary; transfer the background attribute to the other view [UselessParent]
+    <LinearLayout
+     ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_risk_report_card.xml:11: Warning: This LinearLayout layout or its LinearLayout parent is unnecessary; transfer the background attribute to the other view [UselessParent]
+    <LinearLayout
+     ~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:136: Warning: This LinearLayout layout or its LinearLayout parent is unnecessary; transfer the background attribute to the other view [UselessParent]
+                <LinearLayout
+                 ~~~~~~~~~~~~
+
+   Explanation for issues of type "UselessParent":
+   A layout with children that has no siblings, is not a scrollview or a root
+   layout, and does not have a background, can be removed and have its
+   children moved directly into the parent for a flatter and more efficient
+   layout hierarchy.
+
+[project]\app\src\main\AndroidManifest.xml:2: Warning: Should explicitly set android:icon, there is no default [MissingApplicationIcon]
+    <application
+     ~~~~~~~~~~~
+
+   Explanation for issues of type "MissingApplicationIcon":
+   You should set an icon for the application as whole because there is no
+   default. This attribute must be set as a reference to a drawable resource
+   containing the image (for example @drawable/icon).
+
+   https://developer.android.com/studio/publish/preparing#publishing-configure
+
+[project]\app\src\main\res\layout\item_report_card.xml:95: Warning: Buttons in button bars should be borderless; use style="?android:attr/buttonBarButtonStyle" (and ?android:attr/buttonBarStyle on the parent) [ButtonStyle]
+        <Button
+         ~~~~~~
+[project]\app\src\main\res\layout\item_report_card.xml:107: Warning: Buttons in button bars should be borderless; use style="?android:attr/buttonBarButtonStyle" (and ?android:attr/buttonBarStyle on the parent) [ButtonStyle]
+        <Button
+         ~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:268: Warning: Buttons in button bars should be borderless; use style="?android:attr/buttonBarButtonStyle" (and ?android:attr/buttonBarStyle on the parent) [ButtonStyle]
+                    <Button
+                     ~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:280: Warning: Buttons in button bars should be borderless; use style="?android:attr/buttonBarButtonStyle" (and ?android:attr/buttonBarStyle on the parent) [ButtonStyle]
+                    <Button
+                     ~~~~~~
+
+   Explanation for issues of type "ButtonStyle":
+   Button bars typically use a borderless style for the buttons. Set the
+   style="?android:attr/buttonBarButtonStyle" attribute on each of the
+   buttons, and set style="?android:attr/buttonBarStyle" on the parent layout
+
+   https://d.android.com/r/studio-ui/designer/material/dialogs
+
+[project]\app\src\main\res\layout\item_activity_entry.xml:15: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+        android:textSize="10sp"
+        ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:470: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+                    android:textSize="10sp"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:485: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+                    android:textSize="10sp"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:204: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+                    android:textSize="10sp"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:219: Warning: Avoid using sizes smaller than 11sp: 10sp [SmallSp]
+                    android:textSize="10sp"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SmallSp":
+   Avoid using sizes smaller than 11sp.
+
+[project]\app\build.gradle.kts:45: Warning: Use version catalog instead [UseTomlInstead]
+    implementation("androidx.room:room-runtime:2.6.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\build.gradle.kts:46: Warning: Use version catalog instead [UseTomlInstead]
+    annotationProcessor("androidx.room:room-compiler:2.6.1")
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\build.gradle.kts:47: Warning: Use version catalog instead [UseTomlInstead]
+    implementation("androidx.lifecycle:lifecycle-livedata:2.6.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\build.gradle.kts:48: Warning: Use version catalog instead [UseTomlInstead]
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.6.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseTomlInstead":
+   If your project is using a libs.versions.toml file, you should place all
+   Gradle dependencies in the TOML file. This lint check looks for version
+   declarations outside of the TOML file and suggests moving them (and in the
+   IDE, provides a quickfix to performing the operation automatically).
+
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:42: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            binding.analyticsTasksSummaryText.setText("Maintenance completed: "
+                                                      ^
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:42: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            binding.analyticsTasksSummaryText.setText("Maintenance completed: "
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:43: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    + repository.countTasksCompleted() + " / " + repository.countTasksAssigned() + " tasks");
+                                                                                                   ~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:48: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.analyticsTasksSummaryText.setText("Maintenance completed: "
+                                                  ^
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:48: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.analyticsTasksSummaryText.setText("Maintenance completed: "
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:49: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                + repository.countTasksCompleted() + " / " + repository.countTasksAssigned() + " tasks");
+                                                                                               ~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:102: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            emptyView.setText("No activity recorded.");
+                              ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\AnalyticsActivity.java:111: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            entryBinding.activityText.setText(UIUtils.reportCode(entry.reportId) + " · " + entry.remarks);
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:141: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            breadcrumb.setText("Universiti Malaya / " + (isAdmin() ? "Operations" : "Campus safety"));
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:141: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            breadcrumb.setText("Universiti Malaya / " + (isAdmin() ? "Operations" : "Campus safety"));
+                               ~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:207: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        item.setText(NavigationHelper.getNavGlyph(pageKey) + "\n" + label);
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:250: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.navDialogSubtitle.setText("UM RainGuard · " + (isAdmin() ? "Admin" : "Campus User"));
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:250: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.navDialogSubtitle.setText("UM RainGuard · " + (isAdmin() ? "Admin" : "Campus User"));
+                                          ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:259: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            navRow.setText(NavigationHelper.getNavGlyph(pageKey) + "   " + label);
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:289: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.popupUserRole.setText("Current role: " + (isAdmin() ? "Admin" : "Campus User"));
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\base\BaseActivity.java:289: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.popupUserRole.setText("Current role: " + (isAdmin() ? "Admin" : "Campus User"));
+                                      ~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:65: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.dashRainAlert.setText("High-risk reports: " + repository.countHighRisk());
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:65: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.dashRainAlert.setText("High-risk reports: " + repository.countHighRisk());
+                                      ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:87: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        cardBinding.reportSubtitle.setText(UIUtils.categoryLabel(item.category) + " · " + UIUtils.reportCode(item.reportId));
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:94: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        cardBinding.reportConfirmedText.setText("👍 " + item.stillThereCount + " confirmed");
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:94: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        cardBinding.reportConfirmedText.setText("👍 " + item.stillThereCount + " confirmed");
+                                                                               ~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:101: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            cardBinding.btnStillThere.setText("👍 Still There (" + item.stillThereCount + ")");
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:101: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            cardBinding.btnStillThere.setText("👍 Still There (" + item.stillThereCount + ")");
+                                              ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:102: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            cardBinding.btnCleared.setText("✓ Cleared (" + item.clearedCount + ")");
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\CampusHomeActivity.java:102: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            cardBinding.btnCleared.setText("✓ Cleared (" + item.clearedCount + ")");
+                                           ~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:70: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        studentBinding.dashActionTitle.setText("Spotted a clogged drain?");
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:71: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        studentBinding.dashActionSubtitle.setText("Report it in under 30 seconds");
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:149: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        adminBinding.adminReportsSubtitle.setText(matches.size() + " reports · Review, verify and coordinate a response");
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:149: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        adminBinding.adminReportsSubtitle.setText(matches.size() + " reports · Review, verify and coordinate a response");
+                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:173: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rowBinding.rowReportRisk.setText(risk + " risk");
+                                         ~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:173: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        rowBinding.rowReportRisk.setText(risk + " risk");
+                                                ~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\dashboard\DashboardActivity.java:195: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            entryBinding.activityText.setText(UIUtils.reportCode(entry.reportId) + " · " + entry.remarks);
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\MaintenanceTasksActivity.java:94: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        cardBinding.taskTitle.setText(UIUtils.reportCode(item.reportId) + " · " + item.locationName);
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\admin\MaintenanceTasksActivity.java:97: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        cardBinding.taskStatus.setText(taskStatus + " · " + status);
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\myreports\MyReportsActivity.java:109: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.reportsHeaderSubtitle.setText(matches.size() + " reports · " +
+                                              ^
+[project]\app\src\main\java\com\um\rainguard\ui\myreports\MyReportsActivity.java:109: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.reportsHeaderSubtitle.setText(matches.size() + " reports · " +
+                                                               ~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\myreports\MyReportsActivity.java:134: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rowBinding.rowReportRisk.setText(risk + " risk");
+                                         ~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\myreports\MyReportsActivity.java:134: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        rowBinding.rowReportRisk.setText(risk + " risk");
+                                                ~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\notifications\NotificationsActivity.java:51: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            cardBinding.notifItemTitle.setText(code + " · " + UIUtils.statusLabel(item.status));
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\notifications\NotificationsActivity.java:52: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            cardBinding.notifItemMessage.setText(UIUtils.categoryLabel(item.category) + " at " + item.locationName + ".");
+                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\notifications\NotificationsActivity.java:52: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            cardBinding.notifItemMessage.setText(UIUtils.categoryLabel(item.category) + " at " + item.locationName + ".");
+                                                                                        ~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:47: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            home.dashRainAlert.setText("Active high-risk hazards on campus: " + high);
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:47: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            home.dashRainAlert.setText("Active high-risk hazards on campus: " + high);
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:61: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        card.reportSubtitle.setText(UIUtils.categoryLabel(h.category) + " · "
+                                    ^
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:62: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                + UIUtils.riskLabel(h.severity) + " risk · " + UIUtils.reportCode(h.reportId));
+                                                  ~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:67: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        card.reportConfirmedText.setText(h.stillThereCount + " confirmed");
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:67: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        card.reportConfirmedText.setText(h.stillThereCount + " confirmed");
+                                                             ~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:71: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            card.btnStillThere.setText("Still there (" + h.stillThereCount + ")");
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:71: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            card.btnStillThere.setText("Still there (" + h.stillThereCount + ")");
+                                       ~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:72: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            card.btnCleared.setText("Cleared (" + h.clearedCount + ")");
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\hazardmap\PublicHazards.java:72: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            card.btnCleared.setText("Cleared (" + h.clearedCount + ")");
+                                    ~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:87: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.detailHeaderInfo.setText(UIUtils.reportCode(selectedReport.reportId) + " · "
+                                         ^
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:88: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                + UIUtils.formatStamp(selectedReport.createdAt) + " MYT");
+                                                                  ~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:91: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.detailRiskTag.setText(risk + " risk");
+                                      ~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:91: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.detailRiskTag.setText(risk + " risk");
+                                             ~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:99: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.detailOriginalCategory.setText("ORIGINAL REPORT · "
+                                               ^
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:99: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.detailOriginalCategory.setText("ORIGINAL REPORT · "
+                                               ~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:149: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            errorText.setText("The saved photo is unavailable on this device.");
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:159: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            binding.detailTeamText.setText("Responsible team: "
+                                           ^
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:159: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            binding.detailTeamText.setText("Responsible team: "
+                                           ~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:174: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        created.historyText.setText("Report " + UIUtils.reportCode(selectedReport.reportId) + " received.");
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:174: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        created.historyText.setText("Report " + UIUtils.reportCode(selectedReport.reportId) + " received.");
+                                    ~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:174: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        created.historyText.setText("Report " + UIUtils.reportCode(selectedReport.reportId) + " received.");
+                                                                                              ~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:175: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        created.historyDate.setText(UIUtils.formatStamp(selectedReport.createdAt) + " MYT");
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:175: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        created.historyDate.setText(UIUtils.formatStamp(selectedReport.createdAt) + " MYT");
+                                                                                    ~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:182: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            historyBinding.historyDate.setText(UIUtils.formatStamp(entry.createdAt) + " MYT");
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:182: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            historyBinding.historyDate.setText(UIUtils.formatStamp(entry.createdAt) + " MYT");
+                                                                                      ~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:188: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.btnDetailStillThere.setText("Still There (" + selectedReport.stillThereCount + ")");
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:188: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.btnDetailStillThere.setText("Still There (" + selectedReport.stillThereCount + ")");
+                                            ~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:189: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.btnDetailCleared.setText("Cleared (" + selectedReport.clearedCount + ")");
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:189: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.btnDetailCleared.setText("Cleared (" + selectedReport.clearedCount + ")");
+                                         ~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:221: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.detailSuggestedRiskText.setText("Suggested risk: " + suggested);
+                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:221: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.detailSuggestedRiskText.setText("Suggested risk: " + suggested);
+                                                ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\reportdetails\ReportDetailsActivity.java:232: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            dupTv.setText(UIUtils.reportCode(other.reportId) + " · "
+                          ^
+[project]\app\src\main\java\com\um\rainguard\ui\report\ReportSubmissionActivity.java:121: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.activeReportTitle.setText("Similar active report: " + UIUtils.reportCode(similar.reportId));
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\report\ReportSubmissionActivity.java:121: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        binding.activeReportTitle.setText("Similar active report: " + UIUtils.reportCode(similar.reportId));
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\report\ReportSubmissionActivity.java:122: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        binding.activeReportSubtitle.setText(similar.locationName + " / " + UIUtils.categoryLabel(similar.category)
+                                             ^
+[project]\app\src\main\java\com\um\rainguard\ui\report\ReportSubmissionActivity.java:189: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                binding.btnChoosePhoto.setText("Photo selected · " + uri.getLastPathSegment());
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\report\ReportSubmissionActivity.java:189: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                binding.btnChoosePhoto.setText("Photo selected · " + uri.getLastPathSegment());
+                                               ~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\riskoverview\RiskOverviewActivity.java:69: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        cardBinding.riskItemSubtitle.setText(UIUtils.categoryLabel(item.category) + " · " + UIUtils.formatStamp(item.createdAt));
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\riskoverview\RiskOverviewActivity.java:71: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        cardBinding.riskItemTag.setText(risk + " risk");
+                                        ~~~~~~~~~~~~~~
+[project]\app\src\main\java\com\um\rainguard\ui\riskoverview\RiskOverviewActivity.java:71: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        cardBinding.riskItemTag.setText(risk + " risk");
+                                               ~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:28: Warning: Hardcoded string "PREFERENCES", should use @string resource [HardcodedText]
+                android:text="PREFERENCES"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:36: Warning: Hardcoded string "Notifications & zones", should use @string resource [HardcodedText]
+                android:text="Notifications &amp; zones"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:70: Warning: Hardcoded string "Heavy rainfall alertsnSample rainfall warnings for Klang Valley", should use @string resource [HardcodedText]
+            android:text="Heavy rainfall alerts\nSample rainfall warnings for Klang Valley"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:88: Warning: Hardcoded string "Flash flood warningsnWhen blocked drains coincide with heavy rain", should use @string resource [HardcodedText]
+            android:text="Flash flood warnings\nWhen blocked drains coincide with heavy rain"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:106: Warning: Hardcoded string "Weekly campus summarynResolved reports and hotspot trends", should use @string resource [HardcodedText]
+            android:text="Weekly campus summary\nResolved reports and hotspot trends"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:118: Warning: Hardcoded string "Subscribed campus zones", should use @string resource [HardcodedText]
+        android:text="Subscribed campus zones"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:128: Warning: Hardcoded string "You'll get drainage alerts for the zones you select.", should use @string resource [HardcodedText]
+        android:text="You'll get drainage alerts for the zones you select."
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\bottom_sheet_preferences.xml:148: Warning: Hardcoded string "Save preferences", should use @string resource [HardcodedText]
+        android:text="Save preferences"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\dialog_admin_action.xml:16: Warning: Hardcoded string "Responsible team", should use @string resource [HardcodedText]
+        android:text="Responsible team"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\dialog_admin_action.xml:39: Warning: Hardcoded string "Task status", should use @string resource [HardcodedText]
+        android:text="Task status"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\dialog_admin_action.xml:62: Warning: Hardcoded string "Notes", should use @string resource [HardcodedText]
+        android:text="Notes"
+        ~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\dialog_admin_action.xml:75: Warning: Hardcoded string "Enter notes...", should use @string resource [HardcodedText]
+        android:hint="Enter notes..."
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\dialog_navigation_menu.xml:74: Warning: Hardcoded string "↳  Sign out", should use @string resource [HardcodedText]
+        android:text="↳  Sign out"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\include_workspace_header.xml:23: Warning: Hardcoded string "☰", should use @string resource [HardcodedText]
+            android:text="☰"
+            ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\include_workspace_header.xml:65: Warning: Hardcoded string "Mock data", should use @string resource [HardcodedText]
+                android:text="Mock data"
+                ~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\include_workspace_header.xml:76: Warning: Hardcoded string "🔔", should use @string resource [HardcodedText]
+                android:text="🔔"
+                ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\include_workspace_header.xml:86: Warning: Hardcoded string "🛡 Campus User", should use @string resource [HardcodedText]
+                android:text="🛡 Campus User"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\include_workspace_header.xml:101: Warning: Hardcoded string "⚠  Demo weather, hazards and AI summaries · not live campus information", should use @string resource [HardcodedText]
+        android:text="⚠  Demo weather, hazards and AI summaries · not live campus information"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_notification_card.xml:47: Warning: Hardcoded string "View Details", should use @string resource [HardcodedText]
+            android:text="View Details"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_report_card.xml:23: Warning: Hardcoded string "●", should use @string resource [HardcodedText]
+            android:text="●"
+            ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_report_card.xml:102: Warning: Hardcoded string "👍 Still There (14)", should use @string resource [HardcodedText]
+            android:text="👍 Still There (14)"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_report_card.xml:114: Warning: Hardcoded string "✓ Cleared (0)", should use @string resource [HardcodedText]
+            android:text="✓ Cleared (0)"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_report_table_row.xml:79: Warning: Hardcoded string "View Details", should use @string resource [HardcodedText]
+        android:text="View Details"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_risk_report_card.xml:55: Warning: Hardcoded string "Blocked drainage and high pedestrian exposure during expected rain.", should use @string resource [HardcodedText]
+                android:text="Blocked drainage and high pedestrian exposure during expected rain."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\item_risk_report_card.xml:81: Warning: Hardcoded string "View Details", should use @string resource [HardcodedText]
+                android:text="View Details"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\popup_profile.xml:35: Warning: Hardcoded string "↳  Sign out", should use @string resource [HardcodedText]
+        android:text="↳  Sign out"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:36: Warning: Hardcoded string "Campus drainage operations", should use @string resource [HardcodedText]
+                android:text="Campus drainage operations"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:45: Warning: Hardcoded string "Review hazards. Coordinate maintenance. Keep campus moving.", should use @string resource [HardcodedText]
+                android:text="Review hazards. Coordinate maintenance. Keep campus moving."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:57: Warning: Hardcoded string "Admin / Maintenance Team", should use @string resource [HardcodedText]
+                android:text="Admin / Maintenance Team"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:83: Warning: Hardcoded string "All submitted", should use @string resource [HardcodedText]
+                        android:text="All submitted"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:112: Warning: Hardcoded string "Awaiting review", should use @string resource [HardcodedText]
+                        android:text="Awaiting review"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:148: Warning: Hardcoded string "Verified active", should use @string resource [HardcodedText]
+                        android:text="Verified active"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:177: Warning: Hardcoded string "High-risk incidents", should use @string resource [HardcodedText]
+                        android:text="High-risk incidents"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:213: Warning: Hardcoded string "In progress", should use @string resource [HardcodedText]
+                        android:text="In progress"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:242: Warning: Hardcoded string "Resolved", should use @string resource [HardcodedText]
+                        android:text="Resolved"
+                        ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:283: Warning: Hardcoded string "Pre-rain inspection priority", should use @string resource [HardcodedText]
+                        android:text="Pre-rain inspection priority"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:292: Warning: Hardcoded string "Sample forecast peaks at 2 PM. Prioritise blocked culverts near Engineering and the KK8 walkway.", should use @string resource [HardcodedText]
+                        android:text="Sample forecast peaks at 2 PM. Prioritise blocked culverts near Engineering and the KK8 walkway."
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:302: Warning: Hardcoded string "All drainage reports", should use @string resource [HardcodedText]
+                android:text="All drainage reports"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:312: Warning: Hardcoded string "3 reports · Review, verify and coordinate a response", should use @string resource [HardcodedText]
+                android:text="3 reports · Review, verify and coordinate a response"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:328: Warning: Hardcoded string "Search ID or location...", should use @string resource [HardcodedText]
+                android:hint="Search ID or location..."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:367: Warning: Hardcoded string "dd/mm/yyyy 📅", should use @string resource [HardcodedText]
+                android:hint="dd/mm/yyyy 📅"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:379: Warning: Hardcoded string "No reports match your search.", should use @string resource [HardcodedText]
+                android:text="No reports match your search."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:410: Warning: Hardcoded string "Report / Location", should use @string resource [HardcodedText]
+                            android:text="Report / Location"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:418: Warning: Hardcoded string "Category", should use @string resource [HardcodedText]
+                            android:text="Category"
+                            ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:426: Warning: Hardcoded string "Risk", should use @string resource [HardcodedText]
+                            android:text="Risk"
+                            ~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:434: Warning: Hardcoded string "Status", should use @string resource [HardcodedText]
+                            android:text="Status"
+                            ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:442: Warning: Hardcoded string "Action", should use @string resource [HardcodedText]
+                            android:text="Action"
+                            ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_admin_dashboard.xml:498: Warning: Hardcoded string "Recent activity", should use @string resource [HardcodedText]
+                android:text="Recent activity"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:36: Warning: Hardcoded string "Analytics & Activity", should use @string resource [HardcodedText]
+                android:text="Analytics &amp; Activity"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:45: Warning: Hardcoded string "Sample report trends for the UM campus demo.", should use @string resource [HardcodedText]
+                android:text="Sample report trends for the UM campus demo."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:54: Warning: Hardcoded string "Report status breakdown", should use @string resource [HardcodedText]
+                android:text="Report status breakdown"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:74: Warning: Hardcoded string "Recurring hotspots · historical sample", should use @string resource [HardcodedText]
+                android:text="Recurring hotspots · historical sample"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:91: Warning: Hardcoded string "Faculty of Engineering, Block A", should use @string resource [HardcodedText]
+                    android:text="Faculty of Engineering, Block A"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:100: Warning: Hardcoded string "Blockage recurrence factor: 95% · sample historical estimate", should use @string resource [HardcodedText]
+                    android:text="Blockage recurrence factor: 95% · sample historical estimate"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:117: Warning: Hardcoded string "KK8 walkway to bus stop", should use @string resource [HardcodedText]
+                    android:text="KK8 walkway to bus stop"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:126: Warning: Hardcoded string "Blockage recurrence factor: 70% · sample historical estimate", should use @string resource [HardcodedText]
+                    android:text="Blockage recurrence factor: 70% · sample historical estimate"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:143: Warning: Hardcoded string "Main Library back entrance", should use @string resource [HardcodedText]
+                    android:text="Main Library back entrance"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:152: Warning: Hardcoded string "Blockage recurrence factor: 40% · sample historical estimate", should use @string resource [HardcodedText]
+                    android:text="Blockage recurrence factor: 40% · sample historical estimate"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:162: Warning: Hardcoded string "Maintenance completed: 1 / 1 tasks", should use @string resource [HardcodedText]
+                android:text="Maintenance completed: 1 / 1 tasks"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_analytics.xml:171: Warning: Hardcoded string "Recent activity", should use @string resource [HardcodedText]
+                android:text="Recent activity"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:26: Warning: Hardcoded string "☰", should use @string resource [HardcodedText]
+            android:text="☰"
+            ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:68: Warning: Hardcoded string "Mock data", should use @string resource [HardcodedText]
+                android:text="Mock data"
+                ~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:79: Warning: Hardcoded string "🔔", should use @string resource [HardcodedText]
+                android:text="🔔"
+                ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:89: Warning: Hardcoded string "🛡 Campus User", should use @string resource [HardcodedText]
+                android:text="🛡 Campus User"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:104: Warning: Hardcoded string "⚠  Demo weather, hazards and AI summaries · not live campus information", should use @string resource [HardcodedText]
+        android:text="⚠  Demo weather, hazards and AI summaries · not live campus information"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:152: Warning: Hardcoded string "Selamat pagi, UM community", should use @string resource [HardcodedText]
+                            android:text="Selamat pagi, UM community"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:160: Warning: Hardcoded string "UM RainGuard", should use @string resource [HardcodedText]
+                            android:text="UM RainGuard"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:177: Warning: Hardcoded string "⚙", should use @string resource [HardcodedText]
+                            android:text="⚙"
+                            ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:188: Warning: Hardcoded string "🔔", should use @string resource [HardcodedText]
+                            android:text="🔔"
+                            ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:217: Warning: Hardcoded string "🌧", should use @string resource [HardcodedText]
+                        android:text="🌧"
+                        ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:230: Warning: Hardcoded string "Kuala Lumpur · next 3 hours", should use @string resource [HardcodedText]
+                            android:text="Kuala Lumpur · next 3 hours"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:237: Warning: Hardcoded string "Heavy rain likely", should use @string resource [HardcodedText]
+                            android:text="Heavy rain likely"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:245: Warning: Hardcoded string "85% chance · 28 mm expected", should use @string resource [HardcodedText]
+                            android:text="85% chance · 28 mm expected"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:253: Warning: Hardcoded string "›", should use @string resource [HardcodedText]
+                        android:text="›"
+                        ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:266: Warning: Hardcoded string "Active high-risk hazards", should use @string resource [HardcodedText]
+                    android:text="Active high-risk hazards"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:295: Warning: Hardcoded string "3", should use @string resource [HardcodedText]
+                        android:text="3"
+                        ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:304: Warning: Hardcoded string "Open", should use @string resource [HardcodedText]
+                        android:text="Open"
+                        ~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:325: Warning: Hardcoded string "1", should use @string resource [HardcodedText]
+                        android:text="1"
+                        ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:334: Warning: Hardcoded string "In progress", should use @string resource [HardcodedText]
+                        android:text="In progress"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:355: Warning: Hardcoded string "1", should use @string resource [HardcodedText]
+                        android:text="1"
+                        ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:364: Warning: Hardcoded string "Resolved", should use @string resource [HardcodedText]
+                        android:text="Resolved"
+                        ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:382: Warning: Hardcoded string "✨  AI INCIDENT BRIEF", should use @string resource [HardcodedText]
+                    android:text="✨  AI INCIDENT BRIEF"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:391: Warning: Hardcoded string "4 reports in the past 24h cite blocked box culverts at Faculty of Engineering Block A, caused by fallen acacia leaves after last night's storm. Recurrence pattern matches the October 2025 cluster.", should use @string resource [HardcodedText]
+                    android:text="4 reports in the past 24h cite blocked box culverts at Faculty of Engineering Block A, caused by fallen acacia leaves after last night's storm. Recurrence pattern matches the October 2025 cluster."
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:399: Warning: Hardcoded string "Demo summary · sample community reports", should use @string resource [HardcodedText]
+                    android:text="Demo summary · sample community reports"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:420: Warning: Hardcoded string "📷", should use @string resource [HardcodedText]
+                    android:text="📷"
+                    ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:434: Warning: Hardcoded string "Spotted a clogged drain?", should use @string resource [HardcodedText]
+                        android:text="Spotted a clogged drain?"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:443: Warning: Hardcoded string "Report it in under 30 seconds", should use @string resource [HardcodedText]
+                        android:text="Report it in under 30 seconds"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:451: Warning: Hardcoded string "›", should use @string resource [HardcodedText]
+                    android:text="›"
+                    ~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:469: Warning: Hardcoded string "Nearby reports", should use @string resource [HardcodedText]
+                    android:text="Nearby reports"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:478: Warning: Hardcoded string "View map", should use @string resource [HardcodedText]
+                    android:text="View map"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:50: Warning: Hardcoded string "Location", should use @string resource [HardcodedText]
+                        android:text="Location"
+                        ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:72: Warning: Hardcoded string "Category", should use @string resource [HardcodedText]
+                        android:text="Category"
+                        ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:101: Warning: Hardcoded string "Severity", should use @string resource [HardcodedText]
+                        android:text="Severity"
+                        ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:123: Warning: Hardcoded string "Status", should use @string resource [HardcodedText]
+                        android:text="Status"
+                        ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:140: Warning: Hardcoded string "UM CAMPUS  /  SCHEMATIC", should use @string resource [HardcodedText]
+                android:text="UM CAMPUS  /  SCHEMATIC"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:148: Warning: Hardcoded string "Active hazards", should use @string resource [HardcodedText]
+                android:text="Active hazards"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:178: Warning: Hardcoded string "All", should use @string resource [HardcodedText]
+                        android:text="All"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:190: Warning: Hardcoded string "High risk", should use @string resource [HardcodedText]
+                        android:text="High risk"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:202: Warning: Hardcoded string "Stagnant water", should use @string resource [HardcodedText]
+                        android:text="Stagnant water"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:214: Warning: Hardcoded string "Clogged", should use @string resource [HardcodedText]
+                        android:text="Clogged"
+                        ~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:226: Warning: Hardcoded string "In progress", should use @string resource [HardcodedText]
+                        android:text="In progress"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:236: Warning: Hardcoded string "Tap a pin for details or a blank spot to report nearby.", should use @string resource [HardcodedText]
+                android:text="Tap a pin for details or a blank spot to report nearby."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_hazard_map.xml:257: Warning: Hardcoded string "No active hazards", should use @string resource [HardcodedText]
+                android:text="No active hazards"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_maintenance_tasks.xml:36: Warning: Hardcoded string "Maintenance Tasks", should use @string resource [HardcodedText]
+                android:text="Maintenance Tasks"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_maintenance_tasks.xml:45: Warning: Hardcoded string "Verified reports and assigned work.", should use @string resource [HardcodedText]
+                android:text="Verified reports and assigned work."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_maintenance_tasks.xml:62: Warning: Hardcoded string "No maintenance tasks match this filter.", should use @string resource [HardcodedText]
+                android:text="No maintenance tasks match this filter."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:37: Warning: Hardcoded string "Your drainage reports", should use @string resource [HardcodedText]
+                android:text="Your drainage reports"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:46: Warning: Hardcoded string "Updates from the maintenance team", should use @string resource [HardcodedText]
+                android:text="Updates from the maintenance team"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:62: Warning: Hardcoded string "Search ID or location...", should use @string resource [HardcodedText]
+                android:hint="Search ID or location..."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:101: Warning: Hardcoded string "dd/mm/yyyy 📅", should use @string resource [HardcodedText]
+                android:hint="dd/mm/yyyy 📅"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:113: Warning: Hardcoded string "No reports match your search.", should use @string resource [HardcodedText]
+                android:text="No reports match your search."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:144: Warning: Hardcoded string "Report / Location", should use @string resource [HardcodedText]
+                            android:text="Report / Location"
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:152: Warning: Hardcoded string "Category", should use @string resource [HardcodedText]
+                            android:text="Category"
+                            ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:160: Warning: Hardcoded string "Risk", should use @string resource [HardcodedText]
+                            android:text="Risk"
+                            ~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:168: Warning: Hardcoded string "Status", should use @string resource [HardcodedText]
+                            android:text="Status"
+                            ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_my_reports.xml:176: Warning: Hardcoded string "Action", should use @string resource [HardcodedText]
+                            android:text="Action"
+                            ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_notifications.xml:44: Warning: Hardcoded string "Notifications", should use @string resource [HardcodedText]
+                    android:text="Notifications"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_notifications.xml:54: Warning: Hardcoded string "⚙ Preferences", should use @string resource [HardcodedText]
+                    android:text="⚙ Preferences"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_notifications.xml:89: Warning: Hardcoded string "Sample heavy rainfall warning", should use @string resource [HardcodedText]
+                        android:text="Sample heavy rainfall warning"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_notifications.xml:98: Warning: Hardcoded string "Avoid flooded walkways and low-lying parking areas. Use covered campus paths and monitor rising water.", should use @string resource [HardcodedText]
+                        android:text="Avoid flooded walkways and low-lying parking areas. Use covered campus paths and monitor rising water."
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:112: Warning: Hardcoded string "📷  No photo attached", should use @string resource [HardcodedText]
+                android:text="📷  No photo attached"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:154: Warning: Hardcoded string "Safety advice", should use @string resource [HardcodedText]
+                        android:text="Safety advice"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:163: Warning: Hardcoded string "Avoid flooded or slippery walkways. Use covered routes. Do not enter flowing water or approach electrical equipment near ponding.", should use @string resource [HardcodedText]
+                        android:text="Avoid flooded or slippery walkways. Use covered routes. Do not enter flowing water or approach electrical equipment near ponding."
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:188: Warning: Hardcoded string "Maintenance progress", should use @string resource [HardcodedText]
+                    android:text="Maintenance progress"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:218: Warning: Hardcoded string "Completed maintenance tasks officially change the report to Resolved.", should use @string resource [HardcodedText]
+                    android:text="Completed maintenance tasks officially change the report to Resolved."
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:234: Warning: Hardcoded string "Report history & updates", should use @string resource [HardcodedText]
+                android:text="Report history &amp; updates"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:257: Warning: Hardcoded string "Community observations", should use @string resource [HardcodedText]
+                    android:text="Community observations"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:275: Warning: Hardcoded string "Still There (14)", should use @string resource [HardcodedText]
+                        android:text="Still There (14)"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:286: Warning: Hardcoded string "Cleared (0)", should use @string resource [HardcodedText]
+                        android:text="Cleared (0)"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:296: Warning: Hardcoded string "Community observations do not change the official report status.", should use @string resource [HardcodedText]
+                    android:text="Community observations do not change the official report status."
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:324: Warning: Hardcoded string "✦  AI-assisted review", should use @string resource [HardcodedText]
+                        android:text="✦  AI-assisted review"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:332: Warning: Hardcoded string "Demo rule-based output · not a live AI model", should use @string resource [HardcodedText]
+                        android:text="Demo rule-based output · not a live AI model"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:351: Warning: Hardcoded string "Generate Summary", should use @string resource [HardcodedText]
+                        android:text="Generate Summary"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:370: Warning: Hardcoded string "Sample rainfall intensity peaks at 18 mm/h. Affects drainage capacity and pedestrian access.", should use @string resource [HardcodedText]
+                        android:text="Sample rainfall intensity peaks at 18 mm/h. Affects drainage capacity and pedestrian access."
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:378: Warning: Hardcoded string "The administrator makes the final decision. This summary never verifies, assigns or resolves reports.", should use @string resource [HardcodedText]
+                        android:text="The administrator makes the final decision. This summary never verifies, assigns or resolves reports."
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:397: Warning: Hardcoded string "Duplicate-report suggestions", should use @string resource [HardcodedText]
+                        android:text="Duplicate-report suggestions"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:412: Warning: Hardcoded string "Review descriptions before deciding whether reports describe the same incident.", should use @string resource [HardcodedText]
+                        android:text="Review descriptions before deciding whether reports describe the same incident."
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:422: Warning: Hardcoded string "Administrator actions", should use @string resource [HardcodedText]
+                    android:text="Administrator actions"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:433: Warning: Hardcoded string "Under Review", should use @string resource [HardcodedText]
+                    android:text="Under Review"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:445: Warning: Hardcoded string "Verify Report", should use @string resource [HardcodedText]
+                    android:text="Verify Report"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:457: Warning: Hardcoded string "Reject Report", should use @string resource [HardcodedText]
+                    android:text="Reject Report"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:469: Warning: Hardcoded string "⚒  Assign Maintenance", should use @string resource [HardcodedText]
+                    android:text="⚒  Assign Maintenance"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:481: Warning: Hardcoded string "Update Progress", should use @string resource [HardcodedText]
+                    android:text="Update Progress"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:493: Warning: Hardcoded string "✓  Mark as Completed", should use @string resource [HardcodedText]
+                    android:text="✓  Mark as Completed"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:505: Warning: Hardcoded string "Add inspection / completion photo", should use @string resource [HardcodedText]
+                    android:text="Add inspection / completion photo"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_details.xml:515: Warning: Hardcoded string "This report is closed.", should use @string resource [HardcodedText]
+                    android:text="This report is closed."
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:36: Warning: Hardcoded string "Report a drainage issue", should use @string resource [HardcodedText]
+                android:text="Report a drainage issue"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:49: Warning: Hardcoded string "Campus location", should use @string resource [HardcodedText]
+                android:text="Campus location"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:67: Warning: Hardcoded string "Hazard category", should use @string resource [HardcodedText]
+                android:text="Hazard category"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:85: Warning: Hardcoded string "Observed severity", should use @string resource [HardcodedText]
+                android:text="Observed severity"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:113: Warning: Hardcoded string "Similar active report: RG-1042", should use @string resource [HardcodedText]
+                    android:text="Similar active report: RG-1042"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:123: Warning: Hardcoded string "Faculty of Engineering, Block A · Clogged · In progress", should use @string resource [HardcodedText]
+                    android:text="Faculty of Engineering, Block A · Clogged · In progress"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:136: Warning: Hardcoded string "Confirm existing report", should use @string resource [HardcodedText]
+                    android:text="Confirm existing report"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:150: Warning: Hardcoded string "Continue with new report", should use @string resource [HardcodedText]
+                    android:text="Continue with new report"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:160: Warning: Hardcoded string "Description", should use @string resource [HardcodedText]
+                android:text="Description"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:174: Warning: Hardcoded string "Describe the blockage, water level and affected walkway...", should use @string resource [HardcodedText]
+                android:hint="Describe the blockage, water level and affected walkway..."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:185: Warning: Hardcoded string "Report photo (optional)", should use @string resource [HardcodedText]
+                android:text="Report photo (optional)"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:199: Warning: Hardcoded string "Choose File  No file chosen", should use @string resource [HardcodedText]
+                android:text="Choose File  No file chosen"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_report_submission.xml:210: Warning: Hardcoded string "＋  Submit report", should use @string resource [HardcodedText]
+                android:text="＋  Submit report"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:36: Warning: Hardcoded string "Risk Overview", should use @string resource [HardcodedText]
+                android:text="Risk Overview"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:45: Warning: Hardcoded string "Sample risk estimates based on rainfall, slope and blockage recurrence.", should use @string resource [HardcodedText]
+                android:text="Sample risk estimates based on rainfall, slope and blockage recurrence."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:65: Warning: Hardcoded string "Faculty of Engineering, Block A", should use @string resource [HardcodedText]
+                    android:text="Faculty of Engineering, Block A"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:74: Warning: Hardcoded string "Demo risk score 92/100", should use @string resource [HardcodedText]
+                    android:text="Demo risk score 92/100"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:94: Warning: Hardcoded string "Rainfall intensity", should use @string resource [HardcodedText]
+                        android:text="Rainfall intensity"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:101: Warning: Hardcoded string "90%", should use @string resource [HardcodedText]
+                        android:text="90%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:127: Warning: Hardcoded string "Terrain slope", should use @string resource [HardcodedText]
+                        android:text="Terrain slope"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:134: Warning: Hardcoded string "60%", should use @string resource [HardcodedText]
+                        android:text="60%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:160: Warning: Hardcoded string "Blockage recurrence", should use @string resource [HardcodedText]
+                        android:text="Blockage recurrence"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:167: Warning: Hardcoded string "95%", should use @string resource [HardcodedText]
+                        android:text="95%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:189: Warning: Hardcoded string "Clear before 2 PM rain peak; install leaf guard on box culvert", should use @string resource [HardcodedText]
+                    android:text="Clear before 2 PM rain peak; install leaf guard on box culvert"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:206: Warning: Hardcoded string "KK8 walkway to bus stop", should use @string resource [HardcodedText]
+                    android:text="KK8 walkway to bus stop"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:215: Warning: Hardcoded string "Demo risk score 78/100", should use @string resource [HardcodedText]
+                    android:text="Demo risk score 78/100"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:235: Warning: Hardcoded string "Rainfall intensity", should use @string resource [HardcodedText]
+                        android:text="Rainfall intensity"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:242: Warning: Hardcoded string "85%", should use @string resource [HardcodedText]
+                        android:text="85%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:268: Warning: Hardcoded string "Terrain slope", should use @string resource [HardcodedText]
+                        android:text="Terrain slope"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:275: Warning: Hardcoded string "45%", should use @string resource [HardcodedText]
+                        android:text="45%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:301: Warning: Hardcoded string "Blockage recurrence", should use @string resource [HardcodedText]
+                        android:text="Blockage recurrence"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:308: Warning: Hardcoded string "70%", should use @string resource [HardcodedText]
+                        android:text="70%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:330: Warning: Hardcoded string "Jet-flush stagnant section; check gradient near bus stop", should use @string resource [HardcodedText]
+                    android:text="Jet-flush stagnant section; check gradient near bus stop"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:347: Warning: Hardcoded string "Main Library back entrance", should use @string resource [HardcodedText]
+                    android:text="Main Library back entrance"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:356: Warning: Hardcoded string "Demo risk score 54/100", should use @string resource [HardcodedText]
+                    android:text="Demo risk score 54/100"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:376: Warning: Hardcoded string "Rainfall intensity", should use @string resource [HardcodedText]
+                        android:text="Rainfall intensity"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:383: Warning: Hardcoded string "70%", should use @string resource [HardcodedText]
+                        android:text="70%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:409: Warning: Hardcoded string "Terrain slope", should use @string resource [HardcodedText]
+                        android:text="Terrain slope"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:416: Warning: Hardcoded string "30%", should use @string resource [HardcodedText]
+                        android:text="30%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:442: Warning: Hardcoded string "Blockage recurrence", should use @string resource [HardcodedText]
+                        android:text="Blockage recurrence"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:449: Warning: Hardcoded string "40%", should use @string resource [HardcodedText]
+                        android:text="40%"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_risk_overview.xml:471: Warning: Hardcoded string "Monitor during rain; schedule routine desilting", should use @string resource [HardcodedText]
+                    android:text="Monitor during rain; schedule routine desilting"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:36: Warning: Hardcoded string "Your account", should use @string resource [HardcodedText]
+                android:text="Your account"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:60: Warning: Hardcoded string "Email", should use @string resource [HardcodedText]
+                    android:text="Email"
+                    ~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:85: Warning: Hardcoded string "Current role", should use @string resource [HardcodedText]
+                    android:text="Current role"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:112: Warning: Hardcoded string "Access", should use @string resource [HardcodedText]
+                    android:text="Access"
+                    ~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:119: Warning: Hardcoded string "Simulated demo session", should use @string resource [HardcodedText]
+                    android:text="Simulated demo session"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:140: Warning: Hardcoded string "⚙  Notification & zone preferences", should use @string resource [HardcodedText]
+                android:text="⚙  Notification &amp; zone preferences"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_settings.xml:153: Warning: Hardcoded string "↳  Sign out", should use @string resource [HardcodedText]
+                android:text="↳  Sign out"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:27: Warning: Hardcoded string "🛡", should use @string resource [HardcodedText]
+                android:text="🛡"
+                ~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:40: Warning: Hardcoded string "UM RainGuard", should use @string resource [HardcodedText]
+                    android:text="UM RainGuard"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:48: Warning: Hardcoded string "Universiti Malaya · Campus safety", should use @string resource [HardcodedText]
+                    android:text="Universiti Malaya · Campus safety"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:63: Warning: Hardcoded string "Illustrated rainy university walkway", should use @string resource [HardcodedText]
+                android:contentDescription="Illustrated rainy university walkway"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:79: Warning: Hardcoded string "Stay Ahead of Rain.nStay Safe at UM.", should use @string resource [HardcodedText]
+                android:text="Stay Ahead of Rain.\nStay Safe at UM."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:88: Warning: Hardcoded string "Helping the Universiti Malaya community monitor rainfall, report drainage hazards, and improve campus safety.", should use @string resource [HardcodedText]
+                android:text="Helping the Universiti Malaya community monitor rainfall, report drainage hazards, and improve campus safety."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:96: Warning: Hardcoded string "🛡  One campus. A safer community.", should use @string resource [HardcodedText]
+                android:text="🛡  One campus. A safer community."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:107: Warning: Hardcoded string "CAMPUS SAFETY PORTAL", should use @string resource [HardcodedText]
+            android:text="CAMPUS SAFETY PORTAL"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:116: Warning: Hardcoded string "Welcome to UM RainGuard", should use @string resource [HardcodedText]
+            android:text="Welcome to UM RainGuard"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:125: Warning: Hardcoded string "Sign in to stay informed, report drainage hazards, and help keep our campus safe.", should use @string resource [HardcodedText]
+            android:text="Sign in to stay informed, report drainage hazards, and help keep our campus safe."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:154: Warning: Hardcoded string "👥 ", should use @string resource [HardcodedText]
+                        android:text="👥 "
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:160: Warning: Hardcoded string "UM Campus User", should use @string resource [HardcodedText]
+                        android:text="UM Campus User"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:170: Warning: Hardcoded string "For UM students, staff and lecturers. Check campus hazards, receive rainfall alerts, report drainage issues, and track your reports.", should use @string resource [HardcodedText]
+                    android:text="For UM students, staff and lecturers. Check campus hazards, receive rainfall alerts, report drainage issues, and track your reports."
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:180: Warning: Hardcoded string "Continue as Campus User  ➔", should use @string resource [HardcodedText]
+                    android:text="Continue as Campus User  ➔"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:204: Warning: Hardcoded string "🛡 ", should use @string resource [HardcodedText]
+                        android:text="🛡 "
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:210: Warning: Hardcoded string "Admin / Maintenance Team", should use @string resource [HardcodedText]
+                        android:text="Admin / Maintenance Team"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:220: Warning: Hardcoded string "Review submitted reports, assess risks, coordinate maintenance, and resolve drainage issues.", should use @string resource [HardcodedText]
+                    android:text="Review submitted reports, assess risks, coordinate maintenance, and resolve drainage issues."
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:230: Warning: Hardcoded string "Continue as Admin  ➔", should use @string resource [HardcodedText]
+                    android:text="Continue as Admin  ➔"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:262: Warning: Hardcoded string "Demo access: student@um.edu.my or admin@um.edu.mynPassword: RainGuard123! · Any valid demo email is accepted.", should use @string resource [HardcodedText]
+                android:text="Demo access: student@um.edu.my or admin@um.edu.my\nPassword: RainGuard123! · Any valid demo email is accepted."
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:272: Warning: Hardcoded string "Email address", should use @string resource [HardcodedText]
+                android:hint="Email address"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:276: Warning: Hardcoded string "student@um.edu.my", should use @string resource [HardcodedText]
+                android:text="student@um.edu.my"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:286: Warning: Hardcoded string "Password", should use @string resource [HardcodedText]
+                android:hint="Password"
+                ~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:299: Warning: Hardcoded string "Remember me", should use @string resource [HardcodedText]
+                android:text="Remember me"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:316: Warning: Hardcoded string "Sign In  ➔", should use @string resource [HardcodedText]
+                android:text="Sign In  ➔"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:327: Warning: Hardcoded string "← Back to role selection", should use @string resource [HardcodedText]
+                android:text="← Back to role selection"
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:336: Warning: Hardcoded string "Frontend demo · Sample campus information, not live alerts. Sign-in is simulated; no university credentials needed.", should use @string resource [HardcodedText]
+            android:text="Frontend demo · Sample campus information, not live alerts. Sign-in is simulated; no university credentials needed."
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+[project]\app\src\main\res\layout\screen_dashboard.xml:216: Warning: When you define paddingEnd you should probably also define paddingStart for right-to-left symmetry [RtlSymmetry]
+                        android:paddingEnd="12dp"
+                        ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_dashboard.xml:419: Warning: When you define paddingEnd you should probably also define paddingStart for right-to-left symmetry [RtlSymmetry]
+                    android:paddingEnd="12dp"
+                    ~~~~~~~~~~~~~~~~~~
+[project]\app\src\main\res\layout\screen_sign_in.xml:35: Warning: When you define paddingStart you should probably also define paddingEnd for right-to-left symmetry [RtlSymmetry]
+                android:paddingStart="12dp">
+                ~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "RtlSymmetry":
+   If you specify padding or margin on the left side of a layout, you should
+   probably also specify padding on the right side (and vice versa) for
+   right-to-left layout symmetry.
+
+0 errors, 365 warnings

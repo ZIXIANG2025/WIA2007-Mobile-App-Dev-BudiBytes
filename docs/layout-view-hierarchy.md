@@ -763,3 +763,7 @@ For the element-type totals, replace the counter with a hashtable keyed on `$n.L
 * Android Developers — *Support different screen sizes* / *Window insets*: <https://developer.android.com/develop/ui/views/layout/insets>
 * Material Design — *Accessibility* (48 dp touch targets, contrast): <https://m3.material.io/foundations/accessible-design>
 * `android/skills` (the repository shared with the task) is a set of task-oriented agent skills organised by domain (`jetpack-compose`, `navigation`, `performance`, `build-system`, …); this document is therefore derived directly from the source tree above rather than from a skill.
+
+## Campus map implementation, 21 December 2026
+
+HazardMapActivity binds four filters and five presets, an offline MapSketchView and public cards. Home and Risk Overview share PublicHazards details. The place spinner accepts a selected pin. The duplicate banner now follows active public reports at the selected place and category. No new Activity is required.

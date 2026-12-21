@@ -9,10 +9,9 @@ import android.widget.Spinner;
 
 import com.um.rainguard.R;
 import com.um.rainguard.data.model.Report;
-import com.um.rainguard.data.model.ReportStatus;
+import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.VerificationLog;
 import com.um.rainguard.databinding.ItemActivityEntryBinding;
-import com.um.rainguard.databinding.ItemReportCardBinding;
 import com.um.rainguard.databinding.ItemReportTableRowBinding;
 import com.um.rainguard.databinding.ScreenAdminDashboardBinding;
 import com.um.rainguard.databinding.ScreenDashboardBinding;
@@ -57,8 +56,7 @@ public class DashboardActivity extends BaseActivity {
             studentBinding = ScreenDashboardBinding.bind(rootView);
             setupStudentDashboardUI();
 
-            observe(repository.observeReports(), this::renderStudentReports);
-            renderStudentReports(repository.getReports());
+            new PublicHazards(this, repository, role, userEmail).bindHome(studentBinding);
         }
     }
 
@@ -74,63 +72,6 @@ public class DashboardActivity extends BaseActivity {
         studentBinding.dashActionCard.setOnClickListener(v -> navigate("report"));
 
         studentBinding.dashViewMapLink.setOnClickListener(v -> navigate("map"));
-    }
-
-    private void renderStudentReports(List<Report> reports) {
-        if (studentBinding == null) return;
-
-        studentBinding.statOpenCount.setText(String.valueOf(repository.openCount()));
-        studentBinding.statProgressCount.setText(String.valueOf(repository.countStatus("In progress")));
-        studentBinding.statResolvedCount.setText(String.valueOf(repository.countStatus("Resolved")));
-
-        studentBinding.nearbyReportsContainer.removeAllViews();
-        int shown = 0;
-        for (Report item : reports) {
-            if (item.status == ReportStatus.REJECTED) continue;
-            addReportCardToStudentContainer(item);
-            if (++shown == 3) break;
-        }
-    }
-
-    private void addReportCardToStudentContainer(Report item) {
-        ItemReportCardBinding cardBinding = ItemReportCardBinding.inflate(getLayoutInflater(), studentBinding.nearbyReportsContainer, false);
-
-        String status = UIUtils.statusLabel(item.status);
-
-        cardBinding.reportDot.setTextColor(UIUtils.riskColor(item.severity));
-        cardBinding.reportPlace.setText(item.locationName);
-        cardBinding.reportTime.setText(UIUtils.relativeTime(item.createdAt));
-        cardBinding.reportSubtitle.setText(UIUtils.categoryLabel(item.category) + " · " + UIUtils.reportCode(item.reportId));
-
-        cardBinding.reportStatusPill.setText(status);
-        cardBinding.reportStatusPill.setTextColor(UIUtils.statusColor(status));
-        cardBinding.reportStatusPill.setBackground(UIUtils.createButtonDrawable(this,
-                UIUtils.statusBgColor(status), UIUtils.statusBgColor(status), 8));
-
-        cardBinding.reportConfirmedText.setText("👍 " + item.stillThereCount + " confirmed");
-
-        cardBinding.getRoot().setOnClickListener(v -> NavigationHelper.navigateTo(
-                this, role, userEmail, "report-details", item.reportId, currentPage));
-
-        if (item.status != ReportStatus.RESOLVED && item.status != ReportStatus.REJECTED) {
-            cardBinding.reportActionRow.setVisibility(View.VISIBLE);
-            cardBinding.btnStillThere.setText("👍 Still There (" + item.stillThereCount + ")");
-            cardBinding.btnCleared.setText("✓ Cleared (" + item.clearedCount + ")");
-
-            cardBinding.btnStillThere.setOnClickListener(v -> {
-                repository.addStillThere(item.reportId);
-                showToast("Condition confirmed. Thank you.");
-            });
-
-            cardBinding.btnCleared.setOnClickListener(v -> {
-                repository.addCleared(item.reportId);
-                showToast("Cleared observation recorded.");
-            });
-        } else {
-            cardBinding.reportActionRow.setVisibility(View.GONE);
-        }
-
-        studentBinding.nearbyReportsContainer.addView(cardBinding.getRoot());
     }
 
     // --- ADMIN DASHBOARD ---

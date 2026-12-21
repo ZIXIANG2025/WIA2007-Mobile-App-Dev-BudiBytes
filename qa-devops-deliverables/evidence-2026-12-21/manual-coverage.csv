@@ -1,0 +1,35 @@
+ID,Module,Coverage of original case,Automated method,Scope
+REP-001,Report submission,Partial,blankSpotSubmissionPersistsExactPinAndAwaitsReview,One saved row with correct reporter and review status. Exact My Reports status wording not asserted.
+REP-002,Report submission,Pass,tooShortDescriptionIsBlocked,A nine-character description produced an error without navigation.
+REP-003,Report submission,Not run,,No directly matching execution in this run.
+REP-004,Report submission,Not run,,No directly matching execution in this run.
+REP-005,Report submission,Not run,,No directly matching execution in this run.
+REP-006,Report submission,Partial,distinctReportsAndNoPrivateTextInLog,Separate writes have unique IDs. Repeated UI taps not assessed.
+REP-007,Report submission,Not run,,No directly matching execution in this run.
+REV-001,Reports and moderation,Partial,personalReportsExcludeOtherAccount,Seeded cross-account exclusion and owner search. No account switch within a session.
+REV-002,Reports and moderation,Partial,testVerifyReportWorkflow,Room workflow only. No admin UI session.
+REV-003,Reports and moderation,Not run,,No directly matching execution in this run.
+REV-004,Reports and moderation,Partial,personalReportsExcludeOtherAccount,Search by place. Other report table filters not covered.
+REV-005,Reports and moderation,Not run,,No directly matching execution in this run.
+MAINT-001,Maintenance tasks,Partial,testAssignMaintenanceWorkflow,Database workflow only.
+MAINT-002,Maintenance tasks,Partial,testResolveReportWorkflow,Database workflow only. No restart persistence check.
+MAINT-003,Maintenance tasks,Not run,,No directly matching execution in this run.
+MAP-001,Hazard map and risk,Pass,tapKk8PinAndPrefillReport,KK8 pin opens the correct high-risk detail and form.
+MAP-002,Hazard map and risk,Partial,riskListUsesSameTwoPublicReports,Two high-risk public rows. Mixed severities not exercised on this screen.
+MAP-003,Hazard map and risk,Pass,mapFilterRestoreAndClear,Recreated the Activity with KK8 selected. Filter and result survived.
+NOTIF-001,Notifications,Partial,notificationsBelongToSignedInUser,Checked notification ownership and ordering only.
+NOTIF-002,Notifications,Not run,,No directly matching execution in this run.
+NOTIF-003,Notifications,Not run,,No directly matching execution in this run.
+AI-001,AI integration,Partial,timeoutStillReachesModerator,Injected timeout. No live provider or retry UX.
+AI-002,AI integration,Not applicable,,Local rule has no confidence output.
+SEC-001,Authorization,Not run,,No directly matching execution in this run.
+SEC-002,Authorization,Not run,,No directly matching execution in this run.
+SEC-003,Privacy,Partial,distinctReportsAndNoPrivateTextInLog,Synthetic identifiers excluded from the stored summary. No external AI API exists.
+SEC-004,Secrets,Not run,,No directly matching execution in this run.
+PERF-001,Performance,Partial,warmMapReadinessSample,Map launch only. Scrolling not timed.
+PERF-002,API performance,Not run,,No directly matching execution in this run.
+PERF-003,Mobile performance,Partial,warmMapReadinessSample,Cold sign-in screen and warm map tested. Report screen not timed.
+CI-001,CI pipeline,Not run,,No directly matching execution in this run.
+CI-002,CI pipeline,Not run,,No directly matching execution in this run.
+CI-003,CI pipeline,Not run,,No directly matching execution in this run.
+UAT-001,UAT,Not run,,No consenting participant sessions recorded.
