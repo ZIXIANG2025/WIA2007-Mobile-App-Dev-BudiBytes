@@ -98,6 +98,7 @@ final class CloudRows {
         put(m, "relatedReportId", a.relatedReportId);
         put(m, "createdBy", a.createdBy);
         put(m, "createdAt", a.createdAt);
+        put(m, "updatedAt", a.updatedAt);
         put(m, "expiresAt", a.expiresAt);
         put(m, "isActive", a.isActive);
         return m;
@@ -170,6 +171,7 @@ final class CloudRows {
         a.relatedReportId = textOrNull(m, "relatedReportId");
         a.createdBy = textOrNull(m, "createdBy");
         a.createdAt = whole(m, "createdAt");
+        a.updatedAt = wholeOrNull(m, "updatedAt");
         a.expiresAt = wholeOrNull(m, "expiresAt");
         a.isActive = !Boolean.FALSE.equals(m.get("isActive"));
     }

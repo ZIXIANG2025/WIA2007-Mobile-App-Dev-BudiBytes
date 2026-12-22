@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_credit">© OpenStreetMap contributors</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_plus" translatable="false">+</string>
+    <string name="map_minus" translatable="false">−</string>
+</resources>

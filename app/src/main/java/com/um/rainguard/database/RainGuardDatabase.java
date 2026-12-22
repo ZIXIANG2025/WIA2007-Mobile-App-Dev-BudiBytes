@@ -10,7 +10,10 @@ import android.content.Context;
 
 import androidx.room.Database;
 import androidx.room.Room;
+import androidx.annotation.NonNull;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,7 +35,7 @@ import java.util.concurrent.Executors;
  */
 @Database(
         entities = {User.class, Report.class, AiTriage.class, VerificationLog.class, Alert.class},
-        version = 1,
+        version = 2,
         exportSchema = false
 )
 public abstract class RainGuardDatabase extends RoomDatabase {
@@ -46,6 +49,14 @@ public abstract class RainGuardDatabase extends RoomDatabase {
 
     private static volatile RainGuardDatabase INSTANCE;
 
+    /** Adds the new column and keeps everything already saved on the phone. */
+    static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE alerts ADD COLUMN updatedAt INTEGER");
+        }
+    };
+
     /** Run every database write and every non-LiveData read on this executor, never on the UI thread. */
     public static final ExecutorService databaseExecutor = Executors.newFixedThreadPool(4);
 
@@ -57,6 +68,7 @@ public abstract class RainGuardDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     RainGuardDatabase.class,
                                     "rainguard.db")
+                            .addMigrations(MIGRATION_1_2)
                             .fallbackToDestructiveMigration() // dev only: wipes data when version changes
                             .build();
                 }

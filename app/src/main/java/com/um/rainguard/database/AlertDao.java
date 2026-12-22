@@ -26,6 +26,10 @@ public interface AlertDao {
     @Query("SELECT * FROM alerts WHERE isActive = 1 AND (expiresAt IS NULL OR expiresAt > :nowMillis) ORDER BY createdAt DESC")
     List<Alert> getActiveUnexpired(long nowMillis);
 
+    /** Newest first, including alerts that have expired or were switched off. */
+    @Query("SELECT * FROM alerts WHERE createdAt >= :sinceMillis ORDER BY createdAt DESC LIMIT 50")
+    LiveData<List<Alert>> observeSince(long sinceMillis);
+
     @Query("UPDATE alerts SET isActive = 0 WHERE alertId = :alertId")
     void deactivate(String alertId);
 

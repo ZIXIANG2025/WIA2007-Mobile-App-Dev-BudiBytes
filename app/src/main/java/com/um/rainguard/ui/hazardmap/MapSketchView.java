@@ -1,6 +1,5 @@
 package com.um.rainguard.ui.hazardmap;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -143,17 +142,8 @@ public class MapSketchView extends View {
         for (Pin pin : pins) {
             if (Math.hypot(x(pin.site) - px, y(pin.site) - py) <= dp(24)) hits.addAll(pin.items);
         }
-        if (hits.size() == 1) {
-            listener.details(hits.get(0).reportId);
-        } else if (!hits.isEmpty()) {
-            String[] labels = new String[hits.size()];
-            for (int i = 0; i < hits.size(); i++) {
-                HazardPublic item = hits.get(i);
-                labels[i] = item.locationName + " · " + UIUtils.categoryLabel(item.category)
-                        + " · " + UIUtils.reportCode(item.reportId);
-            }
-            new AlertDialog.Builder(getContext()).setTitle("Select a hazard").setItems(labels,
-                    (dialog, index) -> listener.details(hits.get(index).reportId)).show();
+        if (!hits.isEmpty()) {
+            listener.chooseHazard(hits);
         } else if (py <= getHeight() - dp(34)) {
             listener.chooseLocation(percent(px, w()), percent(py, h()));
         }

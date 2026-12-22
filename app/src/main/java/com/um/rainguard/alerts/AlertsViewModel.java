@@ -22,6 +22,7 @@ public class AlertsViewModel extends AndroidViewModel {
 
     private final MutableLiveData<Result<Alert>> alertDetails = new MutableLiveData<>();
     private final MutableLiveData<Result<String>> createAlertResult = new MutableLiveData<>();
+    private final MutableLiveData<Result<String>> updateAlertResult = new MutableLiveData<>();
     private final MutableLiveData<Result<Void>> deactivateAlertResult = new MutableLiveData<>();
     private final MutableLiveData<Result<AlertPreferences>> preferences = new MutableLiveData<>();
     private final MutableLiveData<Result<User>> savePreferencesResult = new MutableLiveData<>();
@@ -38,6 +39,14 @@ public class AlertsViewModel extends AndroidViewModel {
 
     public LiveData<List<Alert>> getActiveAlertsForUser(@Nullable User user) {
         return repository.getActiveAlertsForUser(user);
+    }
+
+    public LiveData<List<Alert>> observeRecentAlerts() {
+        return repository.observeRecentAlerts();
+    }
+
+    public List<Alert> filterPastAlertsForUser(@Nullable List<Alert> alerts, @Nullable User user) {
+        return repository.filterPastAlertsForUser(alerts, user, System.currentTimeMillis());
     }
 
     public LiveData<Result<Alert>> getAlertDetails() {
@@ -74,6 +83,23 @@ public class AlertsViewModel extends AndroidViewModel {
         RainGuardDatabase.databaseExecutor.execute(() ->
                 createAlertResult.postValue(repository.createAlert(
                         adminId, title, message, level, affectedAreas, precautions, expiresAt, relatedReportId)));
+    }
+
+    public LiveData<Result<String>> getUpdateAlertResult() {
+        return updateAlertResult;
+    }
+
+    public void updateAlert(@NonNull String adminId,
+                            @NonNull String alertId,
+                            @NonNull String title,
+                            @NonNull String message,
+                            @NonNull AlertLevel level,
+                            @Nullable List<String> affectedAreas,
+                            @Nullable List<String> precautions,
+                            @Nullable Long expiresAt) {
+        RainGuardDatabase.databaseExecutor.execute(() ->
+                updateAlertResult.postValue(repository.updateAlert(
+                        adminId, alertId, title, message, level, affectedAreas, precautions, expiresAt)));
     }
 
     public LiveData<Result<Void>> getDeactivateAlertResult() {

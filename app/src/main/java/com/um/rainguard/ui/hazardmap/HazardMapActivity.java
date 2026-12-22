@@ -1,5 +1,8 @@
 package com.um.rainguard.ui.hazardmap;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -48,6 +51,8 @@ public class HazardMapActivity extends BaseActivity {
             binding.mapSketchView.setVisibility(View.GONE);
             googleMap = new GoogleHazardMap(binding.googleMapView, publicUi, isAdmin());
             googleMap.init(null);
+        } else {
+            showStreetMap();
         }
 
         filters = new Spinner[]{binding.mapZoneSpinner, binding.mapCategorySpinner,
@@ -74,6 +79,25 @@ public class HazardMapActivity extends BaseActivity {
         repository.getMapHazards().observe(this, hazards -> {
             rows = hazards;
             render();
+        });
+    }
+
+    /** The free street map. If no picture of it can be loaded, the drawn map takes its place. */
+    private void showStreetMap() {
+        binding.mapSketchView.setVisibility(View.INVISIBLE);
+        binding.streetMapGroup.setVisibility(View.VISIBLE);
+        binding.streetMapView.start(publicUi, () -> {
+            binding.streetMapGroup.setVisibility(View.GONE);
+            binding.mapSketchView.setVisibility(View.VISIBLE);
+        });
+        binding.btnMapZoomIn.setOnClickListener(v -> binding.streetMapView.zoom(1));
+        binding.btnMapZoomOut.setOnClickListener(v -> binding.streetMapView.zoom(-1));
+        binding.streetMapCredit.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.openstreetmap.org/copyright")));
+            } catch (ActivityNotFoundException noBrowser) {
+                showToast("openstreetmap.org/copyright");
+            }
         });
     }
 
@@ -104,6 +128,7 @@ public class HazardMapActivity extends BaseActivity {
                 RISKS[selected[2]], STATES[selected[3]],
                 CampusMap.Window.values()[selected[4]], System.currentTimeMillis());
         binding.mapSketchView.setMapReports(result);
+        binding.streetMapView.setMapReports(result);
         if (googleMap != null) googleMap.setReports(result);
         binding.mapEmptyText.setVisibility(result.isEmpty() ? View.VISIBLE : View.GONE);
         binding.mapResultsContainer.removeAllViews();
@@ -134,6 +159,7 @@ public class HazardMapActivity extends BaseActivity {
 
     @Override protected void onDestroy() {
         if (googleMap != null) googleMap.onDestroy();
+        if (binding != null) binding.streetMapView.stop();
         super.onDestroy();
     }
 

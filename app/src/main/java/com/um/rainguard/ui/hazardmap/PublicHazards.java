@@ -84,6 +84,22 @@ public final class PublicHazards {
         container.addView(card.getRoot());
     }
 
+    /** Opens the tapped hazard, or asks which one when several share the same spot. */
+    void chooseHazard(List<HazardPublic> hits) {
+        if (hits.size() == 1) {
+            details(hits.get(0).reportId);
+            return;
+        }
+        String[] labels = new String[hits.size()];
+        for (int i = 0; i < labels.length; i++) {
+            HazardPublic item = hits.get(i);
+            labels[i] = item.locationName + " · " + UIUtils.categoryLabel(item.category)
+                    + " · " + UIUtils.reportCode(item.reportId);
+        }
+        new AlertDialog.Builder(host).setTitle("Select a hazard")
+                .setItems(labels, (dialog, index) -> details(hits.get(index).reportId)).show();
+    }
+
     public void details(String id) {
         LiveData<HazardPublic> source = repository.getHazardDetails(id);
         AlertDialog dialog = new AlertDialog.Builder(host).setTitle("Hazard details")
