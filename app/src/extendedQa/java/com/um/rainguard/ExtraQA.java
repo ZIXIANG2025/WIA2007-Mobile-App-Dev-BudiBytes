@@ -184,6 +184,7 @@ public class ExtraQA {
         repo.recordModeratorOverride(
                 id,
                 actor,
+                ReportCategory.CLOGGED_DRAIN,
                 Severity.HIGH,
                 "Inspection at the entrance",
                 new ReportRepository.ModeratorOverrideCallback() {

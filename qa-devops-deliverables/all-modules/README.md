@@ -36,3 +36,7 @@ The runner keeps storage across the two halves of workflow and photo, with a for
 - The benchmark measures rule outputs separately from network availability. It checks that 12 drafts are generated. See the reference labels and scoring columns in the AI results for accuracy. Only two drafts matched both labels.
 - The permissions comparison used a separate local debug manifest. This branch does not add network permissions. The original map test now targets the confirmation dialog explicitly. No production Java code is changed.
 - No participant testing or remote load testing was conducted.
+
+## AI cases, run again on 22 December 2026
+
+`AI-cases-rerun-2026-12-22.csv` has the same 12 cases after the keyword rules were corrected. It was run on a computer, not on a phone. Category: 12 of 12 (was 6). Severity: 6 of 12 (was 5). The rules were corrected after looking at these same cases, so the category result is not an independent measurement. New descriptions, for example from the exchange testing, are needed for that.

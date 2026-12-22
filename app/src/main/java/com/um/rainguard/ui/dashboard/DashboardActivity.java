@@ -12,6 +12,7 @@ import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.VerificationLog;
@@ -26,6 +27,7 @@ import com.um.rainguard.utils.UIUtils;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardActivity extends BaseActivity {
@@ -128,7 +130,10 @@ public class DashboardActivity extends BaseActivity {
         setupSpinner(adminBinding.adminStatusSpinner, new String[]{
                 "All", "Submitted", "Under Review", "Verified", "Rejected", "Duplicate", "In progress", "Resolved"
         });
-        setupSpinner(adminBinding.adminCategorySpinner, new String[]{"All", "Clogged", "Stagnant water", "Overflow", "Sediment"});
+        List<String> categories = new ArrayList<>();
+        categories.add("All");
+        for (ReportCategory category : ReportCategory.values()) categories.add(UIUtils.categoryLabel(category));
+        setupSpinner(adminBinding.adminCategorySpinner, categories.toArray(new String[0]));
         setupSpinner(adminBinding.adminRiskSpinner, new String[]{"All", "High", "Medium", "Low"});
 
         TextWatcher textWatcher = new TextWatcher() {

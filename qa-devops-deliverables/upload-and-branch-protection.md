@@ -5,13 +5,13 @@ The original application and Gradle files are not part of this bundle. Copy only
 From the repository root in PowerShell:
 
 ```powershell
-git switch -c codex/qa-devops-deliverables
+git switch -c feature/qa-devops-deliverables
 New-Item -ItemType Directory -Force .github\workflows | Out-Null
 Copy-Item qa-devops-deliverables\android-ci.yml .github\workflows\android-ci.yml
 git add qa-devops-deliverables .github\workflows\android-ci.yml
 git status --short
 git commit -m "Add QA test plan and Android CI workflow"
-git push -u origin codex/qa-devops-deliverables
+git push -u origin feature/qa-devops-deliverables
 ```
 
 Then open a pull request to `main`. Keep test artifacts and reports free of real user data.

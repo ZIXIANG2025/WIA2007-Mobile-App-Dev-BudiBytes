@@ -1,0 +1,13 @@
+id,site,scenario,referenceCategory,referenceSeverity,predicted category,predicted severity,category correct,severity correct,both correct
+T01,KK8,Leaves obstruct the entire drain and water is rising rapidly,CLOGGED_DRAIN,HIGH,CLOGGED_DRAIN,MEDIUM,1,0,0
+T02,Main Library,Shallow standing water covers the edge of the path,STAGNANT_WATER,MEDIUM,STAGNANT_WATER,LOW,1,0,0
+T03,Engineering,Drain overtops onto a busy crossing,OVERFLOW,HIGH,OVERFLOW,HIGH,1,1,1
+T04,Rimba Ilmu,A thin layer of silt remains at the inlet,SEDIMENT,LOW,SEDIMENT,LOW,1,1,1
+T05,DTC,Flooding blocks the road in both directions,FLOODED_ROAD,HIGH,FLOODED_ROAD,HIGH,1,1,1
+T06,KK8,A fallen tree blocks a walkway but an alternative path is open,FALLEN_TREE,MEDIUM,FALLEN_TREE,MEDIUM,1,1,1
+T07,Engineering,Leaves block an inlet and the path remains passable,CLOGGED_DRAIN,MEDIUM,CLOGGED_DRAIN,MEDIUM,1,1,1
+T08,Rimba Ilmu,Standing water covers the full pedestrian route,STAGNANT_WATER,HIGH,STAGNANT_WATER,LOW,1,0,0
+T09,Main Library,A fallen tree completely blocks the entrance,FALLEN_TREE,HIGH,FALLEN_TREE,LOW,1,0,0
+T10,DTC,Shallow flood water covers one lane of the road,FLOODED_ROAD,MEDIUM,FLOODED_ROAD,HIGH,1,0,0
+T11,KK8,Water is overtopping the drain onto an occupied path,OVERFLOW,HIGH,OVERFLOW,MEDIUM,1,0,0
+T12,Engineering,Minor silt deposit with normal water flow,SEDIMENT,LOW,SEDIMENT,LOW,1,1,1

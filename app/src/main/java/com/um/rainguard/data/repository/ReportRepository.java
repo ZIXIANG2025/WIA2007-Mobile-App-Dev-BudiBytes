@@ -24,6 +24,7 @@ import com.um.rainguard.aitriage.GeminiAiTriageClient;
 import com.um.rainguard.BuildConfig;
 import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
+import com.um.rainguard.data.model.Alert;
 import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
@@ -84,7 +85,10 @@ public class ReportRepository {
                         ? new GeminiAiTriageClient(appContext, BuildConfig.GEMINI_API_KEY)
                         : new DemoAiTriageClient(appContext));
         // First launch: five demo reports, three demo users, their audit trail and AI rows.
-        RainGuardDatabase.databaseExecutor.execute(() -> DemoData.seedIfEmpty(database));
+        RainGuardDatabase.databaseExecutor.execute(() -> {
+            DemoData.seedIfEmpty(database);
+            finishInterruptedReports();
+        });
     }
 
     public ReportRepository(Context context, RainGuardDatabase db) {
@@ -530,16 +534,25 @@ public class ReportRepository {
 
         RainGuardDatabase.databaseExecutor.execute(() -> {
             database.runInTransaction(() -> database.reportDao().upsert(report));
-            List<String> duplicateIds = findDuplicateIds(report);
-            AiTriage triage = aiTriageService.triageReport(report, duplicateIds);
-            long triagedAt = System.currentTimeMillis();
-            database.runInTransaction(() -> {
-                database.aiTriageDao().upsert(triage);
-                database.reportDao().updateStatus(
-                        report.reportId, ReportStatus.PENDING_MODERATOR, triagedAt);
-            });
+            triageAndQueue(report);
         });
         return Result.success(report.reportId);
+    }
+
+    private void triageAndQueue(Report report) {
+        AiTriage triage = aiTriageService.triageReport(report, findDuplicateIds(report));
+        long triagedAt = System.currentTimeMillis();
+        database.runInTransaction(() -> {
+            database.aiTriageDao().upsert(triage);
+            database.reportDao().updateStatus(
+                    report.reportId, ReportStatus.PENDING_MODERATOR, triagedAt);
+        });
+    }
+
+    /** If the app was closed in the middle of the analysis, the report would never reach an admin. */
+    private void finishInterruptedReports() {
+        long oneMinuteAgo = System.currentTimeMillis() - 60_000L;
+        for (Report report : database.reportDao().getWaitingForAi(oneMinuteAgo)) triageAndQueue(report);
     }
 
     public interface ModeratorOverrideCallback {
@@ -579,6 +592,10 @@ public class ReportRepository {
                     failure[0] = "AI triage is not available for this report.";
                     return;
                 }
+                if (report.status.isClosed()) {
+                    failure[0] = "This report is closed.";
+                    return;
+                }
                 if (triage.status != AiStatus.SUCCESS || triage.suggestedCategory == null
                         || triage.suggestedSeverity == null) {
                     failure[0] = "There is no successful AI suggestion to override.";
@@ -595,10 +612,13 @@ public class ReportRepository {
                 database.reportDao().updateSeverity(reportId, overrideSeverity, now);
                 database.verificationLogDao().insert(log(
                         reportId, adminId, ReviewAction.OVERRIDE_AI, report.status, report.status,
-                        "AI category overridden to " + UIUtils.categoryLabel(overrideCategory)
-                                + " and severity overridden to " + UIUtils.riskLabel(overrideSeverity)
+                        "Category: " + UIUtils.categoryLabel(report.category)
+                                + " → " + UIUtils.categoryLabel(overrideCategory)
+                                + ". Severity: " + UIUtils.riskLabel(report.severity)
+                                + " → " + UIUtils.riskLabel(overrideSeverity)
                                 + ". Reason: " + safeReason,
                         null, now));
+                refreshAlert(report, database.reportDao().getById(reportId), now);
             });
 
             new Handler(Looper.getMainLooper()).post(() -> {
@@ -609,6 +629,15 @@ public class ReportRepository {
                 }
             });
         });
+    }
+
+    /** The public alert must describe the corrected hazard, unless an administrator reworded it. */
+    private void refreshAlert(Report before, Report after, long now) {
+        Alert alert = database.alertDao().getById(HazardAlerts.idFor(before.reportId));
+        if (alert == null || !alert.isActive || !alert.title.equals(HazardAlerts.titleFor(before))) return;
+        HazardAlerts.describe(alert, after);
+        alert.updatedAt = now;
+        database.alertDao().upsert(alert);
     }
 
     // Called inside the submission transaction. Triage failure cannot strand a report.

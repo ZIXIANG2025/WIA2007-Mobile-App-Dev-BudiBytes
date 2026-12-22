@@ -111,7 +111,7 @@ public final class DemoAiTriageClient implements AiTriageClient {
      */
     private ReportCategory determineCategory(@Nullable ReportCategory inputCat, @Nullable String desc) {
         if (desc != null && !desc.trim().isEmpty()) {
-            String lower = desc.toLowerCase(Locale.ROOT);
+            String lower = words(desc);
             boolean flooded = containsAny(lower, "overflow", "overtop", "spill", "burst", "flood", "gush");
             if (containsAny(lower, "tree", "branch", "trunk")) {
                 return ReportCategory.FALLEN_TREE;
@@ -139,30 +139,30 @@ public final class DemoAiTriageClient implements AiTriageClient {
         return inputCat != null ? inputCat : ReportCategory.CLOGGED_DRAIN;
     }
 
+    private static String words(String text) {
+        return " " + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", " ").trim() + " ";
+    }
+
+    /** Looks at the start of each word: "street" is not a tree and "overflow" is not low. */
     private static boolean containsAny(String text, String... words) {
         for (String word : words) {
-            if (text.contains(word)) return true;
+            if (text.contains(" " + word)) return true;
         }
         return false;
     }
 
     private Severity determineSeverity(@Nullable String desc, @Nullable Severity inputSeverity) {
         if (desc != null && !desc.trim().isEmpty()) {
-            String lower = desc.toLowerCase(Locale.ROOT);
-            if (lower.contains("danger") || lower.contains("urgent") || lower.contains("severe")
-                    || lower.contains("deep") || lower.contains("impassable") || lower.contains("flood")
-                    || lower.contains("hazard") || lower.contains("risk") || lower.contains("heavy rain")
-                    || lower.contains("collapsed") || lower.contains("emergency") || lower.contains("high")) {
+            String lower = words(desc);
+            if (containsAny(lower, "danger", "urgent", "severe", "deep", "impassable", "flood", "hazard",
+                    "risk", "heavy rain", "collapsed", "emergency", "high ")) {
                 return Severity.HIGH;
             }
-            if (lower.contains("moderate") || lower.contains("rising") || lower.contains("clogged")
-                    || lower.contains("restricted") || lower.contains("slow") || lower.contains("accumulating")
-                    || lower.contains("medium")) {
+            if (containsAny(lower, "moderate", "rising", "clogged", "restricted", "slow", "accumulating",
+                    "medium")) {
                 return Severity.MEDIUM;
             }
-            if (lower.contains("minor") || lower.contains("small") || lower.contains("low")
-                    || lower.contains("slight") || lower.contains("shallow") || lower.contains("leaf")
-                    || lower.contains("leaves")) {
+            if (containsAny(lower, "minor", "small", "low ", "slight", "shallow")) {
                 return Severity.LOW;
             }
         }
