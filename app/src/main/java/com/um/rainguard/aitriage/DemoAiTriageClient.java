@@ -105,37 +105,45 @@ public final class DemoAiTriageClient implements AiTriageClient {
         }
     }
 
+    /**
+     * The first match wins, so the most specific hazards come first. General words such as "drain"
+     * and "block" come last, because people also use them to describe trees, roads and mud.
+     */
     private ReportCategory determineCategory(@Nullable ReportCategory inputCat, @Nullable String desc) {
         if (desc != null && !desc.trim().isEmpty()) {
             String lower = desc.toLowerCase(Locale.ROOT);
-            if (lower.contains("clog") || lower.contains("drain") || lower.contains("culvert")
-                    || lower.contains("choke") || lower.contains("block") || lower.contains("leaf")
-                    || lower.contains("leaves") || lower.contains("trash") || lower.contains("litter")) {
-                return ReportCategory.CLOGGED_DRAIN;
+            boolean flooded = containsAny(lower, "overflow", "overtop", "spill", "burst", "flood", "gush");
+            if (containsAny(lower, "tree", "branch", "trunk")) {
+                return ReportCategory.FALLEN_TREE;
             }
-            if (lower.contains("stagnant") || lower.contains("puddle") || lower.contains("standing water")
-                    || lower.contains("pool") || lower.contains("pond")) {
-                return ReportCategory.STAGNANT_WATER;
+            if (containsAny(lower, "road", "highway", "lane", "tarmac")) {
+                boolean blocked = containsAny(lower, "block", "barrier", "closed", "obstruct");
+                return blocked && !flooded ? ReportCategory.BLOCKED_ROAD : ReportCategory.FLOODED_ROAD;
             }
-            if (lower.contains("overflow") || lower.contains("spill") || lower.contains("burst")
-                    || lower.contains("flooding") || lower.contains("flood") || lower.contains("gush")) {
-                return ReportCategory.OVERFLOW;
-            }
-            if (lower.contains("sediment") || lower.contains("mud") || lower.contains("sand")
-                    || lower.contains("silt") || lower.contains("dirt") || lower.contains("debris")
-                    || lower.contains("sludge")) {
+            if (containsAny(lower, "sediment", "mud", "sand", "silt", "dirt", "sludge")) {
                 return ReportCategory.SEDIMENT;
             }
-            if (lower.contains("road") || lower.contains("highway") || lower.contains("lane")
-                    || lower.contains("tarmac")) {
-                return ReportCategory.FLOODED_ROAD;
+            if (containsAny(lower, "stagnant", "puddle", "standing water", "pool", "pond")) {
+                return ReportCategory.STAGNANT_WATER;
             }
-            if (lower.contains("tree") || lower.contains("branch") || lower.contains("trunk")
-                    || lower.contains("limb")) {
-                return ReportCategory.FALLEN_TREE;
+            if (containsAny(lower, "clog", "choke", "leaf", "leaves", "trash", "litter", "debris")) {
+                return ReportCategory.CLOGGED_DRAIN;
+            }
+            if (flooded) {
+                return ReportCategory.OVERFLOW;
+            }
+            if (containsAny(lower, "drain", "culvert", "block")) {
+                return ReportCategory.CLOGGED_DRAIN;
             }
         }
         return inputCat != null ? inputCat : ReportCategory.CLOGGED_DRAIN;
+    }
+
+    private static boolean containsAny(String text, String... words) {
+        for (String word : words) {
+            if (text.contains(word)) return true;
+        }
+        return false;
     }
 
     private Severity determineSeverity(@Nullable String desc, @Nullable Severity inputSeverity) {
@@ -204,6 +212,8 @@ public final class DemoAiTriageClient implements AiTriageClient {
                 return "Inspect flooded road segment at " + locationName + ", deploy warning signs, and divert traffic if necessary.";
             case FALLEN_TREE:
                 return "Dispatch groundskeeping team to remove fallen tree/branches at " + locationName + " and clear pathway.";
+            case BLOCKED_ROAD:
+                return "Inspect the blocked road at " + locationName + ", set up a detour, and remove the obstruction.";
             default:
                 return "Inspect location at " + locationName + ", confirm hazard details, and assign appropriate maintenance team.";
         }
@@ -219,6 +229,8 @@ public final class DemoAiTriageClient implements AiTriageClient {
                 return "Watch for slippery walkway surfaces near standing water and use alternative paved routes where possible.";
             case FALLEN_TREE:
                 return "Stay clear of unstable branches and fallen trees; use designated detour paths.";
+            case BLOCKED_ROAD:
+                return "Use another route and keep clear of the blocked road until it is reopened.";
             case SEDIMENT:
                 return "Exercise caution on muddy or slippery pathways near the affected drainage area.";
             case CLOGGED_DRAIN:
