@@ -1432,3 +1432,7 @@ OpenAI Codex assisted with the rolling time filter, boundary and screen recreati
 ## 2026-12-23 — Module 2 map coordinates
 
 Codex assisted with aligning Report here and named locations with CampusMap and adding KK8 regression assertions. Verified on the emulator that submission and approval preserved the original coordinates and both reports shared a marker.
+
+## 2026-12-23 — Module 4 and Module 1 test database lifecycle
+
+Codex assisted with making test writes deterministic, removing the repository observer before closing test databases, and running vote actions on the UI thread. The app retains its default executor. The final build passed 92 JVM tests, ten rounds of 12 verification and reporting tests, and the full 37-test emulator suite.
