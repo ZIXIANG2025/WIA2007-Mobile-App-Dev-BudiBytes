@@ -4,8 +4,6 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-import java.util.Properties
-
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
