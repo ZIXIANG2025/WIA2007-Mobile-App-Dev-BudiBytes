@@ -108,31 +108,34 @@ public final class DemoAiTriageClient implements AiTriageClient {
     private ReportCategory determineCategory(@Nullable ReportCategory inputCat, @Nullable String desc) {
         if (desc != null && !desc.trim().isEmpty()) {
             String lower = desc.toLowerCase(Locale.ROOT);
-            if (lower.contains("clog") || lower.contains("drain") || lower.contains("culvert")
-                    || lower.contains("choke") || lower.contains("block") || lower.contains("leaf")
-                    || lower.contains("leaves") || lower.contains("trash") || lower.contains("litter")) {
-                return ReportCategory.CLOGGED_DRAIN;
+            if (lower.contains("tree") || lower.contains("branch") || lower.contains("trunk")
+                    || lower.contains("limb")) {
+                return ReportCategory.FALLEN_TREE;
             }
-            if (lower.contains("stagnant") || lower.contains("puddle") || lower.contains("standing water")
-                    || lower.contains("pool") || lower.contains("pond")) {
-                return ReportCategory.STAGNANT_WATER;
-            }
-            if (lower.contains("overflow") || lower.contains("spill") || lower.contains("burst")
-                    || lower.contains("flooding") || lower.contains("flood") || lower.contains("gush")) {
-                return ReportCategory.OVERFLOW;
+            if (lower.contains("road") || lower.contains("highway") || lower.contains("lane")
+                    || lower.contains("tarmac")) {
+                return ReportCategory.FLOODED_ROAD;
             }
             if (lower.contains("sediment") || lower.contains("mud") || lower.contains("sand")
                     || lower.contains("silt") || lower.contains("dirt") || lower.contains("debris")
                     || lower.contains("sludge")) {
                 return ReportCategory.SEDIMENT;
             }
-            if (lower.contains("road") || lower.contains("highway") || lower.contains("lane")
-                    || lower.contains("tarmac")) {
-                return ReportCategory.FLOODED_ROAD;
+            if (lower.contains("stagnant") || lower.contains("puddle") || lower.contains("standing water")
+                    || lower.contains("pool") || lower.contains("pond")) {
+                return ReportCategory.STAGNANT_WATER;
             }
-            if (lower.contains("tree") || lower.contains("branch") || lower.contains("trunk")
-                    || lower.contains("limb")) {
-                return ReportCategory.FALLEN_TREE;
+            boolean explicitBlockage = lower.contains("clog") || lower.contains("block")
+                    || lower.contains("leaf") || lower.contains("leaves");
+            if (!explicitBlockage && (lower.contains("overflow") || lower.contains("spill")
+                    || lower.contains("burst") || lower.contains("flooding")
+                    || lower.contains("flood") || lower.contains("gush"))) {
+                return ReportCategory.OVERFLOW;
+            }
+            if (lower.contains("clog") || lower.contains("drain") || lower.contains("culvert")
+                    || lower.contains("choke") || lower.contains("block") || lower.contains("leaf")
+                    || lower.contains("leaves") || lower.contains("trash") || lower.contains("litter")) {
+                return ReportCategory.CLOGGED_DRAIN;
             }
         }
         return inputCat != null ? inputCat : ReportCategory.CLOGGED_DRAIN;

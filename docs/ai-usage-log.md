@@ -885,3 +885,76 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Verify PR #14's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing, and test report submission + admin AI override on an emulator/device.
+
+### AI-2026-12-22-01 — Fix Module 3 triage precedence and add category overrides
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `fix(aitriage): correct category precedence and add moderator category overrides` |
+| **Tool** | GitHub Copilot using the Copilot SDK in VS Code |
+| **AI used for** | `AndroidManifest.xml`, `DemoAiTriageClient.java`, `AiTriage.java`, `RainGuardDatabase.java`, `ReportDao.java`, `ReportRepository.java`, `ReportDetailsActivity.java`, `dialog_admin_action.xml`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `.\gradlew.bat testDebugUnitTest --no-daemon` passed all unit tests. Re-evaluated the 12 available AI cases: category 12/12 (100%), severity 6/12 (50%), both labels 6/12 (50%). |
+| **Human changes** | The team supplied the Module 3 requirements and review of the implementation remains with the author. |
+
+**Prompts**
+
+> 1. "You are a senior Android/Java developer working on the UM RainGuard project (WIA2007). Please fix Module 3 issues M3-6, M3-2, and M3-1..."
+
+**What the AI produced**
+
+* Added `android.permission.INTERNET`, reordered `DemoAiTriageClient` category precedence, added `AiTriage.overrideCategory`, added the Room 1-to-2 migration, and extended moderator override persistence and UI controls.
+* Added a category spinner beside the existing severity override control so the original `suggestedCategory` remains untouched.
+
+**How it was checked**
+
+* Ran `cmd.exe /c gradlew.bat testDebugUnitTest --no-daemon` successfully: BUILD SUCCESSFUL, 25 actionable tasks and all JVM unit tests passing.
+* Re-evaluated the 12 cases in `qa-devops-deliverables/evidence-2026-12-21/ai-evaluation.csv` against the updated `determineCategory` and existing `determineSeverity` logic. Category accuracy is 12/12; severity accuracy is 6/12; both labels match in 6/12.
+
+**What stayed human**
+
+* The author owns final review, schema acceptance, and device/emulator verification.
+
+**Follow-ups**
+
+* Exercise the category/severity override flow on a device and confirm existing installations migrate from database version 1 to 2 without data loss.
+
+### AI-2026-12-22-02 — Connect Module 3 to Gemini API with demo fallback
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(aitriage): add Gemini provider and BuildConfig key fallback` |
+| **Tool** | GitHub Copilot using the Copilot SDK in VS Code |
+| **AI used for** | `app/build.gradle.kts`, `GeminiAiTriageClient.java`, `ReportRepository.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `.\gradlew.bat testDebugUnitTest --no-daemon` passed with BUILD SUCCESSFUL; existing unit tests remained intact. |
+| **Human changes** | The team supplied the Gemini key and required fallback behavior; the author owns provider configuration review and live API verification. |
+
+**Prompts**
+
+> 1. "I have already completed Steps 1 and 2 ... implement Steps 3 to 5 ... connect the app to the Gemini API while keeping all existing unit tests and safe fallbacks intact."
+
+**What the AI produced**
+
+* `app/build.gradle.kts` — enabled `buildConfig`, loaded `GEMINI_API_KEY` safely from root `local.properties`, and exposed it as `BuildConfig.GEMINI_API_KEY` with an empty-string fallback when the file or key is absent.
+* `app/src/main/java/com/um/rainguard/aitriage/GeminiAiTriageClient.java` — added a Java `HttpURLConnection` Gemini REST client using the sanitized `TriageInput`, strict JSON prompting, defensive enum/number response parsing, privacy re-redaction, connectivity checks, and generic failure exceptions.
+* `app/src/main/java/com/um/rainguard/data/repository/ReportRepository.java` — selected `GeminiAiTriageClient` when the BuildConfig key exists and otherwise retained `DemoAiTriageClient`.
+* `docs/ai-usage-log.md` — added this integration entry.
+
+**How it was checked**
+
+* Ran `cmd.exe /c gradlew.bat testDebugUnitTest --no-daemon`: BUILD SUCCESSFUL, all JVM unit tests passing.
+* `local.properties` was read only and was not modified or committed.
+* No live Gemini request was verified on a device or emulator.
+
+**What stayed human**
+
+* API-key creation and local configuration belong to the author/team; final live-provider behavior, rate-limit handling, and emulator/device verification remain human review items.
+
+**Follow-ups**
+
+* Test live Gemini triage on an emulator/device with a configured key, and verify HTTP/network failure paths route reports to manual review.

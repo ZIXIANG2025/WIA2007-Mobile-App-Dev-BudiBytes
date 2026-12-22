@@ -9,8 +9,10 @@ import com.um.rainguard.data.model.VerificationLog;
 import android.content.Context;
 
 import androidx.room.Database;
+import androidx.room.migration.Migration;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,10 +34,17 @@ import java.util.concurrent.Executors;
  */
 @Database(
         entities = {User.class, Report.class, AiTriage.class, VerificationLog.class, Alert.class},
-        version = 1,
+        version = 2,
         exportSchema = false
 )
 public abstract class RainGuardDatabase extends RoomDatabase {
+
+    static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE ai_triage ADD COLUMN overrideCategory TEXT");
+        }
+    };
 
     public abstract UserDao userDao();
     public abstract ReportDao reportDao();
@@ -56,7 +65,7 @@ public abstract class RainGuardDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     RainGuardDatabase.class,
                                     "rainguard.db")
-                            .fallbackToDestructiveMigration() // dev only: wipes data when version changes
+                            .addMigrations(MIGRATION_1_2)
                             .build();
                 }
             }
