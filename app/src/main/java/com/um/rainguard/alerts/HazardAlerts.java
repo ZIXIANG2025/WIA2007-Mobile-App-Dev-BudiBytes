@@ -42,12 +42,17 @@ public final class HazardAlerts {
         return alert;
     }
 
+    @NonNull
+    public static String titleFor(@NonNull Report report) {
+        return UIUtils.categoryLabel(report.category) + " at " + report.locationName;
+    }
+
     /**
      * Fills in the wording. It never copies the reporter's own text or identity, because every user
      * can read an alert.
      */
     public static void describe(@NonNull Alert alert, @NonNull Report report) {
-        alert.title = UIUtils.categoryLabel(report.category) + " at " + report.locationName;
+        alert.title = titleFor(report);
         alert.message = "An administrator has verified this hazard. Please avoid the area until it is resolved.";
         alert.level = report.severity == Severity.HIGH ? AlertLevel.SEVERE
                 : report.severity == Severity.LOW ? AlertLevel.INFO : AlertLevel.ADVISORY;

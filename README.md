@@ -11,9 +11,10 @@ alerts; verified hazards appear on the campus map. Java 11 + XML views, one Room
 | **Toolchain** | Android Studio with AGP 9.4.1 · Gradle 9.6.0 · **JDK 25** for the Gradle daemon (pinned in `gradle/gradle-daemon-jvm.properties`) · Android SDK 37, `minSdk 24` |
 | **Build** | `./gradlew :app:assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk` |
 | **Run** | Open the project in Android Studio and press Run, or `./gradlew :app:installDebug` with a device attached |
-| **Sign in** | *Student*: any valid non-admin e-mail (e.g. `student@um.edu.my`), password `RainGuard123!` · *Admin*: `admin@um.edu.my`, password `RainGuardAdmin123!`. Demo sign-in only (not university SSO); setting `MAPS_API_KEY` in `local.properties` enables live Google Maps on the Hazard Map (falls back to the offline sketch map when unset). |
+| **Sign in** | *Student*: any valid non-admin e-mail (e.g. `student@um.edu.my`), password `RainGuard123!` · *Admin*: `admin@um.edu.my`, password `RainGuardAdmin123!`. Demo sign-in only (not university SSO); the Hazard Map uses OpenStreetMap and shows the drawn map when there is no internet. Setting `MAPS_API_KEY` in `local.properties` switches it to Google Maps. |
 | **First launch** | Room seeds the demo content into `rainguard.db`: 3 accounts, 5 reports, their AI-triage rows and the admin actions behind their current status |
-| **Reset the data** | Uninstall the app or clear its storage. The schema is version 1 with destructive migration, so any version bump also wipes it. |
+| **Reset the data** | Uninstall the app or clear its storage. The schema is version 3. Updating the app keeps the data (see the migrations in `RainGuardDatabase`). |
+| **Cloud** | Off by default. To share reports and alerts between phones, follow [docs/cloud/README.md](docs/cloud/README.md). |
 | **Where the data lives** | `/data/data/com.example.budibytes/databases/rainguard.db` |
 
 `JAVA_HOME` must point at a real JDK 25 installation before Gradle will start. A stale `JAVA_HOME` is

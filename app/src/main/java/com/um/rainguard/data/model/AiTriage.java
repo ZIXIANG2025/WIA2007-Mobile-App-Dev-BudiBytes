@@ -49,7 +49,7 @@ public class AiTriage {
     @Nullable
     public Long latencyMs;
     @Nullable
-    public String modelName;                       // what was used, for the AI usage log
+    public String modelName;                       // what produced the suggestion
 
     // --- AI output (all null when status != SUCCESS) ---
     @Nullable

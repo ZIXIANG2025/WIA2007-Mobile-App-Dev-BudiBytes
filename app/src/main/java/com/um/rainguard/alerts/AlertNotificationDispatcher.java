@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat;
 import com.um.rainguard.data.model.Alert;
 import com.um.rainguard.data.model.AlertLevel;
 import com.um.rainguard.ui.auth.MainActivity;
+import com.um.rainguard.utils.Constants;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -100,6 +101,7 @@ public class AlertNotificationDispatcher {
         createNotificationChannels();
 
         Intent openApp = new Intent(appContext, MainActivity.class);
+        openApp.putExtra(Constants.EXTRA_PAGE, "notifications");
         openApp.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pendingIntent = PendingIntent.getActivity(
                 appContext,

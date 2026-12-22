@@ -23,6 +23,11 @@ public enum ReportStatus {
     REJECTED,
     DUPLICATE;
 
+    /** Nothing more can be done with a closed report. */
+    public boolean isClosed() {
+        return this == RESOLVED || this == REJECTED || this == DUPLICATE;
+    }
+
     /** Statuses that may appear on the PUBLIC hazard map. */
     public static final List<ReportStatus> PUBLIC_STATUSES =
             Collections.unmodifiableList(Arrays.asList(VERIFIED, IN_PROGRESS));

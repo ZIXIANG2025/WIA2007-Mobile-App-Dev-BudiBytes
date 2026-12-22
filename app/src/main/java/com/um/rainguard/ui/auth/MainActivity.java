@@ -6,14 +6,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import com.um.rainguard.databinding.ScreenSignInBinding;
 import com.um.rainguard.utils.AuthPolicy;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
+import com.um.rainguard.utils.UIUtils;
 
 import java.util.Locale;
 
@@ -38,8 +35,11 @@ public class MainActivity extends Activity {
             String savedEmail = preferences.getString("email", null);
             if (AuthPolicy.isValidSession(savedRole, savedEmail)
                     && android.util.Patterns.EMAIL_ADDRESS.matcher(savedEmail).matches()) {
-                NavigationHelper.navigateTo(this, savedRole, savedEmail, "dashboard", null, "dashboard");
-                finish();
+                // A tapped emergency notification asks for the alerts page.
+                String page = "notifications".equals(getIntent().getStringExtra(Constants.EXTRA_PAGE))
+                        ? "notifications" : "dashboard";
+                NavigationHelper.navigateTo(this, savedRole, savedEmail, page, null, page);
+                finishAffinity();
                 return;
             }
         }
@@ -49,11 +49,7 @@ public class MainActivity extends Activity {
 
         View rootContent = findViewById(android.R.id.content);
         if (rootContent != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(rootContent, (v, insets) -> {
-                Insets statusBarInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars());
-                v.setPadding(0, statusBarInsets.top, 0, 0);
-                return insets;
-            });
+            UIUtils.keepClearOfSystemBars(rootContent);
         }
 
         setupSignInListeners();

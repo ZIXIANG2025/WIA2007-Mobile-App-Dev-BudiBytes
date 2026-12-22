@@ -2,11 +2,17 @@ package com.um.rainguard.ui.reportdetails;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
 import android.net.Uri;
+import android.os.Build;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.RequiresApi;
 
 import com.um.rainguard.R;
 import com.um.rainguard.data.model.AiStatus;
@@ -14,7 +20,6 @@ import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.MaintenanceTeams;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
-import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.ReviewAction;
 import com.um.rainguard.data.model.Severity;
@@ -27,14 +32,17 @@ import com.um.rainguard.databinding.ItemHistoryEntryBinding;
 import com.um.rainguard.databinding.ScreenReportDetailsBinding;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.Constants;
-import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 public class ReportDetailsActivity extends BaseActivity {
+    private static final int PHOTO_PIXELS = 1600;
+
     private ScreenReportDetailsBinding binding;
     private Report selectedReport;
     private AiTriage triage;
@@ -59,8 +67,7 @@ public class ReportDetailsActivity extends BaseActivity {
 
         if (selectedReportId == null || selectedReportId.isEmpty()) {
             showToast("No report selected.");
-            NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
-            finish();
+            goBack();
             return;
         }
 
@@ -72,14 +79,12 @@ public class ReportDetailsActivity extends BaseActivity {
         observe(repository.observeReport(selectedReportId), report -> {
             if (report == null) {
                 showToast("Report not found.");
-                NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
-                finish();
+                goBack();
                 return;
             }
             if (!isAdmin() && !userId.equals(report.reporterId)) {
                 showToast("Access denied: not allowed");
-                NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
-                finish();
+                goBack();
                 return;
             }
             selectedReport = report;
@@ -119,7 +124,7 @@ public class ReportDetailsActivity extends BaseActivity {
         binding.detailStatusPill.setBackground(UIUtils.createButtonDrawable(this,
                 UIUtils.statusBgColor(status), UIUtils.statusBgColor(status), 6));
 
-        binding.detailOriginalCategory.setText("ORIGINAL REPORT · "
+        binding.detailOriginalCategory.setText("REPORT · "
                 + UIUtils.categoryLabel(selectedReport.category).toUpperCase(Locale.ROOT));
         binding.detailDescription.setText(selectedReport.description);
 
@@ -166,7 +171,7 @@ public class ReportDetailsActivity extends BaseActivity {
             image.setAdjustViewBounds(true);
             image.setMaxHeight(UIUtils.dp(this, 280));
             image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            image.setImageURI(Uri.parse(uriText));
+            image.setImageBitmap(loadPhoto(Uri.parse(uriText)));
 
             binding.detailPhotoContainer.addView(image);
         } catch (Exception exception) {
@@ -176,6 +181,31 @@ public class ReportDetailsActivity extends BaseActivity {
             errorText.setTextSize(12);
             binding.detailPhotoContainer.addView(errorText);
         }
+    }
+
+    /** Reads a smaller copy, because a full-size camera photo can use up the phone's memory. */
+    private Bitmap loadPhoto(Uri uri) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return loadPhotoTurned(uri);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            BitmapFactory.decodeStream(in, null, options);
+        }
+        options.inSampleSize = Math.max(1, Math.max(options.outWidth, options.outHeight) / PHOTO_PIXELS);
+        options.inJustDecodeBounds = false;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            Bitmap photo = BitmapFactory.decodeStream(in, null, options);
+            if (photo == null) throw new IOException("Not a photo.");
+            return photo;
+        }
+    }
+
+    /** From Android 9 the phone also turns the photo the right way up. */
+    @RequiresApi(Build.VERSION_CODES.P)
+    private Bitmap loadPhotoTurned(Uri uri) throws IOException {
+        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), uri),
+                (decoder, info, source) -> decoder.setTargetSampleSize(Math.max(1,
+                        Math.max(info.getSize().getWidth(), info.getSize().getHeight()) / PHOTO_PIXELS)));
     }
 
     private void setupMaintenanceSection() {
@@ -256,6 +286,7 @@ public class ReportDetailsActivity extends BaseActivity {
                 ? "Suggested next action: " + triage.suggestedAction : "");
 
         binding.btnOverrideSeverity.setVisibility(available && triage.suggestedSeverity != null
+                && !selectedReport.status.isClosed()
                 ? View.VISIBLE : View.GONE);
         binding.btnOverrideSeverity.setOnClickListener(v -> showActionDialog("override_ai"));
 
@@ -348,7 +379,7 @@ public class ReportDetailsActivity extends BaseActivity {
                 intent.setType("image/*");
                 startActivityForResult(intent, Constants.REQUEST_COMPLETION_PHOTO);
             });
-        } else {
+        } else if (selectedReport.status.isClosed()) {
             binding.detailClosedText.setVisibility(View.VISIBLE);
         }
     }
@@ -372,7 +403,7 @@ public class ReportDetailsActivity extends BaseActivity {
             }
         } else if ("override_ai".equals(action)) {
             dialogBinding.dialogStatusLabel.setVisibility(View.VISIBLE);
-            dialogBinding.dialogStatusLabel.setText("Suggested severity");
+            dialogBinding.dialogStatusLabel.setText("Override severity");
             dialogBinding.dialogStatusSpinner.setVisibility(View.VISIBLE);
             String[] severityOptions = Arrays.stream(Severity.values())
                     .map(UIUtils::riskLabel).toArray(String[]::new);
@@ -382,18 +413,9 @@ public class ReportDetailsActivity extends BaseActivity {
             String[] categoryOptions = Arrays.stream(ReportCategory.values())
                     .map(UIUtils::categoryLabel).toArray(String[]::new);
             setupSpinner(dialogBinding.dialogCategorySpinner, categoryOptions);
-            ReportCategory selectedCategory = triage != null && triage.overrideCategory != null
-                    ? triage.overrideCategory : triage != null ? triage.suggestedCategory : null;
-            if (selectedCategory != null) {
-                String categorySelection = UIUtils.categoryLabel(selectedCategory);
-                int categoryIndex = Arrays.asList(categoryOptions).indexOf(categorySelection);
-                if (categoryIndex >= 0) dialogBinding.dialogCategorySpinner.setSelection(categoryIndex);
-            }
-            if (triage != null && triage.overrideSeverity != null) {
-                String overrideSeverity = UIUtils.riskLabel(triage.overrideSeverity);
-                int severityIndex = Arrays.asList(severityOptions).indexOf(overrideSeverity);
-                if (severityIndex >= 0) dialogBinding.dialogStatusSpinner.setSelection(severityIndex);
-            }
+            // Start from the report's own values, so changing one never changes the other by accident.
+            dialogBinding.dialogCategorySpinner.setSelection(selectedReport.category.ordinal());
+            dialogBinding.dialogStatusSpinner.setSelection(selectedReport.severity.ordinal());
         }
 
         String notesLabel = "override_ai".equals(action) ? "Override reason"
