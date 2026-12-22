@@ -117,6 +117,72 @@ public class ModerationRulesTest {
         assertTrue(logs.entries.isEmpty());
     }
 
+    @Test
+    public void verifyRejectAndDuplicateOnlyWorkWhileUnderReview() {
+        for (ReportStatus status : ReportStatus.values()) {
+            if (status == ReportStatus.PENDING_MODERATOR) continue;
+            report.status = status;
+            assertFalse(status.name(), ModerationRules.applyVerify(users, reports, logs,
+                    report.reportId, admin.userId, 100L));
+            assertFalse(status.name(), ModerationRules.applyReject(users, reports, logs,
+                    report.reportId, admin.userId, "spam", 100L));
+            assertFalse(status.name(), ModerationRules.applyMarkDuplicate(users, reports, logs,
+                    report.reportId, admin.userId, "dup", 100L));
+            assertEquals(status, reports.getById(report.reportId).status);
+        }
+        assertEquals(0, reports.updateStatusCalls);
+        assertTrue(logs.entries.isEmpty());
+    }
+
+    @Test
+    public void progressAndResolveOnlyWorkWhileInProgress() {
+        for (ReportStatus status : ReportStatus.values()) {
+            if (status == ReportStatus.IN_PROGRESS) continue;
+            report.status = status;
+            assertFalse(status.name(), ModerationRules.applyUpdateProgress(users, reports, logs,
+                    report.reportId, admin.userId, TaskStatus.REPAIR_IN_PROGRESS, "working", 100L));
+            assertFalse(status.name(), ModerationRules.applyResolve(users, reports, logs,
+                    report.reportId, admin.userId, "Done", 100L));
+            assertEquals(status, reports.getById(report.reportId).status);
+        }
+        assertEquals(0, reports.updateCalls);
+        assertTrue(logs.entries.isEmpty());
+    }
+
+    @Test
+    public void assignOnlyWorksWhenVerified() {
+        for (ReportStatus status : ReportStatus.values()) {
+            if (status == ReportStatus.VERIFIED) continue;
+            report.status = status;
+            assertFalse(status.name(), ModerationRules.applyAssign(users, reports, logs,
+                    report.reportId, admin.userId, "Team A", "Fix", 100L));
+        }
+        assertEquals(0, reports.updateCalls);
+        assertTrue(logs.entries.isEmpty());
+    }
+
+    @Test
+    public void adminCanRejectOrMarkDuplicateWhileUnderReview() {
+        assertTrue(ModerationRules.applyReject(users, reports, logs, report.reportId, admin.userId, "spam", 100L));
+        assertEquals(ReportStatus.REJECTED, reports.getById(report.reportId).status);
+
+        report.status = ReportStatus.PENDING_MODERATOR;
+        assertTrue(ModerationRules.applyMarkDuplicate(users, reports, logs, report.reportId, admin.userId, "dup", 200L));
+        assertEquals(ReportStatus.DUPLICATE, reports.getById(report.reportId).status);
+        assertEquals(2, logs.entries.size());
+    }
+
+    @Test
+    public void normalWorkflowStillRunsFromStartToFinish() {
+        assertTrue(ModerationRules.applyVerify(users, reports, logs, report.reportId, admin.userId, 100L));
+        assertTrue(ModerationRules.applyAssign(users, reports, logs, report.reportId, admin.userId, "Team A", "Fix", 200L));
+        assertTrue(ModerationRules.applyUpdateProgress(users, reports, logs, report.reportId, admin.userId,
+                TaskStatus.REPAIR_IN_PROGRESS, "Repair in progress: working", 300L));
+        assertTrue(ModerationRules.applyResolve(users, reports, logs, report.reportId, admin.userId, "Done", 400L));
+        assertEquals(ReportStatus.RESOLVED, reports.getById(report.reportId).status);
+        assertEquals(4, logs.entries.size());
+    }
+
     private static final class FakeUserDao implements UserDao {
         final Map<String, User> store = new LinkedHashMap<>();
 
