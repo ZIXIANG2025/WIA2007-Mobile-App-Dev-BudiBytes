@@ -77,13 +77,11 @@ public class ReportRepository {
     private volatile List<Report> cachedReports = Collections.emptyList();
 
     private ReportRepository(Context context) {
-        Context appContext = context.getApplicationContext();
-        database = RainGuardDatabase.getInstance(appContext);
+        this(context, RainGuardDatabase.getInstance(context.getApplicationContext()));
         aiTriageService = new AiTriageService(
                 BuildConfig.GEMINI_API_KEY != null && !BuildConfig.GEMINI_API_KEY.trim().isEmpty()
                         ? new GeminiAiTriageClient(appContext, BuildConfig.GEMINI_API_KEY)
                         : new DemoAiTriageClient(appContext));
-        this(context, RainGuardDatabase.getInstance(context.getApplicationContext()));
         // First launch: five demo reports, three demo users, their audit trail and AI rows.
         RainGuardDatabase.databaseExecutor.execute(() -> DemoData.seedIfEmpty(database));
     }
