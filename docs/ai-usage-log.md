@@ -1440,3 +1440,7 @@ Codex assisted with making test writes deterministic, removing the repository ob
 ## 2026-12-23 — Module 3 review candidate
 
 Codex assisted with demo severity rules, campus landmark checks before displaying dispatch advice, and six regression tests. All 98 JVM and 37 emulator tests passed. On the emulator, RG-E212 showed High and requested site confirmation for KK8 versus Main Library. No live Gemini call was tested.
+
+## 2026-12-23 — Module 3 Gemini migration
+
+Codex assisted with moving to gemini-3.6-flash, using header authentication, parsing multipart JSON answers, and adding four offline Android tests. The 98 JVM and 41 emulator tests passed. No key was configured, so model access and live inference remain unverified.

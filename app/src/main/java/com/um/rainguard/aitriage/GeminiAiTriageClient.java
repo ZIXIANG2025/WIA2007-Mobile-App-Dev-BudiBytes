@@ -26,9 +26,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public final class GeminiAiTriageClient implements AiTriageClient {
-    public static final String MODEL_NAME = "gemini-2.0-flash";
+    public static final String MODEL_NAME = "gemini-3.6-flash";
     private static final String ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL_NAME + ":generateContent";
 
     @Nullable
     private final Context context;
@@ -55,11 +55,20 @@ public final class GeminiAiTriageClient implements AiTriageClient {
                     "Device is offline; network connectivity required for AI triage.");
         }
 
+        return send(input, url -> (HttpURLConnection) url.openConnection());
+    }
+
+    interface ConnectionFactory {
+        HttpURLConnection open(URL url) throws IOException;
+    }
+
+    AiTriageResult send(TriageInput input, ConnectionFactory factory) throws Exception {
         JSONObject promptPayload = createPromptPayload(input);
         HttpURLConnection connection = null;
         try {
-            URL url = new URL(ENDPOINT + "?key=" + apiKey);
-            connection = (HttpURLConnection) url.openConnection();
+            connection = factory.open(new URL(ENDPOINT));
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("x-goog-api-key", apiKey.trim());
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
@@ -99,8 +108,9 @@ public final class GeminiAiTriageClient implements AiTriageClient {
         String prompt = "Return strict JSON only, with no markdown fences or extra text. "
                 + "Use exactly these keys: category, severity, confidence, summary, nextAction, safetyAdvice. "
                 + "category must be one of CLOGGED_DRAIN, STAGNANT_WATER, OVERFLOW, SEDIMENT, "
-                + "FLOODED_ROAD, FALLEN_TREE, OTHER. "
+                + "FLOODED_ROAD, FALLEN_TREE, BLOCKED_ROAD, OTHER. "
                 + "severity must be LOW, MEDIUM, or HIGH. "
+                + "Treat a completely blocked entrance as HIGH, even if the reporter selected LOW. "
                 + "confidence must be a number from 0.0 through 1.0. "
                 + "Use concise campus drainage-report language. "
                 + "Report fields: originalCategory=" + input.category
@@ -115,7 +125,6 @@ public final class GeminiAiTriageClient implements AiTriageClient {
         JSONArray contents = new JSONArray().put(content);
 
         JSONObject generationConfig = new JSONObject()
-                .put("temperature", 0.1)
                 .put("responseMimeType", "application/json");
         return new JSONObject()
                 .put("contents", contents)
@@ -134,7 +143,12 @@ public final class GeminiAiTriageClient implements AiTriageClient {
             JSONArray parts = content.getJSONArray("parts");
             if (parts.length() == 0) throw new JSONException("Missing parts");
 
-            String generatedText = parts.getJSONObject(0).optString("text", "").trim();
+            StringBuilder answer = new StringBuilder();
+            for (int i = 0; i < parts.length(); i++) {
+                JSONObject part = parts.getJSONObject(i);
+                if (!part.optBoolean("thought", false)) answer.append(part.optString("text", ""));
+            }
+            String generatedText = answer.toString().trim();
             if (generatedText.startsWith("```")) {
                 int firstBrace = generatedText.indexOf('{');
                 int lastBrace = generatedText.lastIndexOf('}');
