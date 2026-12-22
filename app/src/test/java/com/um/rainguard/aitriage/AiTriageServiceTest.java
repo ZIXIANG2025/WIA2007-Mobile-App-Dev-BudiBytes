@@ -112,6 +112,28 @@ public class AiTriageServiceTest {
     }
 
     @Test
+    public void demoAiTriageClientPicksTheMostSpecificCategory() {
+        assertCategory(ReportCategory.FLOODED_ROAD, "Road completely flooded vehicles cannot pass");
+        assertCategory(ReportCategory.FLOODED_ROAD, "Flooding blocks the road in both directions");
+        assertCategory(ReportCategory.BLOCKED_ROAD, "A broken lorry is blocking the road");
+        assertCategory(ReportCategory.FALLEN_TREE, "A fallen tree completely blocks the entrance of Main Library");
+        assertCategory(ReportCategory.SEDIMENT, "Minor sediment deposit inside the drain with normal water flow");
+        assertCategory(ReportCategory.OVERFLOW, "Water is overtopping the drain onto an occupied path");
+        assertCategory(ReportCategory.STAGNANT_WATER, "Standing water covers the full pedestrian route");
+        assertCategory(ReportCategory.CLOGGED_DRAIN, "Leaves block an inlet and the path remains passable");
+        assertCategory(ReportCategory.OTHER, "Something looks wrong near the hall");
+    }
+
+    private void assertCategory(ReportCategory expected, String description) {
+        Report report = report();
+        report.category = ReportCategory.OTHER;
+        report.description = description;
+        AiTriage triage = new AiTriageService(new DemoAiTriageClient()).triageReport(
+                report, Collections.emptyList());
+        assertEquals(description, expected, triage.suggestedCategory);
+    }
+
+    @Test
     public void demoAiTriageClientHandlesOfflineMode() {
         Report report = report();
         DemoAiTriageClient.setForceOffline(true);

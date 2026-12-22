@@ -224,11 +224,12 @@ public class ReportRepository {
         return null;
     }
 
-    /** Same place and category, still open (not RESOLVED and not REJECTED). */
+    /** Same place and category, still open (not RESOLVED, REJECTED or DUPLICATE). */
     public Report findSimilar(String locationName, ReportCategory category) {
         if (locationName == null || category == null) return null;
         for (Report report : cachedReports) {
-            if (report.status == ReportStatus.RESOLVED || report.status == ReportStatus.REJECTED) continue;
+            if (report.status == ReportStatus.RESOLVED || report.status == ReportStatus.REJECTED
+                    || report.status == ReportStatus.DUPLICATE) continue;
             if (report.locationName.equalsIgnoreCase(locationName) && report.category == category) {
                 return report;
             }
@@ -390,7 +391,8 @@ public class ReportRepository {
         for (Report report : cachedReports) {
             if (report.severity == Severity.HIGH
                     && report.status != ReportStatus.RESOLVED
-                    && report.status != ReportStatus.REJECTED) {
+                    && report.status != ReportStatus.REJECTED
+                    && report.status != ReportStatus.DUPLICATE) {
                 total++;
             }
         }
@@ -734,7 +736,7 @@ public class ReportRepository {
                 report.reportId, report.category, ReportStatus.REJECTED,
                 report.locationName, report.zone);
         for (Report other : matches) {
-            if (other.status != ReportStatus.RESOLVED) {
+            if (other.status != ReportStatus.RESOLVED && other.status != ReportStatus.DUPLICATE) {
                 ids.add(other.reportId);
             }
         }
