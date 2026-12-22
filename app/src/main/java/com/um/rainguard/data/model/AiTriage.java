@@ -75,6 +75,8 @@ public class AiTriage {
     @Nullable
     public Severity overrideSeverity;
     @Nullable
+    public ReportCategory overrideCategory;
+    @Nullable
     public String overrideReason;
     @Nullable
     public Long overriddenAt;

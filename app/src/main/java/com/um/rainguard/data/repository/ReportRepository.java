@@ -19,6 +19,8 @@ import com.um.rainguard.aitriage.AiTriageClient;
 import com.um.rainguard.aitriage.AiTriagePrivacy;
 import com.um.rainguard.aitriage.AiTriageService;
 import com.um.rainguard.aitriage.DemoAiTriageClient;
+import com.um.rainguard.aitriage.GeminiAiTriageClient;
+import com.um.rainguard.BuildConfig;
 import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.HazardPublic;
@@ -76,6 +78,10 @@ public class ReportRepository {
 
     private ReportRepository(Context context) {
         this(context, RainGuardDatabase.getInstance(context.getApplicationContext()));
+        aiTriageService = new AiTriageService(
+                BuildConfig.GEMINI_API_KEY != null && !BuildConfig.GEMINI_API_KEY.trim().isEmpty()
+                        ? new GeminiAiTriageClient(appContext, BuildConfig.GEMINI_API_KEY)
+                        : new DemoAiTriageClient(appContext));
         // First launch: five demo reports, three demo users, their audit trail and AI rows.
         RainGuardDatabase.databaseExecutor.execute(() -> DemoData.seedIfEmpty(database));
     }
@@ -540,10 +546,12 @@ public class ReportRepository {
         void onFailure(String message);
     }
 
-    /** Module 3 override. Role, effective severity and audit writes are handled in one transaction. */
-    public void recordModeratorOverride(String reportId, String adminId, Severity overrideSeverity,
+    /** Module 3 override. Role, effective category/severity and audit writes are handled in one transaction. */
+    public void recordModeratorOverride(String reportId, String adminId,
+                                        ReportCategory overrideCategory, Severity overrideSeverity,
                                         String reason, ModeratorOverrideCallback callback) {
         if (callback == null) throw new IllegalArgumentException("A callback is required.");
+        if (overrideCategory == null) throw new IllegalArgumentException("A category is required.");
         if (overrideSeverity == null) throw new IllegalArgumentException("A severity is required.");
         if (reason == null || reason.trim().isEmpty()) {
             throw new IllegalArgumentException("An override reason is required.");
@@ -570,20 +578,24 @@ public class ReportRepository {
                     failure[0] = "AI triage is not available for this report.";
                     return;
                 }
-                if (triage.status != AiStatus.SUCCESS || triage.suggestedSeverity == null) {
-                    failure[0] = "There is no successful AI severity suggestion to override.";
+                if (triage.status != AiStatus.SUCCESS || triage.suggestedCategory == null
+                        || triage.suggestedSeverity == null) {
+                    failure[0] = "There is no successful AI suggestion to override.";
                     return;
                 }
 
+                triage.overrideCategory = overrideCategory;
                 triage.overrideSeverity = overrideSeverity;
                 triage.overriddenBy = adminId;
                 triage.overrideReason = safeReason;
                 triage.overriddenAt = now;
                 database.aiTriageDao().upsert(triage);
+                database.reportDao().updateCategory(reportId, overrideCategory, now);
                 database.reportDao().updateSeverity(reportId, overrideSeverity, now);
                 database.verificationLogDao().insert(log(
                         reportId, adminId, ReviewAction.OVERRIDE_AI, report.status, report.status,
-                        "AI severity overridden to " + UIUtils.riskLabel(overrideSeverity)
+                        "AI category overridden to " + UIUtils.categoryLabel(overrideCategory)
+                                + " and severity overridden to " + UIUtils.riskLabel(overrideSeverity)
                                 + ". Reason: " + safeReason,
                         null, now));
             });

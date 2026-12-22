@@ -54,6 +54,29 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
+    <!-- Category Selection (Override AI action) -->
+    <TextView
+        android:id="@+id/dialog_category_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Override category"
+        android:textColor="#172B3A"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <Spinner
+        android:id="@+id/dialog_category_spinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/card_background"
+        android:padding="6dp"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
     <!-- Notes Input -->
     <TextView
         android:id="@+id/dialog_notes_label"
