@@ -115,7 +115,7 @@ public class HazardMapActivity extends BaseActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (googleMap != null) googleMap.onResume();
+        if (googleMap != null && !isFinishing()) googleMap.onResume();
     }
 
     @Override protected void onPause() {

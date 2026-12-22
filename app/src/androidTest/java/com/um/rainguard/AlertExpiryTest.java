@@ -65,6 +65,12 @@ public class AlertExpiryTest {
         old.expiresAt = System.currentTimeMillis() - 10000;
         db.alertDao().upsert(old);
         db.alertDao().upsert(control);
+        context.getSharedPreferences(Constants.PREFERENCES, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("remember", true)
+                .putString("role", "admin")
+                .putString("email", "admin@um.edu.my")
+                .commit();
         Intent intent = new Intent(context, NotificationsActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(Constants.EXTRA_EMAIL, "admin@um.edu.my")

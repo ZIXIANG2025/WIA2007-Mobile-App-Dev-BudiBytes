@@ -101,9 +101,7 @@ public abstract class BaseActivity extends ComponentActivity {
         }
 
         if (!AuthPolicy.isValidSession(role, userEmail)) {
-            Intent intent = new Intent(this, MainActivity.class);
-            startActivity(intent);
-            finish();
+            redirectToSignIn();
             return;
         }
 
@@ -424,14 +422,33 @@ public abstract class BaseActivity extends ComponentActivity {
         }
     }
 
-    protected void signOut() {
-        preferences.edit().clear().apply();
-        role = null;
-        userEmail = null;
+    protected void redirectToSignIn() {
         Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+
+    public void signOut() {
+        preferences.edit().clear().commit();
+        role = null;
+        userEmail = null;
+        redirectToSignIn();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isFinishing() || isDestroyed()) return;
+        boolean remembered = preferences != null && preferences.getBoolean("remember", false);
+        String savedRole = preferences != null ? preferences.getString("role", null) : null;
+        String savedEmail = preferences != null ? preferences.getString("email", null) : null;
+        if (!remembered
+                || !AuthPolicy.isValidSession(savedRole, savedEmail)
+                || !savedRole.equals(role)
+                || !AuthPolicy.normalise(savedEmail).equals(AuthPolicy.normalise(userEmail))) {
+            redirectToSignIn();
+        }
     }
 
     protected void showToast(String message) {
