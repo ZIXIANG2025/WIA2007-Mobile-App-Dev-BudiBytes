@@ -46,7 +46,7 @@ public class User {
 
     /** Comma-separated zone names, e.g. "KK8,Faculty buildings". Values come from CampusZones.ALL. */
     @NonNull
-    public String subscribedZones = "KK8,Faculty buildings";
+    public String subscribedZones = String.join(",", CampusZones.ALL); // everything until the user chooses
 
     public long createdAt = System.currentTimeMillis();
 

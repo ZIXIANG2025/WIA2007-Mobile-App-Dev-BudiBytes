@@ -111,7 +111,7 @@ public class CampusHomeActivity extends BaseActivity {
         if (reportId == null) {
             clearBriefObserver();
             binding.dashAiBriefText.setText("No tips yet.");
-            binding.dashAiBriefFootnote.setText("Reviewed by staff");
+            binding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
             observedBriefReportId = null;
             return;
         }
@@ -126,7 +126,7 @@ public class CampusHomeActivity extends BaseActivity {
             boolean available = suggestion != null && suggestion.status == AiStatus.SUCCESS;
             if (!available) {
                 binding.dashAiBriefText.setText("AI tip unavailable");
-                binding.dashAiBriefFootnote.setText("Reviewed by staff");
+                binding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
                 return;
             }
 
@@ -142,7 +142,7 @@ public class CampusHomeActivity extends BaseActivity {
                 binding.dashAiBriefFootnote.setText("AI suggestion · admin decides");
             } else {
                 binding.dashAiBriefText.setText(suggestion.safetyAdviceGenerated);
-                binding.dashAiBriefFootnote.setText("Reviewed by staff");
+                binding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
             }
         };
         briefTriage.observe(this, briefObserver);

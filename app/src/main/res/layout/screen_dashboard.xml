@@ -400,7 +400,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Reviewed by staff"
+                    android:text="Automatic advice for the latest hazard"
                     android:textColor="#93C5FD"
                     android:textSize="11sp" />
             </LinearLayout>
