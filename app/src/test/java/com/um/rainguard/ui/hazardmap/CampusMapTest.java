@@ -70,4 +70,48 @@ public class CampusMapTest {
         for (int i = 0; i < 200; i++) rows.add(hazard(ReportStatus.VERIFIED));
         assertEquals(200, CampusMap.filter(rows, null, null, null, null).size());
     }
+
+    @Test public void latLngResolvesCoordinatesSiteThenPin() {
+        HazardPublic h = hazard(ReportStatus.VERIFIED);
+        h.latitude = 3.1234;
+        h.longitude = 101.6555;
+        double[] explicit = CampusMap.latLng(h);
+        assertNotNull(explicit);
+        assertEquals(3.1234, explicit[0], 0.0001);
+        assertEquals(101.6555, explicit[1], 0.0001);
+
+        h.latitude = 0.0;
+        h.longitude = 0.0;
+        double[] byName = CampusMap.latLng(h);
+        assertNotNull(byName);
+        assertEquals(3.1285, byName[0], 0.0001);
+        assertEquals(101.6497, byName[1], 0.0001);
+
+        h.locationName = "Custom place";
+        h.pinX = 50f;
+        h.pinY = 50f;
+        double[] byPin = CampusMap.latLng(h);
+        assertNotNull(byPin);
+        assertEquals((CampusMap.BOUNDS_NORTH + CampusMap.BOUNDS_SOUTH) / 2.0, byPin[0], 0.0001);
+        assertEquals((CampusMap.BOUNDS_WEST + CampusMap.BOUNDS_EAST) / 2.0, byPin[1], 0.0001);
+
+        h.pinX = null;
+        h.pinY = null;
+        assertNull(CampusMap.latLng(h));
+    }
+
+    @Test public void nearestLatLngAndPercentClamp() {
+        for (CampusMap.Site s : CampusMap.SITES) {
+            assertSame(s, CampusMap.nearest(s.lat + 0.0001, s.lng + 0.0001));
+        }
+        float[] center = CampusMap.percent(
+                (CampusMap.BOUNDS_NORTH + CampusMap.BOUNDS_SOUTH) / 2.0,
+                (CampusMap.BOUNDS_WEST + CampusMap.BOUNDS_EAST) / 2.0);
+        assertEquals(50f, center[0], 0.1f);
+        assertEquals(50f, center[1], 0.1f);
+
+        float[] clamped = CampusMap.percent(4.0, 100.0);
+        assertEquals(0f, clamped[0], 0f);
+        assertEquals(0f, clamped[1], 0f);
+    }
 }

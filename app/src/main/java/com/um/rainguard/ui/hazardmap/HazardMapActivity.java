@@ -1,11 +1,15 @@
 package com.um.rainguard.ui.hazardmap;
 
+import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+
+import com.um.rainguard.BuildConfig;
 import com.um.rainguard.R;
 import com.um.rainguard.data.model.CampusZones;
 import com.um.rainguard.data.model.HazardPublic;
@@ -27,6 +31,7 @@ public class HazardMapActivity extends BaseActivity {
     private ScreenHazardMapBinding binding;
     private List<HazardPublic> rows = Collections.emptyList();
     private PublicHazards publicUi;
+    private GoogleHazardMap googleMap;
     private TextView[] pills;
     private Spinner[] filters;
 
@@ -37,6 +42,14 @@ public class HazardMapActivity extends BaseActivity {
         binding = ScreenHazardMapBinding.bind(findViewById(R.id.main_root_container));
         publicUi = new PublicHazards(this, repository, role, userEmail);
         binding.mapSketchView.setListener(publicUi);
+
+        boolean hasMapsKey = BuildConfig.MAPS_API_KEY != null && !BuildConfig.MAPS_API_KEY.trim().isEmpty();
+        if (hasMapsKey) {
+            binding.mapSketchView.setVisibility(View.GONE);
+            googleMap = new GoogleHazardMap(binding.googleMapView, publicUi, isAdmin());
+            googleMap.init(null);
+        }
+
         filters = new Spinner[]{binding.mapZoneSpinner, binding.mapCategorySpinner,
                 binding.mapRiskSpinner, binding.mapStatusSpinner};
         pills = new TextView[]{binding.pillAll, binding.pillHighRisk, binding.pillStagnant,
@@ -89,8 +102,44 @@ public class HazardMapActivity extends BaseActivity {
                 selected[1] == 0 ? null : ReportCategory.values()[selected[1] - 1],
                 RISKS[selected[2]], STATES[selected[3]]);
         binding.mapSketchView.setMapReports(result);
+        if (googleMap != null) googleMap.setReports(result);
         binding.mapEmptyText.setVisibility(result.isEmpty() ? View.VISIBLE : View.GONE);
         binding.mapResultsContainer.removeAllViews();
         for (HazardPublic hazard : result) publicUi.addCard(binding.mapResultsContainer, hazard, false);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        if (googleMap != null) googleMap.onStart();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (googleMap != null) googleMap.onResume();
+    }
+
+    @Override protected void onPause() {
+        if (googleMap != null) googleMap.onPause();
+        super.onPause();
+    }
+
+    @Override protected void onStop() {
+        if (googleMap != null) googleMap.onStop();
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        if (googleMap != null) googleMap.onDestroy();
+        super.onDestroy();
+    }
+
+    @Override public void onLowMemory() {
+        super.onLowMemory();
+        if (googleMap != null) googleMap.onLowMemory();
+    }
+
+    @Override protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (googleMap != null) googleMap.onSaveInstanceState(outState);
     }
 }

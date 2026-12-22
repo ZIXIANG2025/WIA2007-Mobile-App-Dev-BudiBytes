@@ -118,6 +118,22 @@ public final class PublicHazards {
                 .show();
     }
 
+    public void chooseLatLng(double lat, double lng) {
+        if ("admin".equals(role)) return;
+        CampusMap.Site site = CampusMap.nearest(lat, lng);
+        float[] pct = CampusMap.percent(lat, lng);
+        new AlertDialog.Builder(host).setTitle("Report here?")
+                .setMessage(site.zone + " · " + site.name)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Report here", (d, w) -> {
+                    Intent intent = reportIntent(site.name, site.zone,
+                            new CampusMap.Site(site.name, site.zone, "", pct[0], pct[1], lat, lng));
+                    intent.putExtra("latitude", lat).putExtra("longitude", lng);
+                    host.startActivity(intent);
+                })
+                .show();
+    }
+
     private Intent reportIntent(String place, String zone, CampusMap.Site site) {
         Intent intent = new Intent(host, ReportSubmissionActivity.class)
                 .putExtra(Constants.EXTRA_ROLE, role).putExtra(Constants.EXTRA_EMAIL, email)
