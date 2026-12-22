@@ -63,7 +63,7 @@ public class MyReportsActivity extends BaseActivity {
         binding.reportsHeaderSubtitle.setText(isManagement ? "Review, verify and coordinate a response" : "Updates from the maintenance team");
 
         setupSpinner(binding.reportsStatusSpinner, new String[]{
-                "All", "Submitted", "Under Review", "Verified", "Rejected", "In progress", "Resolved"
+                "All", "Submitted", "Under Review", "Verified", "Rejected", "Duplicate", "In progress", "Resolved"
         });
         List<String> categories = new ArrayList<>();
         categories.add("All");
