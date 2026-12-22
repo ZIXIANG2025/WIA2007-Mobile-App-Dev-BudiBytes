@@ -342,7 +342,7 @@ specification.
 | Programming language | **Java 11** — `sourceCompatibility 11`; Kotlin is not used anywhere in the app | **Decided 18 Nov 2026** | All modules |
 | Which AI provider and model | Not chosen | Open | Module 3 |
 | Campus picture map | Normalized x/y with legacy site lookup | Implemented in this branch | Module 2 |
-| Hazard categories | Drain categories plus flooded road, fallen tree, other | Assumed | Modules 1, 2, 3 |
+| Hazard categories | Drain categories plus flooded road, fallen tree, blocked road, other | Assumed | Modules 1, 2, 3 |
 | Real login or demo login | **Real login**, with the roles Student, Staff, Lecturer and Admin | **Decided 18 Nov 2026** | Modules 1, 4, 5 |
 | Which authentication provider | Not chosen — for example Firebase Auth or a UM single sign-on | **Open** | Modules 1, 4, 5 |
 | Bus routes, shaded walking routes, parking, AI chatbot | Out of scope for now; listed as future work | Out of scope | Not in the database |

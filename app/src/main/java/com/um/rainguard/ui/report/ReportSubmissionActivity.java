@@ -1,6 +1,7 @@
 package com.um.rainguard.ui.report;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -9,6 +10,8 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 
 import com.um.rainguard.R;
@@ -19,6 +22,7 @@ import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.UserRole;
+import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.databinding.ScreenReportSubmissionBinding;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.ui.hazardmap.CampusMap;
@@ -26,6 +30,8 @@ import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +44,19 @@ public class ReportSubmissionActivity extends BaseActivity {
     private double inputLatitude = 0.0;
     private double inputLongitude = 0.0;
     private String prefilledZone = null;
+
+    /** Where the camera app was asked to save its photo. */
+    private File cameraFile;
+    private final ActivityResultLauncher<Uri> camera = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), this::onCameraClosed);
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        // Android may close this screen while the camera is open, so remember the file first.
+        String path = savedInstanceState == null ? null : savedInstanceState.getString("key_camera_file");
+        if (path != null) cameraFile = new File(path);
+        super.onCreate(savedInstanceState);
+    }
 
     @Override
     protected int getLayoutResourceId() {
@@ -75,6 +94,7 @@ public class ReportSubmissionActivity extends BaseActivity {
         if (selectedPhoto != null) {
             outState.putString("key_selected_photo", selectedPhoto.toString());
         }
+        if (cameraFile != null) outState.putString("key_camera_file", cameraFile.getPath());
     }
 
     @Override
@@ -140,6 +160,8 @@ public class ReportSubmissionActivity extends BaseActivity {
             finish();
         });
 
+        binding.btnTakePhoto.setOnClickListener(v -> takePhoto());
+
         binding.btnChoosePhoto.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -149,7 +171,7 @@ public class ReportSubmissionActivity extends BaseActivity {
 
         binding.btnRemovePhoto.setOnClickListener(v -> {
             selectedPhoto = null;
-            binding.btnChoosePhoto.setText("Choose File  No file chosen");
+            binding.btnChoosePhoto.setText("Choose photo");
             binding.btnRemovePhoto.setVisibility(View.GONE);
         });
 
@@ -287,24 +309,69 @@ public class ReportSubmissionActivity extends BaseActivity {
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
 
         if (requestCode == Constants.REQUEST_REPORT_PHOTO) {
-            Uri uri = data.getData();
-            Result<Uri> photoResult = repository.uploadPhoto(this, uri);
-            if (photoResult.isSuccess() && photoResult.getData() != null) {
-                selectedPhoto = photoResult.getData();
-                if (binding != null) {
-                    String label = selectedPhoto.getLastPathSegment() != null
-                            ? selectedPhoto.getLastPathSegment() : "image";
-                    binding.btnChoosePhoto.setText("Photo selected · " + label);
-                    binding.btnRemovePhoto.setVisibility(View.VISIBLE);
-                }
-            } else {
-                selectedPhoto = null;
-                if (binding != null) {
-                    binding.btnChoosePhoto.setText("Choose File  No file chosen");
-                    binding.btnRemovePhoto.setVisibility(View.GONE);
-                }
-                showToast("Photo upload error: " + photoResult.getErrorMessage());
+            attachPhoto(data.getData());
+        }
+    }
+
+    private void takePhoto() {
+        try {
+            cameraFile = CameraPhotos.newFile(this);
+            camera.launch(CameraPhotos.uriFor(this, cameraFile));
+        } catch (ActivityNotFoundException noCamera) {
+            cameraFile = null;
+            showToast("No camera app found. Choose a photo instead.");
+        } catch (IOException noSpace) {
+            cameraFile = null;
+            showToast("Could not prepare the camera. Choose a photo instead.");
+        }
+    }
+
+    private void onCameraClosed(boolean saved) {
+        File file = cameraFile;
+        cameraFile = null;
+        if (file == null) return;
+        if (!saved) {
+            file.delete(); // the user pressed Back, so keep whatever was selected before
+            return;
+        }
+        if (binding != null) binding.btnSubmitReport.setEnabled(false);
+        RainGuardDatabase.databaseExecutor.execute(() -> {
+            boolean ready;
+            try {
+                CameraPhotos.shrink(file);
+                ready = true;
+            } catch (IOException | OutOfMemoryError failed) {
+                file.delete();
+                ready = false;
             }
+            boolean photoReady = ready;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (binding != null) binding.btnSubmitReport.setEnabled(true);
+                if (photoReady) attachPhoto(CameraPhotos.uriFor(this, file));
+                else showToast("Could not use that photo. Please try again.");
+            });
+        });
+    }
+
+    /** Same checks for a camera photo and a chosen photo. */
+    private void attachPhoto(Uri uri) {
+        Result<Uri> photoResult = repository.uploadPhoto(this, uri);
+        if (photoResult.isSuccess() && photoResult.getData() != null) {
+            selectedPhoto = photoResult.getData();
+            if (binding != null) {
+                String label = selectedPhoto.getLastPathSegment() != null
+                        ? selectedPhoto.getLastPathSegment() : "image";
+                binding.btnChoosePhoto.setText("Photo selected · " + label);
+                binding.btnRemovePhoto.setVisibility(View.VISIBLE);
+            }
+        } else {
+            selectedPhoto = null;
+            if (binding != null) {
+                binding.btnChoosePhoto.setText("Choose photo");
+                binding.btnRemovePhoto.setVisibility(View.GONE);
+            }
+            showToast("Photo upload error: " + photoResult.getErrorMessage());
         }
     }
 }

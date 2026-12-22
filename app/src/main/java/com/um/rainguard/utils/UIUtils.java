@@ -132,6 +132,8 @@ public class UIUtils {
                 return "Flooded road";
             case FALLEN_TREE:
                 return "Fallen tree";
+            case BLOCKED_ROAD:
+                return "Blocked road";
             default:
                 return "Other";
         }
@@ -169,6 +171,8 @@ public class UIUtils {
                 return ReportCategory.FLOODED_ROAD;
             case "Fallen tree":
                 return ReportCategory.FALLEN_TREE;
+            case "Blocked road":
+                return ReportCategory.BLOCKED_ROAD;
             default:
                 return ReportCategory.OTHER;
         }

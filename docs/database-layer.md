@@ -128,7 +128,7 @@ scale; recorded here so it is a decision rather than an accident.
 | Task states `ASSIGNED`, `INSPECTION_IN_PROGRESS`, `REPAIR_IN_PROGRESS`, `COMPLETED` | `TaskStatus` + `AWAITING_ASSIGNMENT` | ✅ |
 | Three maintenance teams, exact names | `MaintenanceTeams.ALL` — identical | ✅ |
 | Zones "KK1 to KK12, Faculty buildings, Central campus" | `CampusZones.ALL` — exactly 14 entries | ✅ |
-| Categories = drain categories + flooded road, fallen tree, other | `ReportCategory` — 7 values incl. `FLOODED_ROAD`, `FALLEN_TREE` | ✅ |
+| Categories = drain categories + flooded road, fallen tree, blocked road, other | `ReportCategory` — 8 values incl. `FLOODED_ROAD`, `FALLEN_TREE`, `BLOCKED_ROAD` | ✅ |
 | IDs are UUID strings | `UUID.randomUUID().toString()` in every entity | ✅ |
 | Times are epoch milliseconds | `long createdAt = System.currentTimeMillis()`, `Long resolvedAt/expiresAt/…` | ✅ |
 | `reporterId` private; public uses `HazardPublic` with no reporter fields | `HazardPublic` + `ReportDao.PUBLIC_COLUMNS` + `Report.toPublic()` — no `reporterId`, no email | ✅ |

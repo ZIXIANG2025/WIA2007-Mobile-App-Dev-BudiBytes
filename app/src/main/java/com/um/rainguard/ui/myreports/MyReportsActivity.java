@@ -180,8 +180,11 @@ public class MyReportsActivity extends BaseActivity {
         rowBinding.rowReportStatus.setBackground(UIUtils.createButtonDrawable(this,
                 UIUtils.statusBgColor(status), UIUtils.statusBgColor(status), 6));
 
-        rowBinding.rowBtnViewDetails.setOnClickListener(v -> NavigationHelper.navigateTo(
-                this, role, userEmail, "report-details", item.reportId, currentPage));
+        // The button is off the screen on a phone in portrait, so the whole row opens the report too.
+        View.OnClickListener openDetails = v -> NavigationHelper.navigateTo(
+                this, role, userEmail, "report-details", item.reportId, currentPage);
+        rowBinding.getRoot().setOnClickListener(openDetails);
+        rowBinding.rowBtnViewDetails.setOnClickListener(openDetails);
 
         binding.reportsTableBody.addView(rowBinding.getRoot());
     }
