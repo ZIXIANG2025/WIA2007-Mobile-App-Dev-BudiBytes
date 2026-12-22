@@ -25,6 +25,7 @@ import com.um.rainguard.data.model.TaskStatus;
 import com.um.rainguard.data.model.User;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.model.VerificationLog;
+import com.um.rainguard.utils.AuthPolicy;
 import com.um.rainguard.utils.UIUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -105,12 +106,12 @@ public class ReportRepository {
         return UUID.nameUUIDFromBytes(("rainguard:" + normalised).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** Insert the signed-in account if the users table does not have it yet. */
+    /** Insert the signed-in account if absent; existing users' roles are never changed at login. */
     public void ensureUser(String email, String role) {
         if (email == null) return;
-        String normalised = email.trim().toLowerCase(Locale.ROOT);
+        String normalised = AuthPolicy.normalise(email);
         String userId = userIdForEmail(normalised);
-        UserRole userRole = "admin".equals(role) ? UserRole.ADMIN : UserRole.STUDENT;
+        UserRole userRole = AuthPolicy.roleForNewUser(role, normalised);
 
         RainGuardDatabase.databaseExecutor.execute(() -> {
             User existing = database.userDao().getById(userId);
@@ -118,9 +119,6 @@ public class ReportRepository {
                 User user = User.create(normalised, displayNameFor(normalised), userRole);
                 user.userId = userId;
                 database.userDao().upsert(user);
-            } else if (existing.role != userRole) {
-                existing.role = userRole;
-                database.userDao().upsert(existing);
             }
         });
     }

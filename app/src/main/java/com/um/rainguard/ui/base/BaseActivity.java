@@ -43,6 +43,7 @@ import com.um.rainguard.databinding.BottomSheetPreferencesBinding;
 import com.um.rainguard.databinding.DialogNavigationMenuBinding;
 import com.um.rainguard.databinding.PopupProfileBinding;
 import com.um.rainguard.ui.auth.MainActivity;
+import com.um.rainguard.utils.AuthPolicy;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
@@ -92,15 +93,14 @@ public abstract class BaseActivity extends ComponentActivity {
         if (role == null && preferences.getBoolean("remember", false)) {
             String savedRole = preferences.getString("role", null);
             String savedEmail = preferences.getString("email", null);
-            if (("admin".equals(savedRole) || "student".equals(savedRole))
-                    && savedEmail != null
+            if (AuthPolicy.isValidSession(savedRole, savedEmail)
                     && android.util.Patterns.EMAIL_ADDRESS.matcher(savedEmail).matches()) {
                 role = savedRole;
                 userEmail = savedEmail;
             }
         }
 
-        if (role == null || userEmail == null) {
+        if (!AuthPolicy.isValidSession(role, userEmail)) {
             Intent intent = new Intent(this, MainActivity.class);
             startActivity(intent);
             finish();

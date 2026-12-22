@@ -11,6 +11,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.um.rainguard.databinding.ScreenSignInBinding;
+import com.um.rainguard.utils.AuthPolicy;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
 
@@ -35,8 +36,7 @@ public class MainActivity extends Activity {
         if (preferences.getBoolean("remember", false)) {
             String savedRole = preferences.getString("role", null);
             String savedEmail = preferences.getString("email", null);
-            if (("admin".equals(savedRole) || "student".equals(savedRole))
-                    && savedEmail != null
+            if (AuthPolicy.isValidSession(savedRole, savedEmail)
                     && android.util.Patterns.EMAIL_ADDRESS.matcher(savedEmail).matches()) {
                 NavigationHelper.navigateTo(this, savedRole, savedEmail, "dashboard", null, "dashboard");
                 finish();
@@ -65,6 +65,9 @@ public class MainActivity extends Activity {
             binding.roleSelection.setVisibility(View.GONE);
             binding.loginForm.setVisibility(View.VISIBLE);
             binding.loginRoleTitle.setText("admin".equals(role) ? "Admin" : "Student");
+            binding.loginDemoHint.setText("admin".equals(role)
+                    ? "Admin accounts only (admin@um.edu.my)."
+                    : "Demo: student@um.edu.my · Password: RainGuard123!");
             binding.emailInput.setText("admin".equals(role) ? "admin@um.edu.my" : "student@um.edu.my");
             binding.passwordInput.setText("");
             binding.loginError.setVisibility(View.GONE);
@@ -82,15 +85,17 @@ public class MainActivity extends Activity {
         });
 
         binding.signIn.setOnClickListener(view -> {
-            String enteredEmail = binding.emailInput.getText().toString().trim().toLowerCase(Locale.ROOT);
+            String enteredEmail = AuthPolicy.normalise(binding.emailInput.getText().toString());
             String enteredPassword = binding.passwordInput.getText().toString();
 
-            if (role == null) {
-                showLoginError(binding.loginError, "Choose a demo role first.");
-            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(enteredEmail).matches()) {
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(enteredEmail).matches()) {
                 showLoginError(binding.loginError, "Enter a valid email address.");
-            } else if (!enteredPassword.equals("RainGuard123!")) {
-                showLoginError(binding.loginError, "Incorrect demo password. Use RainGuard123!");
+                return;
+            }
+
+            String loginError = AuthPolicy.validateLogin(role, enteredEmail, enteredPassword);
+            if (loginError != null) {
+                showLoginError(binding.loginError, loginError);
             } else {
                 userEmail = enteredEmail;
                 preferences.edit()
