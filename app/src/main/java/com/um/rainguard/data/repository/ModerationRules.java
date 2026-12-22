@@ -21,10 +21,15 @@ final class ModerationRules {
         return actor != null && actor.role == UserRole.ADMIN;
     }
 
+    /** Each action is allowed from one status only, so a closed report cannot be changed again. */
+    private static boolean hasStatus(Report report, ReportStatus required) {
+        return report != null && report.status == required;
+    }
+
     static boolean applyVerify(UserDao users, ReportDao reports, VerificationLogDao logs,
                                String reportId, String actorId, long now) {
         if (!isAdmin(users, actorId)) return false;
-        if (reports.getById(reportId) == null) return false;
+        if (!hasStatus(reports.getById(reportId), ReportStatus.PENDING_MODERATOR)) return false;
         reports.updateStatus(reportId, ReportStatus.VERIFIED, now);
         logs.insert(log(reportId, actorId, ReviewAction.VERIFY,
                 ReportStatus.PENDING_MODERATOR, ReportStatus.VERIFIED,
@@ -35,7 +40,7 @@ final class ModerationRules {
     static boolean applyReject(UserDao users, ReportDao reports, VerificationLogDao logs,
                                String reportId, String actorId, String remarks, long now) {
         if (!isAdmin(users, actorId)) return false;
-        if (reports.getById(reportId) == null) return false;
+        if (!hasStatus(reports.getById(reportId), ReportStatus.PENDING_MODERATOR)) return false;
         reports.updateStatus(reportId, ReportStatus.REJECTED, now);
         logs.insert(log(reportId, actorId, ReviewAction.REJECT,
                 ReportStatus.PENDING_MODERATOR, ReportStatus.REJECTED, remarks, null, now));
@@ -45,7 +50,7 @@ final class ModerationRules {
     static boolean applyMarkDuplicate(UserDao users, ReportDao reports, VerificationLogDao logs,
                                       String reportId, String actorId, String remarks, long now) {
         if (!isAdmin(users, actorId)) return false;
-        if (reports.getById(reportId) == null) return false;
+        if (!hasStatus(reports.getById(reportId), ReportStatus.PENDING_MODERATOR)) return false;
         reports.updateStatus(reportId, ReportStatus.DUPLICATE, now);
         logs.insert(log(reportId, actorId, ReviewAction.MARK_DUPLICATE,
                 ReportStatus.PENDING_MODERATOR, ReportStatus.DUPLICATE, remarks, null, now));
@@ -56,7 +61,7 @@ final class ModerationRules {
                                String reportId, String actorId, String team, String instructions, long now) {
         if (!isAdmin(users, actorId)) return false;
         Report report = reports.getById(reportId);
-        if (report == null || report.status != ReportStatus.VERIFIED) return false;
+        if (!hasStatus(report, ReportStatus.VERIFIED)) return false;
         report.assignedTeam = team;
         report.instructions = instructions;
         report.taskStatus = TaskStatus.ASSIGNED;
@@ -74,7 +79,7 @@ final class ModerationRules {
                                        String progressText, long now) {
         if (!isAdmin(users, actorId)) return false;
         Report report = reports.getById(reportId);
-        if (report == null) return false;
+        if (!hasStatus(report, ReportStatus.IN_PROGRESS)) return false;
         report.taskStatus = taskStatus;
         report.updatedAt = now;
         reports.update(report);
@@ -88,7 +93,7 @@ final class ModerationRules {
                                 String reportId, String actorId, String notes, long now) {
         if (!isAdmin(users, actorId)) return false;
         Report report = reports.getById(reportId);
-        if (report == null || report.status != ReportStatus.IN_PROGRESS) return false;
+        if (!hasStatus(report, ReportStatus.IN_PROGRESS)) return false;
         report.status = ReportStatus.RESOLVED;
         report.taskStatus = TaskStatus.COMPLETED;
         report.resolutionNotes = notes;

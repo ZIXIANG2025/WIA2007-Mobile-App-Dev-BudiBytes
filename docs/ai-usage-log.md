@@ -1209,3 +1209,37 @@ OpenAI Codex assisted with the rolling time filter, boundary and screen recreati
 **Follow-ups**
 
 * Wait for GitHub Actions (`Lint, test, and build debug APK`) to finish green on PR #23 before merging into `main`.
+
+### AI-2026-12-22-09 — Block moderation actions from the wrong report status (U-3)
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | Xuan Pei (`xuanpeichu-2025`) |
+| **Commit** | `TBD` — `fix(moderation): allow each action from one status only (AI-2026-12-22-09)` |
+| **Tool** | Claude, chat |
+| **AI used for** | `ModerationRules.java`, `ModerationRulesTest.java`, this entry |
+| **Prompts** | see below |
+| **Verification** | `ModerationRulesTest` 13/13 passed on a plain JVM with stand-ins for the Android and Room classes. The same tests on the old code: 2 of 13 failed, as expected. **Gradle build and device test had not been run when this entry was written.** |
+| **Human changes** | Xuan Pei chose to take task U-3 and must review the change before it is merged. Add here what was checked or changed in that review. |
+
+**Prompts**
+
+> 1. "which one needs code? can you straight write the code and push to GitHub? if can't guide me step by step on how to do it"
+
+**What the AI produced**
+
+* `ModerationRules.java` — verify, reject and mark duplicate now need `PENDING_MODERATOR`; update progress now needs `IN_PROGRESS`. The existing checks for assign and resolve use the same helper.
+* `ModerationRulesTest.java` — 5 new tests: every wrong status is refused, and the normal flow still works from start to finish.
+
+**How it was checked**
+
+* See Verification.
+
+**What stayed human**
+
+* Choosing the task, reviewing the code, testing on a device and deciding to merge.
+
+**Follow-ups**
+
+* Rerun the maintenance cases on an emulator.
