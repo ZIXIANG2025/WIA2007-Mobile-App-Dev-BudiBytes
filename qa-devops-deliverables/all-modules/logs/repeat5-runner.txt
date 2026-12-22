@@ -1,0 +1,29 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=duplicate
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD REP empty blocked, 10 accepted and repeated; distinct RG-D23A RG-13CB
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=duplicate
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ScreenQA
+INSTRUMENTATION_STATUS: test=extraScreens
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD RISK cards=3 outlook=Heavy afternoon showers expected (2 PM - 6 PM)
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD SCROLL Y=227
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD SCROLL return=0
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ScreenQA
+INSTRUMENTATION_STATUS: test=extraScreens
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ScreenQA
+INSTRUMENTATION_STATUS: test=pref
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ScreenQA
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.base.RootViewPicker$RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root:
+INSTRUMENTATION_STATUS: test=pref
+INSTRUMENTATION_STATUS_CODE: -2
+Time: 37.453
+Tests run: 3,  Failures: 1

@@ -57,13 +57,13 @@ public class CampusHomeActivity extends BaseActivity {
     private void setupCampusHomeUI() {
         if (binding == null) return;
 
-        binding.dashHeroSubtitle.setText(isAdmin() ? "Campus operations overview" : "Campus safety overview");
+        binding.dashHeroSubtitle.setText(isAdmin() ? "Campus operations" : "Campus safety");
 
         binding.dashSettingsBtn.setOnClickListener(v -> navigate("settings"));
         binding.dashBellBtn.setOnClickListener(v -> navigate("notifications"));
 
-        binding.dashActionTitle.setText(isAdmin() ? "Review campus reports" : "Spotted a clogged drain?");
-        binding.dashActionSubtitle.setText(isAdmin() ? "Inspect reports and coordinate maintenance" : "Report it in under 30 seconds");
+        binding.dashActionTitle.setText(isAdmin() ? "Review reports" : "Report a drain");
+        binding.dashActionSubtitle.setText(isAdmin() ? "Manage maintenance" : "Takes 30 seconds");
         binding.dashActionCard.setOnClickListener(v -> navigate(isAdmin() ? "all-reports" : "report"));
 
         binding.dashViewMapLink.setText(isAdmin() ? "All reports" : "View map");
@@ -110,8 +110,8 @@ public class CampusHomeActivity extends BaseActivity {
         if (binding == null) return;
         if (reportId == null) {
             clearBriefObserver();
-            binding.dashAiBriefText.setText("No recent AI triage is available.");
-            binding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
+            binding.dashAiBriefText.setText("No tips yet.");
+            binding.dashAiBriefFootnote.setText("Reviewed by staff");
             observedBriefReportId = null;
             return;
         }
@@ -125,8 +125,8 @@ public class CampusHomeActivity extends BaseActivity {
             if (binding == null) return;
             boolean available = suggestion != null && suggestion.status == AiStatus.SUCCESS;
             if (!available) {
-                binding.dashAiBriefText.setText("AI unavailable, manual review");
-                binding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
+                binding.dashAiBriefText.setText("AI tip unavailable");
+                binding.dashAiBriefFootnote.setText("Reviewed by staff");
                 return;
             }
 
@@ -139,11 +139,10 @@ public class CampusHomeActivity extends BaseActivity {
                                 (suggestion.confidence == null ? 0f : suggestion.confidence) * 100f) + "%"
                                 + "\nNext action: " + suggestion.suggestedAction
                                 + "\nSafety advice: " + suggestion.safetyAdviceGenerated);
-                binding.dashAiBriefFootnote.setText("AI suggestion only · administrator decides");
+                binding.dashAiBriefFootnote.setText("AI suggestion · admin decides");
             } else {
                 binding.dashAiBriefText.setText(suggestion.safetyAdviceGenerated);
-                binding.dashAiBriefFootnote.setText(
-                        "Safety advice only · AI suggestions require human review");
+                binding.dashAiBriefFootnote.setText("Reviewed by staff");
             }
         };
         briefTriage.observe(this, briefObserver);

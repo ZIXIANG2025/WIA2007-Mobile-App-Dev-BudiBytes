@@ -1,6 +1,6 @@
 # QA / DevOps deliverables
 
-This folder is a standalone handoff bundle for the QA, DevOps & Test Automation Engineer tasks. It does not change application source, Gradle configuration, or existing tests.
+See [all-module validation](all-modules/README.md) for the optional emulator tests, 34-case matrix, AI comparisons, timings and known failures. The results below describe earlier runs.
 
 ## Files
 

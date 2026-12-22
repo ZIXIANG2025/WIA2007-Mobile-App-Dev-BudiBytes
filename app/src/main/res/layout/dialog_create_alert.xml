@@ -79,7 +79,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Affected campus zones (leave empty for whole campus)"
+            android:text="Zones (empty = all)"
             android:textColor="#172B3A"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -95,7 +95,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Safety precautions (one per line)"
+            android:text="Precautions (one per line)"
             android:textColor="#172B3A"
             android:textSize="13sp"
             android:textStyle="bold" />

@@ -43,21 +43,21 @@ public class NavigationHelper {
     public static List<String[]> getNavigationItems(boolean isAdmin) {
         if (isAdmin) {
             return Arrays.asList(
-                    new String[]{"dashboard", "Admin Dashboard"},
+                    new String[]{"dashboard", "Dashboard"},
                     new String[]{"all-reports", "All Reports"},
-                    new String[]{"tasks", "Maintenance Tasks"},
-                    new String[]{"home", "Campus Home"},
-                    new String[]{"analytics", "Analytics & Activity"},
-                    new String[]{"settings", "Profile & Settings"});
+                    new String[]{"tasks", "Tasks"},
+                    new String[]{"home", "Campus"},
+                    new String[]{"analytics", "Analytics"},
+                    new String[]{"settings", "Settings"});
         }
         return Arrays.asList(
                 new String[]{"dashboard", "Home"},
                 new String[]{"map", "Hazard Map"},
                 new String[]{"report", "Report"},
                 new String[]{"reports", "My Reports"},
-                new String[]{"risk", "Risk Overview"},
+                new String[]{"risk", "Risk"},
                 new String[]{"notifications", "Notifications"},
-                new String[]{"settings", "Profile & Settings"});
+                new String[]{"settings", "Settings"});
     }
 
     public static String getPageTitle(String page, boolean isAdmin) {
@@ -66,6 +66,22 @@ public class NavigationHelper {
             if (item[0].equals(page)) return item[1];
         }
         return "Campus safety";
+    }
+
+    public static String getNavShortLabel(String page, boolean isAdmin) {
+        if ("more".equals(page)) return "More";
+        if (isAdmin) {
+            if ("dashboard".equals(page)) return "Dashboard";
+            if ("all-reports".equals(page)) return "Reports";
+            if ("tasks".equals(page)) return "Tasks";
+            if ("home".equals(page)) return "Campus";
+        } else {
+            if ("dashboard".equals(page)) return "Home";
+            if ("map".equals(page)) return "Map";
+            if ("report".equals(page)) return "Report";
+            if ("reports".equals(page)) return "My Reports";
+        }
+        return getPageTitle(page, isAdmin);
     }
 
     public static String getNavGlyph(String page) {
@@ -81,6 +97,10 @@ public class NavigationHelper {
     }
 
     public static void navigateTo(Context context, String role, String email, String targetPage, String reportId, String originPage) {
+        navigateTo(context, role, email, targetPage, reportId, originPage, null);
+    }
+
+    public static void navigateTo(Context context, String role, String email, String targetPage, String reportId, String originPage, android.os.Bundle extras) {
         Class<?> targetClass = getScreenClass(targetPage);
         Intent intent = new Intent(context, targetClass);
         intent.putExtra(Constants.EXTRA_ROLE, role);
@@ -89,6 +109,9 @@ public class NavigationHelper {
         intent.putExtra(Constants.EXTRA_RETURN_PAGE, originPage);
         if (reportId != null) {
             intent.putExtra(Constants.EXTRA_REPORT_ID, reportId);
+        }
+        if (extras != null) {
+            intent.putExtras(extras);
         }
         context.startActivity(intent);
     }

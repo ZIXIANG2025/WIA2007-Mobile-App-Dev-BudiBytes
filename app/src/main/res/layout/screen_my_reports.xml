@@ -34,7 +34,7 @@
                 android:id="@+id/reports_header_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Your drainage reports"
+                android:text="My reports"
                 android:textColor="#0F172A"
                 android:textSize="23sp"
                 android:textStyle="bold" />
@@ -43,7 +43,7 @@
                 android:id="@+id/reports_header_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Updates from the maintenance team"
+                android:text="Maintenance updates"
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -91,6 +91,14 @@
                 android:background="@drawable/card_background"
                 android:padding="6dp" />
 
+            <Spinner
+                android:id="@+id/reports_sort_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/card_background"
+                android:padding="6dp" />
+
             <EditText
                 android:id="@+id/reports_date_input"
                 android:layout_width="match_parent"
@@ -98,7 +106,7 @@
                 android:layout_marginBottom="12dp"
                 android:autofillHints="none"
                 android:background="@drawable/secondary_button_background"
-                android:hint="dd/mm/yyyy 📅"
+                android:hint="yyyy-MM-dd 📅"
                 android:inputType="date"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="10dp"
@@ -110,7 +118,7 @@
                 android:id="@+id/reports_empty_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No reports match your search."
+                android:text="No matching reports."
                 android:textColor="#667986"
                 android:textSize="14sp"
                 android:visibility="gone" />
@@ -226,7 +234,7 @@
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="@color/surface"
         android:gravity="center"
         android:orientation="horizontal"

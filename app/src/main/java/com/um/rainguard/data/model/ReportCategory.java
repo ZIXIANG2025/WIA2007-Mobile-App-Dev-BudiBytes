@@ -6,7 +6,8 @@ public enum ReportCategory {
     STAGNANT_WATER,  // UI: Stagnant water
     OVERFLOW,        // UI: Overflow
     SEDIMENT,        // UI: Sediment
-    FLOODED_ROAD,    // from problem statement (not yet in UI)
-    FALLEN_TREE,     // from problem statement (not yet in UI)
+    FLOODED_ROAD,    // UI: Flooded road
+    FALLEN_TREE,     // UI: Fallen tree
+    BLOCKED_ROAD,    // UI: Blocked road (FR1.1)
     OTHER
 }

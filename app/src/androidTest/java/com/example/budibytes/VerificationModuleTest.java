@@ -10,12 +10,11 @@ import com.um.rainguard.data.model.MaintenanceTeams;
 import com.um.rainguard.data.model.Report;
 import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.ReportStatus;
-import com.um.rainguard.data.model.ReviewAction;
 import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.TaskStatus;
 import com.um.rainguard.data.model.User;
 import com.um.rainguard.data.model.UserRole;
-import com.um.rainguard.data.model.VerificationLog;
+import com.um.rainguard.data.repository.ReportRepository;
 import com.um.rainguard.database.RainGuardDatabase;
 
 import org.junit.After;
@@ -29,7 +28,9 @@ import static org.junit.Assert.*;
 public class VerificationModuleTest {
 
     private RainGuardDatabase db;
+    private ReportRepository repository;
     private final String adminId = "admin-uuid-123";
+    private final String studentId = "student-uuid-999";
     private final String reportId = "report-uuid-456";
 
     @Before
@@ -39,16 +40,24 @@ public class VerificationModuleTest {
                 .allowMainThreadQueries()
                 .build();
 
+        repository = new ReportRepository(context, db);
+
         // Seed admin user
         User admin = User.create("admin@um.edu.my", "Admin User", UserRole.ADMIN);
         admin.userId = adminId;
         db.userDao().upsert(admin);
 
-        // Seed pending report
+        // Seed student user
+        User student = User.create("student@um.edu.my", "Student User", UserRole.STUDENT);
+        student.userId = studentId;
+        db.userDao().upsert(student);
+    }
+
+    private void seedPendingReport() {
         Report report = new Report();
         report.reportId = reportId;
-        report.reporterId = "student-uuid-999";
-        report.category = ReportCategory.CLOGGED_DRAIN; // Fixed from CLOGGED
+        report.reporterId = studentId;
+        report.category = ReportCategory.CLOGGED_DRAIN;
         report.severity = Severity.HIGH;
         report.description = "Blocked drain near Faculty of Engineering walkway.";
         report.locationName = "Engineering Walkway";
@@ -70,75 +79,72 @@ public class VerificationModuleTest {
         long now = System.currentTimeMillis();
         db.reportDao().updateStatus(reportId, ReportStatus.VERIFIED, now);
 
-        VerificationLog log = new VerificationLog();
-        log.reportId = reportId;
-        log.actorId = adminId;
-        log.action = ReviewAction.VERIFY;
-        log.fromStatus = ReportStatus.PENDING_MODERATOR;
-        log.toStatus = ReportStatus.VERIFIED;
-        log.remarks = "Report verified by maintenance administrator.";
-        db.verificationLogDao().insert(log);
-
         Report verifiedReport = db.reportDao().getById(reportId);
         assertEquals(ReportStatus.VERIFIED, verifiedReport.status);
     }
 
     @Test
-    public void testAssignMaintenanceWorkflow() {
-        db.reportDao().updateStatus(reportId, ReportStatus.VERIFIED, System.currentTimeMillis());
-
+    public void testRepositoryVerify() {
+        seedPendingReport();
+        repository.verify(reportId, adminId);
         Report report = db.reportDao().getById(reportId);
-        String team = MaintenanceTeams.ALL.get(0);
-        report.assignedTeam = team;
-        report.instructions = "Clear debris and inspect flow.";
-        report.taskStatus = TaskStatus.ASSIGNED;
-        report.status = ReportStatus.IN_PROGRESS;
-        db.reportDao().update(report);
-
-        VerificationLog log = new VerificationLog();
-        log.reportId = reportId;
-        log.actorId = adminId;
-        log.action = ReviewAction.ASSIGN;
-        log.fromStatus = ReportStatus.VERIFIED;
-        log.toStatus = ReportStatus.IN_PROGRESS;
-        log.remarks = "Assigned to " + team;
-        log.team = team;
-        db.verificationLogDao().insert(log);
-
-        Report assignedReport = db.reportDao().getById(reportId);
-        assertEquals(ReportStatus.IN_PROGRESS, assignedReport.status);
-        assertEquals(TaskStatus.ASSIGNED, assignedReport.taskStatus);
-        assertEquals(team, assignedReport.assignedTeam);
+        assertEquals(ReportStatus.VERIFIED, report.status);
     }
 
     @Test
-    public void testResolveReportWorkflow() {
+    public void testRepositoryRejectWithRemarks() {
+        seedPendingReport();
+        repository.reject(reportId, adminId, "Invalid or duplicate report.");
         Report report = db.reportDao().getById(reportId);
-        report.status = ReportStatus.IN_PROGRESS;
-        report.assignedTeam = MaintenanceTeams.ALL.get(0);
-        report.taskStatus = TaskStatus.REPAIR_IN_PROGRESS;
-        db.reportDao().update(report);
+        assertEquals(ReportStatus.REJECTED, report.status);
+    }
 
-        long now = System.currentTimeMillis();
-        report.status = ReportStatus.RESOLVED;
-        report.taskStatus = TaskStatus.COMPLETED;
-        report.resolutionNotes = "Drain cleared successfully.";
-        report.resolvedAt = now;
-        db.reportDao().update(report);
+    @Test
+    public void testRepositoryRejectWithoutRemarksBlockedRuleU2() {
+        seedPendingReport();
+        // U-2: Reject needs remarks; empty remarks must block rejection
+        repository.reject(reportId, adminId, "");
+        Report report = db.reportDao().getById(reportId);
+        assertEquals(ReportStatus.PENDING_MODERATOR, report.status);
+    }
 
-        VerificationLog log = new VerificationLog();
-        log.reportId = reportId;
-        log.actorId = adminId;
-        log.action = ReviewAction.RESOLVE;
-        log.fromStatus = ReportStatus.IN_PROGRESS;
-        log.toStatus = ReportStatus.RESOLVED;
-        log.remarks = "Task completed; report resolved. Drain cleared successfully.";
-        db.verificationLogDao().insert(log);
+    @Test
+    public void testRepositoryAssignWhenVerified() {
+        seedPendingReport();
+        repository.verify(reportId, adminId);
+        String team = MaintenanceTeams.ALL.get(0);
+        repository.assign(reportId, adminId, team, "Clear debris and inspect flow.");
 
-        Report resolvedReport = db.reportDao().getById(reportId);
-        assertEquals(ReportStatus.RESOLVED, resolvedReport.status);
-        assertEquals(TaskStatus.COMPLETED, resolvedReport.taskStatus);
-        assertEquals("Drain cleared successfully.", resolvedReport.resolutionNotes);
-        assertNotNull(resolvedReport.resolvedAt);
+        Report report = db.reportDao().getById(reportId);
+        assertEquals(ReportStatus.IN_PROGRESS, report.status);
+        assertEquals(TaskStatus.ASSIGNED, report.taskStatus);
+        assertEquals(team, report.assignedTeam);
+    }
+
+    @Test
+    public void testRepositoryAssignWhenUnverifiedBlockedRuleU3() {
+        seedPendingReport();
+        // U-3: Assign requires report to be VERIFIED first; assigning PENDING_MODERATOR must be blocked
+        String team = MaintenanceTeams.ALL.get(0);
+        repository.assign(reportId, adminId, team, "Should not assign.");
+
+        Report report = db.reportDao().getById(reportId);
+        assertEquals(ReportStatus.PENDING_MODERATOR, report.status);
+        assertNull(report.assignedTeam);
+    }
+
+    @Test
+    public void testRepositoryResolve() {
+        seedPendingReport();
+        repository.verify(reportId, adminId);
+        String team = MaintenanceTeams.ALL.get(0);
+        repository.assign(reportId, adminId, team, "Inspect.");
+        repository.resolve(reportId, adminId, "Drain cleared successfully.");
+
+        Report report = db.reportDao().getById(reportId);
+        assertEquals(ReportStatus.RESOLVED, report.status);
+        assertEquals(TaskStatus.COMPLETED, report.taskStatus);
+        assertEquals("Drain cleared successfully.", report.resolutionNotes);
+        assertNotNull(report.resolvedAt);
     }
 }

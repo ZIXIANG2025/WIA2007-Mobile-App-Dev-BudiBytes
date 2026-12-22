@@ -11,7 +11,7 @@ alerts; verified hazards appear on the campus map. Java 11 + XML views, one Room
 | **Toolchain** | Android Studio with AGP 9.4.1 · Gradle 9.6.0 · **JDK 25** for the Gradle daemon (pinned in `gradle/gradle-daemon-jvm.properties`) · Android SDK 37, `minSdk 24` |
 | **Build** | `./gradlew :app:assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk` |
 | **Run** | Open the project in Android Studio and press Run, or `./gradlew :app:installDebug` with a device attached |
-| **Sign in** | Choose *Campus User* or *Admin*, any valid e-mail, password `RainGuard123!`. This is a **demo** sign-in, not real authentication. |
+| **Sign in** | *Student*: any valid non-admin e-mail (e.g. `student@um.edu.my`), password `RainGuard123!` · *Admin*: `admin@um.edu.my`, password `RainGuardAdmin123!`. Demo sign-in only (not university SSO); setting `MAPS_API_KEY` in `local.properties` enables live Google Maps on the Hazard Map (falls back to the offline sketch map when unset). |
 | **First launch** | Room seeds the demo content into `rainguard.db`: 3 accounts, 5 reports, their AI-triage rows and the admin actions behind their current status |
 | **Reset the data** | Uninstall the app or clear its storage. The schema is version 1 with destructive migration, so any version bump also wipes it. |
 | **Where the data lives** | `/data/data/com.example.budibytes/databases/rainguard.db` |

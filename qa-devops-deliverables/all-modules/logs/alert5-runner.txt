@@ -1,0 +1,18 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.AlertFlow
+INSTRUMENTATION_STATUS: test=expiryAndRevoke
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD NOTIF-003 expired hidden with active control
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD Expires while open: visible=false
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD After recreate: visible=false
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD NOTIF-002 permission=-1 emergency present in-app
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD Deactivated emergency removed from screen
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.AlertFlow
+INSTRUMENTATION_STATUS: test=expiryAndRevoke
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 11.267
+OK (1 test)

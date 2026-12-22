@@ -18,6 +18,9 @@ public interface VerificationLogDao {
     void insertAll(List<VerificationLog> logs);
 
     @Query("SELECT * FROM verification_logs WHERE reportId = :reportId ORDER BY createdAt ASC")
+    List<VerificationLog> getForReport(String reportId);
+
+    @Query("SELECT * FROM verification_logs WHERE reportId = :reportId ORDER BY createdAt ASC")
     LiveData<List<VerificationLog>> observeForReport(String reportId);
 
     @Query("SELECT * FROM verification_logs ORDER BY createdAt DESC LIMIT :limit")

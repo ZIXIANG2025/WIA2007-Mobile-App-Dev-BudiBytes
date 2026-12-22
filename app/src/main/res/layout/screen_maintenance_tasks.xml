@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Maintenance Tasks"
+                android:text="Tasks"
                 android:textColor="#172B3A"
                 android:textSize="23sp"
                 android:textStyle="bold" />
@@ -42,7 +42,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Verified reports and assigned work."
+                android:text="Assigned work."
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -59,7 +59,7 @@
                 android:id="@+id/tasks_empty_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No maintenance tasks match this filter."
+                android:text="No matching tasks."
                 android:textColor="#667986"
                 android:textSize="14sp"
                 android:visibility="gone" />
@@ -76,7 +76,7 @@
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="@color/surface"
         android:gravity="center"
         android:orientation="horizontal"

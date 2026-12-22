@@ -51,6 +51,7 @@ public abstract class RainGuardDatabase extends RoomDatabase {
     public abstract AiTriageDao aiTriageDao();
     public abstract VerificationLogDao verificationLogDao();
     public abstract AlertDao alertDao();
+    public abstract CloudDao cloudDao();
 
     private static volatile RainGuardDatabase INSTANCE;
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only the folder that holds camera photos for reports is shared, never the database. -->
+    <files-path
+        name="report_photos"
+        path="report_photos/" />
+</paths>

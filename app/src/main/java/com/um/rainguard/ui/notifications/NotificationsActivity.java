@@ -42,6 +42,10 @@ public class NotificationsActivity extends BaseActivity {
     private AlertsViewModel alertsViewModel;
     private LiveData<List<Alert>> activeAlertsSource;
     private final Observer<List<Alert>> activeAlertsObserver = this::renderAlerts;
+    private boolean refreshWhileVisible;
+    private final Runnable refreshExpiry = () -> {
+        if (activeAlertsSource != null) renderAlerts(activeAlertsSource.getValue());
+    };
 
     private AlertDialog activeDialog;
     private boolean pendingDetailsRequest;
@@ -104,20 +108,40 @@ public class NotificationsActivity extends BaseActivity {
             activeAlertsSource.removeObserver(activeAlertsObserver);
         }
         activeAlertsSource = alertsViewModel.getActiveAlertsForUser(user);
-        activeAlertsSource.observeForever(activeAlertsObserver);
+        activeAlertsSource.observe(this, activeAlertsObserver);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshWhileVisible = true;
+        // A deadline may have passed while the screen was stopped or the device asleep.
+        refreshExpiry.run();
+    }
+
+    @Override
+    protected void onPause() {
+        refreshWhileVisible = false;
+        if (binding != null) binding.notifAlertsContainer.removeCallbacks(refreshExpiry);
+        super.onPause();
     }
 
     private void renderAlerts(List<Alert> alerts) {
         if (binding == null) return;
 
+        binding.notifAlertsContainer.removeCallbacks(refreshExpiry);
         binding.notifAlertsContainer.removeAllViews();
         if (alerts == null || alerts.isEmpty()) {
             binding.notifAlertsEmptyText.setVisibility(View.VISIBLE);
             return;
         }
-        binding.notifAlertsEmptyText.setVisibility(View.GONE);
-
+        long now = System.currentTimeMillis();
+        long nextExpiry = Long.MAX_VALUE;
         for (Alert alert : alerts) {
+            if (alert.expiresAt != null) {
+                if (alert.expiresAt <= now) continue;
+                nextExpiry = Math.min(nextExpiry, alert.expiresAt);
+            }
             ItemAlertCardBinding cardBinding = ItemAlertCardBinding.inflate(
                     getLayoutInflater(), binding.notifAlertsContainer, false);
 
@@ -150,6 +174,13 @@ public class NotificationsActivity extends BaseActivity {
             cardBinding.getRoot().setOnClickListener(openDetails);
 
             binding.notifAlertsContainer.addView(cardBinding.getRoot());
+        }
+        binding.notifAlertsEmptyText.setVisibility(
+                binding.notifAlertsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+        // Room emits on data changes, but time passing does not change the database.
+        if (refreshWhileVisible && nextExpiry != Long.MAX_VALUE) {
+            binding.notifAlertsContainer.postDelayed(refreshExpiry,
+                    Math.max(0L, nextExpiry - System.currentTimeMillis()));
         }
     }
 

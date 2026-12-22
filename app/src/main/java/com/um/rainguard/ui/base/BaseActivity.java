@@ -4,9 +4,14 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -29,6 +34,7 @@ import androidx.lifecycle.Observer;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.um.rainguard.R;
 import com.um.rainguard.alerts.AlertsRepository;
+import com.um.rainguard.cloud.CloudSync;
 import com.um.rainguard.data.model.CampusZones;
 import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.User;
@@ -38,6 +44,7 @@ import com.um.rainguard.databinding.BottomSheetPreferencesBinding;
 import com.um.rainguard.databinding.DialogNavigationMenuBinding;
 import com.um.rainguard.databinding.PopupProfileBinding;
 import com.um.rainguard.ui.auth.MainActivity;
+import com.um.rainguard.utils.AuthPolicy;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
@@ -87,18 +94,15 @@ public abstract class BaseActivity extends ComponentActivity {
         if (role == null && preferences.getBoolean("remember", false)) {
             String savedRole = preferences.getString("role", null);
             String savedEmail = preferences.getString("email", null);
-            if (("admin".equals(savedRole) || "student".equals(savedRole))
-                    && savedEmail != null
+            if (AuthPolicy.isValidSession(savedRole, savedEmail)
                     && android.util.Patterns.EMAIL_ADDRESS.matcher(savedEmail).matches()) {
                 role = savedRole;
                 userEmail = savedEmail;
             }
         }
 
-        if (role == null || userEmail == null) {
-            Intent intent = new Intent(this, MainActivity.class);
-            startActivity(intent);
-            finish();
+        if (!AuthPolicy.isValidSession(role, userEmail)) {
+            redirectToSignIn();
             return;
         }
 
@@ -128,6 +132,18 @@ public abstract class BaseActivity extends ComponentActivity {
         initView();
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        CloudSync.getInstance(this).screenStarted();
+    }
+
+    @Override
+    protected void onStop() {
+        CloudSync.getInstance(this).screenStopped();
+        super.onStop();
+    }
+
     protected abstract int getLayoutResourceId();
 
     protected abstract String getInitialPage();
@@ -141,7 +157,7 @@ public abstract class BaseActivity extends ComponentActivity {
     protected void setupHeaderAndNavigation() {
         TextView breadcrumb = findViewById(R.id.workspace_breadcrumb);
         if (breadcrumb != null) {
-            breadcrumb.setText("Universiti Malaya / " + (isAdmin() ? "Operations" : "Campus safety"));
+            breadcrumb.setVisibility(View.GONE);
         }
 
         TextView title = findViewById(R.id.workspace_title);
@@ -166,7 +182,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         TextView roleBadge = findViewById(R.id.workspace_profile);
         if (roleBadge != null) {
-            roleBadge.setText(isAdmin() ? "🛡 Admin" : "🛡 Campus User");
+            roleBadge.setText(isAdmin() ? "Admin" : "Student");
             GradientDrawable badgeBg = new GradientDrawable();
             badgeBg.setColor(isAdmin() ? Color.rgb(254, 243, 199) : Color.rgb(239, 246, 255));
             badgeBg.setCornerRadius(UIUtils.dp(this, 12));
@@ -178,11 +194,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         TextView mockBadge = findViewById(R.id.mock_data_badge);
         if (mockBadge != null) {
-            GradientDrawable mockBg = new GradientDrawable();
-            mockBg.setColor(Color.rgb(255, 247, 237));
-            mockBg.setCornerRadius(UIUtils.dp(this, 12));
-            mockBg.setStroke(UIUtils.dp(this, 1), Color.rgb(254, 215, 170));
-            mockBadge.setBackground(mockBg);
+            mockBadge.setVisibility(View.GONE);
         }
 
         setupBottomNavigation();
@@ -199,7 +211,7 @@ public abstract class BaseActivity extends ComponentActivity {
         int visibleCount = Math.min(4, navItems.size());
         for (int i = 0; i < visibleCount; i++) {
             String pageKey = navItems.get(i)[0];
-            String label = navItems.get(i)[1];
+            String label = NavigationHelper.getNavShortLabel(pageKey, isAdmin());
             addNavItem(bottomNav, pageKey, label);
         }
         addNavItem(bottomNav, "more", "More");
@@ -207,11 +219,19 @@ public abstract class BaseActivity extends ComponentActivity {
 
     private void addNavItem(LinearLayout parent, String pageKey, String label) {
         TextView item = new TextView(this);
-        item.setText(NavigationHelper.getNavGlyph(pageKey) + "\n" + label);
+        String glyph = NavigationHelper.getNavGlyph(pageKey);
+        SpannableString content = new SpannableString(glyph + "\n" + label);
+        content.setSpan(new RelativeSizeSpan(1.5f), 0, glyph.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        item.setText(content);
         item.setGravity(Gravity.CENTER);
-        item.setTextSize(10);
-        item.setLineSpacing(0, 0.9f);
-        item.setTextColor(currentPage.equals(pageKey) ? Constants.NAVY : Constants.MUTED);
+        item.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        item.setMaxLines(2);
+        item.setEllipsize(TextUtils.TruncateAt.END);
+        item.setIncludeFontPadding(false);
+        item.setLineSpacing(0, 1.0f);
+        boolean active = currentPage.equals(pageKey);
+        item.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+        item.setTextColor(active ? Constants.NAVY : Constants.MUTED);
         item.setPadding(UIUtils.dp(this, 2), UIUtils.dp(this, 4), UIUtils.dp(this, 2), UIUtils.dp(this, 4));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -249,8 +269,8 @@ public abstract class BaseActivity extends ComponentActivity {
                 .setView(binding.getRoot())
                 .create();
 
-        binding.navDialogTitle.setText(isAdmin() ? "Admin navigation" : "Campus user navigation");
-        binding.navDialogSubtitle.setText("UM RainGuard · " + (isAdmin() ? "Admin" : "Campus User"));
+        binding.navDialogTitle.setText("Menu");
+        binding.navDialogSubtitle.setText(isAdmin() ? "Admin" : "Student");
         binding.btnCloseNavDialog.setOnClickListener(v -> dialog.dismiss());
 
         List<String[]> nav = NavigationHelper.getNavigationItems(isAdmin());
@@ -289,7 +309,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         PopupProfileBinding binding = PopupProfileBinding.inflate(getLayoutInflater());
         binding.popupUserEmail.setText(userEmail);
-        binding.popupUserRole.setText("Current role: " + (isAdmin() ? "Admin" : "Campus User"));
+        binding.popupUserRole.setText(isAdmin() ? "Admin" : "Student");
 
         PopupWindow popup = new PopupWindow(binding.getRoot(), UIUtils.dp(this, 240), ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setOutsideTouchable(true);
@@ -415,14 +435,33 @@ public abstract class BaseActivity extends ComponentActivity {
         }
     }
 
-    protected void signOut() {
-        preferences.edit().clear().apply();
-        role = null;
-        userEmail = null;
+    protected void redirectToSignIn() {
         Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+
+    public void signOut() {
+        preferences.edit().clear().commit();
+        role = null;
+        userEmail = null;
+        redirectToSignIn();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isFinishing() || isDestroyed()) return;
+        boolean remembered = preferences != null && preferences.getBoolean("remember", false);
+        String savedRole = preferences != null ? preferences.getString("role", null) : null;
+        String savedEmail = preferences != null ? preferences.getString("email", null) : null;
+        if (!remembered
+                || !AuthPolicy.isValidSession(savedRole, savedEmail)
+                || !savedRole.equals(role)
+                || !AuthPolicy.normalise(savedEmail).equals(AuthPolicy.normalise(userEmail))) {
+            redirectToSignIn();
+        }
     }
 
     protected void showToast(String message) {
@@ -455,7 +494,7 @@ public abstract class BaseActivity extends ComponentActivity {
             NavigationHelper.navigateTo(this, role, userEmail, "dashboard", null, "dashboard");
             finish();
         } else if (role != null) {
-            signOut();
+            finish();
         } else {
             finish();
         }

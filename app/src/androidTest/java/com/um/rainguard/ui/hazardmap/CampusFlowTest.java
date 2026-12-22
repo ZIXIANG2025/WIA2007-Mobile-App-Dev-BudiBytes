@@ -1,7 +1,9 @@
 package com.um.rainguard.ui.hazardmap;
 
+
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
@@ -29,6 +31,7 @@ import java.util.function.Predicate;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.*;
@@ -40,6 +43,12 @@ public class CampusFlowTest {
     private final RainGuardDatabase db = RainGuardDatabase.getInstance(inst.getTargetContext());
 
     private Intent open(Class<?> activity) {
+        inst.getTargetContext().getSharedPreferences(Constants.PREFERENCES, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("remember", true)
+                .putString("role", "student")
+                .putString("email", "student@um.edu.my")
+                .commit();
         return new Intent(inst.getTargetContext(), activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(Constants.EXTRA_ROLE,"student").putExtra(Constants.EXTRA_EMAIL,"student@um.edu.my");
     }
@@ -74,11 +83,13 @@ public class CampusFlowTest {
         try (ActivityScenario<HazardMapActivity> scene = ActivityScenario.launch(open(HazardMapActivity.class))) {
             await(scene, a -> count(a,R.id.map_results_container) == 2);
             capture("map");
+            scene.onActivity(a -> ((Spinner)a.findViewById(R.id.map_recency_spinner)).setSelection(2));
             scene.onActivity(a -> ((Spinner)a.findViewById(R.id.map_zone_spinner)).setSelection(8));
             await(scene,a -> count(a,R.id.map_results_container) == 1);
             scene.recreate();
             await(scene,a -> count(a,R.id.map_results_container) == 1);
             scene.onActivity(a -> {
+                assertEquals("Last 7 days", ((Spinner)a.findViewById(R.id.map_recency_spinner)).getSelectedItem());
                 assertEquals("KK8", ((Spinner)a.findViewById(R.id.map_zone_spinner)).getSelectedItem());
                 assertTrue(((TextView)a.findViewById(R.id.report_place)).getText().toString().contains("KK8"));
                 ((Spinner)a.findViewById(R.id.map_risk_spinner)).setSelection(3);
@@ -87,6 +98,7 @@ public class CampusFlowTest {
                     && a.findViewById(R.id.map_empty_text).getVisibility() == View.VISIBLE);
             capture("empty");
             scene.onActivity(a -> a.findViewById(R.id.pill_all).performClick());
+            scene.onActivity(a -> assertEquals("All", ((Spinner)a.findViewById(R.id.map_recency_spinner)).getSelectedItem()));
             await(scene,a -> count(a,R.id.map_results_container) == 2);
         }
     }
@@ -102,16 +114,17 @@ public class CampusFlowTest {
 
     @Test public void tapKk8PinAndPrefillReport() throws Exception {
         try (ActivityScenario<HazardMapActivity> scene = ActivityScenario.launch(open(HazardMapActivity.class))) {
-            await(scene,a -> count(a,R.id.map_results_container) == 2 && a.findViewById(R.id.map_sketch_view).getWidth()>0);
+            await(scene,a -> a.hasWindowFocus() && count(a,R.id.map_results_container) == 2
+                    && a.findViewById(R.id.map_sketch_view).getWidth()>0);
             scene.onActivity(a -> {
                 View map = a.findViewById(R.id.map_sketch_view);
                 tap(map,map.getWidth() * .21f,map.getHeight() * .27f);
             });
-            onView(withText("KK8 walkway to bus stop")).check(matches(isDisplayed()));
-            onView(withText(containsString("High risk"))).check(matches(isDisplayed()));
+            onView(withText("KK8 walkway to bus stop")).inRoot(isDialog()).check(matches(isDisplayed()));
+            onView(withText(containsString("High risk"))).inRoot(isDialog()).check(matches(isDisplayed()));
             capture("details");
             Instrumentation.ActivityMonitor monitor = inst.addMonitor(ReportSubmissionActivity.class.getName(),null,false);
-            onView(withText("Report here")).perform(click());
+            onView(withText("Report here")).inRoot(isDialog()).perform(click());
             Activity form = inst.waitForMonitorWithTimeout(monitor, 10000);
             inst.removeMonitor(monitor);
             assertNotNull(form);
@@ -223,7 +236,7 @@ public class CampusFlowTest {
                 form.findViewById(R.id.btn_submit_report).performClick();
             });
             inst.waitForIdleSync();
-            onView(withText("Continue")).perform(click());
+            onView(withText("Continue")).inRoot(isDialog()).perform(click());
             Activity reports = inst.waitForMonitorWithTimeout(list,10000);
             inst.removeMonitor(list);
             assertNotNull(reports);

@@ -132,6 +132,8 @@ public class UIUtils {
                 return "Flooded road";
             case FALLEN_TREE:
                 return "Fallen tree";
+            case BLOCKED_ROAD:
+                return "Blocked road";
             default:
                 return "Other";
         }
@@ -169,6 +171,8 @@ public class UIUtils {
                 return ReportCategory.FLOODED_ROAD;
             case "Fallen tree":
                 return ReportCategory.FALLEN_TREE;
+            case "Blocked road":
+                return ReportCategory.BLOCKED_ROAD;
             default:
                 return ReportCategory.OTHER;
         }
@@ -244,6 +248,26 @@ public class UIUtils {
         if (value.contains("KK8")) return "KK8";
         if (value.contains("Engineering") || value.contains("Faculty")) return "Faculty buildings";
         return "Central campus";
+    }
+
+    public static double latForPlace(String place) {
+        if (place == null) return 3.1200;
+        if (place.contains("Engineering")) return 3.1190;
+        if (place.contains("KK8")) return 3.1250;
+        if (place.contains("Library")) return 3.1215;
+        if (place.contains("Rimba")) return 3.1290;
+        if (place.contains("Dewan") || place.contains("Canselor")) return 3.1200;
+        return 3.1200;
+    }
+
+    public static double lngForPlace(String place) {
+        if (place == null) return 101.6600;
+        if (place.contains("Engineering")) return 101.6652;
+        if (place.contains("KK8")) return 101.6580;
+        if (place.contains("Library")) return 101.6630;
+        if (place.contains("Rimba")) return 101.6550;
+        if (place.contains("Dewan") || place.contains("Canselor")) return 101.6610;
+        return 101.6600;
     }
 
     private static SimpleDateFormat formatter(String pattern) {

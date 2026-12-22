@@ -1,0 +1,50 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.FieldFlow
+INSTRUMENTATION_STATUS: test=journey
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD REP-002 nine characters blocked
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REP-001 single RG-58A5 status=Under Review
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REV-003 no verify action on campus screen
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REV-001 second account sees zero
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REV-004 ID place category severity status date and clear OK
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History Under Review expected=1 actual=1
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD AI preview AI unavailable, manual review
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REV rejection without reason blocked; unverified assignment unavailable
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History Verified expected=2 actual=2
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REV-002 verified once; public
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History Verified expected=2 actual=2
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD REV-005 reopened RG-58A5 · 2026-12-21 22:28 MYT
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History In progress expected=3 actual=3
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAINT-001 assigned JPPHB Drainage Team; on task list
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History In progress expected=3 actual=3
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAINT-003 no student assign or complete controls
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAINT empty resolution blocked
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History Resolved expected=4 actual=4
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD MAINT-002 completed; removed from active projection
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD History Resolved expected=4 actual=4
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD NOTIF-001 correct owner and destination
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.FieldFlow
+INSTRUMENTATION_STATUS: test=journey
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 40.23
+OK (1 test)
