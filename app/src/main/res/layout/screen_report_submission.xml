@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Report a drainage issue"
+                android:text="Report hazard"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -46,7 +46,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Campus location"
+                android:text="Location"
                 android:textColor="#0F172A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -64,7 +64,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Hazard category"
+                android:text="Category"
                 android:textColor="#0F172A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -82,7 +82,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Observed severity"
+                android:text="Severity"
                 android:textColor="#0F172A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -133,7 +133,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
                     android:background="@drawable/primary_button_background"
-                    android:text="Confirm existing report"
+                    android:text="Confirm existing"
                     android:textAllCaps="false"
                     android:textColor="@color/surface"
                     android:textSize="13sp" />
@@ -147,7 +147,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
                     android:background="@drawable/secondary_button_background"
-                    android:text="Continue with new report"
+                    android:text="Submit new"
                     android:textAllCaps="false"
                     android:textColor="#0F172A"
                     android:textSize="13sp" />
@@ -182,7 +182,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Report photo (optional)"
+                android:text="Photo (optional)"
                 android:textColor="#0F172A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -196,7 +196,7 @@
                 android:background="@drawable/secondary_button_background"
                 android:gravity="start|center_vertical"
                 android:paddingHorizontal="14dp"
-                android:text="Choose File  No file chosen"
+                android:text="Choose photo"
                 android:textAllCaps="false"
                 android:textColor="#0F172A"
                 android:textSize="13sp" />
@@ -207,7 +207,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:background="@drawable/primary_button_background"
-                android:text="＋  Submit report"
+                android:text="Submit"
                 android:textAllCaps="false"
                 android:textColor="@color/surface"
                 android:textSize="14sp" />

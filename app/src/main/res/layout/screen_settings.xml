@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Your account"
+                android:text="Account"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -82,7 +82,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Current role"
+                    android:text="Role"
                     android:textColor="#667986"
                     android:textSize="14sp" />
 
@@ -116,7 +116,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Simulated demo session"
+                    android:text="Demo session"
                     android:textColor="#0F172A"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -137,7 +137,7 @@
                 android:background="@drawable/primary_button_background"
                 android:gravity="start|center_vertical"
                 android:paddingHorizontal="16dp"
-                android:text="⚙  Notification &amp; zone preferences"
+                android:text="⚙  Preferences"
                 android:textAllCaps="false"
                 android:textColor="@color/surface"
                 android:textSize="14sp" />

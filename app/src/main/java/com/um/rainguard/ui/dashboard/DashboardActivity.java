@@ -78,8 +78,8 @@ public class DashboardActivity extends BaseActivity {
         studentBinding.dashSettingsBtn.setOnClickListener(v -> navigate("settings"));
         studentBinding.dashBellBtn.setOnClickListener(v -> navigate("notifications"));
 
-        studentBinding.dashActionTitle.setText("Spotted a clogged drain?");
-        studentBinding.dashActionSubtitle.setText("Report it in under 30 seconds");
+        studentBinding.dashActionTitle.setText("Report a drain");
+        studentBinding.dashActionSubtitle.setText("Takes 30 seconds");
         studentBinding.dashActionCard.setOnClickListener(v -> navigate("report"));
 
         studentBinding.dashViewMapLink.setOnClickListener(v -> navigate("map"));
@@ -89,8 +89,8 @@ public class DashboardActivity extends BaseActivity {
         if (studentBinding == null) return;
         if (hazards == null || hazards.isEmpty()) {
             clearBriefObserver();
-            studentBinding.dashAiBriefText.setText("No recent AI triage is available.");
-            studentBinding.dashAiBriefFootnote.setText("AI suggestions only · reports require human review");
+            studentBinding.dashAiBriefText.setText("No tips yet.");
+            studentBinding.dashAiBriefFootnote.setText("Reviewed by staff");
             observedBriefReportId = null;
             return;
         }
@@ -108,10 +108,8 @@ public class DashboardActivity extends BaseActivity {
                     && !suggestion.safetyAdviceGenerated.trim().isEmpty();
             studentBinding.dashAiBriefText.setText(available
                     ? suggestion.safetyAdviceGenerated
-                    : "AI unavailable, manual review");
-            studentBinding.dashAiBriefFootnote.setText(available
-                    ? "Safety advice only · AI suggestions require human review"
-                    : "AI suggestions only · reports require human review");
+                    : "AI tip unavailable");
+            studentBinding.dashAiBriefFootnote.setText("Reviewed by staff");
         };
         briefTriage.observe(this, briefObserver);
     }
@@ -195,7 +193,7 @@ public class DashboardActivity extends BaseActivity {
 
         List<Report> matches = repository.visibleReports(true, userId, query, status, category, risk, day);
 
-        adminBinding.adminReportsSubtitle.setText(matches.size() + " reports · Review, verify and coordinate a response");
+        adminBinding.adminReportsSubtitle.setText(matches.size() + " reports");
 
         adminBinding.adminTableBody.removeAllViews();
         if (matches.isEmpty()) {

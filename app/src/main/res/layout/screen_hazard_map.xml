@@ -140,7 +140,8 @@
                 android:text="UM CAMPUS  /  SCHEMATIC"
                 android:textColor="#64748B"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -233,7 +234,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="10dp"
-                android:text="Tap a pin for details or a blank spot to report nearby."
+                android:text="Tap a pin for details. Tap the map to report."
                 android:textSize="13sp"
                 android:textColor="#405D69" />
 

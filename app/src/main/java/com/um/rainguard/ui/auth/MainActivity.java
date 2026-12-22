@@ -64,9 +64,7 @@ public class MainActivity extends Activity {
             role = view.getId() == binding.chooseAdmin.getId() ? "admin" : "student";
             binding.roleSelection.setVisibility(View.GONE);
             binding.loginForm.setVisibility(View.VISIBLE);
-            binding.loginRoleTitle.setText("admin".equals(role)
-                    ? "Admin / Maintenance Team"
-                    : "UM Campus User");
+            binding.loginRoleTitle.setText("admin".equals(role) ? "Admin" : "Student");
             binding.emailInput.setText("admin".equals(role) ? "admin@um.edu.my" : "student@um.edu.my");
             binding.passwordInput.setText("");
             binding.loginError.setVisibility(View.GONE);

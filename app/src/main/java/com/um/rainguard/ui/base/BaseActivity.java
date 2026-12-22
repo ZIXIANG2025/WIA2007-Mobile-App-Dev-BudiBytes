@@ -146,7 +146,7 @@ public abstract class BaseActivity extends ComponentActivity {
     protected void setupHeaderAndNavigation() {
         TextView breadcrumb = findViewById(R.id.workspace_breadcrumb);
         if (breadcrumb != null) {
-            breadcrumb.setText("Universiti Malaya / " + (isAdmin() ? "Operations" : "Campus safety"));
+            breadcrumb.setVisibility(View.GONE);
         }
 
         TextView title = findViewById(R.id.workspace_title);
@@ -171,7 +171,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         TextView roleBadge = findViewById(R.id.workspace_profile);
         if (roleBadge != null) {
-            roleBadge.setText(isAdmin() ? "🛡 Admin" : "🛡 Campus User");
+            roleBadge.setText(isAdmin() ? "Admin" : "Student");
             GradientDrawable badgeBg = new GradientDrawable();
             badgeBg.setColor(isAdmin() ? Color.rgb(254, 243, 199) : Color.rgb(239, 246, 255));
             badgeBg.setCornerRadius(UIUtils.dp(this, 12));
@@ -183,11 +183,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         TextView mockBadge = findViewById(R.id.mock_data_badge);
         if (mockBadge != null) {
-            GradientDrawable mockBg = new GradientDrawable();
-            mockBg.setColor(Color.rgb(255, 247, 237));
-            mockBg.setCornerRadius(UIUtils.dp(this, 12));
-            mockBg.setStroke(UIUtils.dp(this, 1), Color.rgb(254, 215, 170));
-            mockBadge.setBackground(mockBg);
+            mockBadge.setVisibility(View.GONE);
         }
 
         setupBottomNavigation();
@@ -262,8 +258,8 @@ public abstract class BaseActivity extends ComponentActivity {
                 .setView(binding.getRoot())
                 .create();
 
-        binding.navDialogTitle.setText(isAdmin() ? "Admin navigation" : "Campus user navigation");
-        binding.navDialogSubtitle.setText("UM RainGuard · " + (isAdmin() ? "Admin" : "Campus User"));
+        binding.navDialogTitle.setText("Menu");
+        binding.navDialogSubtitle.setText(isAdmin() ? "Admin" : "Student");
         binding.btnCloseNavDialog.setOnClickListener(v -> dialog.dismiss());
 
         List<String[]> nav = NavigationHelper.getNavigationItems(isAdmin());
@@ -302,7 +298,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         PopupProfileBinding binding = PopupProfileBinding.inflate(getLayoutInflater());
         binding.popupUserEmail.setText(userEmail);
-        binding.popupUserRole.setText("Current role: " + (isAdmin() ? "Admin" : "Campus User"));
+        binding.popupUserRole.setText(isAdmin() ? "Admin" : "Student");
 
         PopupWindow popup = new PopupWindow(binding.getRoot(), UIUtils.dp(this, 240), ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setOutsideTouchable(true);

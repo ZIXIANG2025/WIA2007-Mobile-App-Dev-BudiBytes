@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Analytics &amp; Activity"
+                android:text="Analytics"
                 android:textColor="#172B3A"
                 android:textSize="23sp"
                 android:textStyle="bold" />
@@ -42,7 +42,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Sample report trends for the UM campus demo."
+                android:text="Report trends (demo)."
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -51,7 +51,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="6dp"
-                android:text="Report status breakdown"
+                android:text="Status breakdown"
                 android:textColor="#172B3A"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -71,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
-                android:text="Recurring hotspots · historical sample"
+                android:text="Hotspots (demo)"
                 android:textColor="#172B3A"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -97,7 +97,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Blockage recurrence factor: 95% · sample historical estimate"
+                    android:text="Recurrence: 95%"
                     android:textColor="#667986"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -123,7 +123,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Blockage recurrence factor: 70% · sample historical estimate"
+                    android:text="Recurrence: 70%"
                     android:textColor="#667986"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -149,7 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Blockage recurrence factor: 40% · sample historical estimate"
+                    android:text="Recurrence: 40%"
                     android:textColor="#667986"
                     android:textSize="12sp" />
             </LinearLayout>

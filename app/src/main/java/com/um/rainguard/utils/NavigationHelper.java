@@ -43,21 +43,21 @@ public class NavigationHelper {
     public static List<String[]> getNavigationItems(boolean isAdmin) {
         if (isAdmin) {
             return Arrays.asList(
-                    new String[]{"dashboard", "Admin Dashboard"},
+                    new String[]{"dashboard", "Dashboard"},
                     new String[]{"all-reports", "All Reports"},
-                    new String[]{"tasks", "Maintenance Tasks"},
-                    new String[]{"home", "Campus Home"},
-                    new String[]{"analytics", "Analytics & Activity"},
-                    new String[]{"settings", "Profile & Settings"});
+                    new String[]{"tasks", "Tasks"},
+                    new String[]{"home", "Campus"},
+                    new String[]{"analytics", "Analytics"},
+                    new String[]{"settings", "Settings"});
         }
         return Arrays.asList(
                 new String[]{"dashboard", "Home"},
                 new String[]{"map", "Hazard Map"},
                 new String[]{"report", "Report"},
                 new String[]{"reports", "My Reports"},
-                new String[]{"risk", "Risk Overview"},
+                new String[]{"risk", "Risk"},
                 new String[]{"notifications", "Notifications"},
-                new String[]{"settings", "Profile & Settings"});
+                new String[]{"settings", "Settings"});
     }
 
     public static String getPageTitle(String page, boolean isAdmin) {

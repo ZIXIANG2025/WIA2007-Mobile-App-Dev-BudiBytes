@@ -44,7 +44,7 @@ public final class PublicHazards {
             }
             home.statOpenCount.setText(String.valueOf(open));
             home.statProgressCount.setText(String.valueOf(rows.size() - open));
-            home.dashRainAlert.setText("Active high-risk hazards on campus: " + high);
+            home.dashRainAlert.setText("High-risk hazards: " + high);
             home.nearbyReportsContainer.removeAllViews();
             for (int i = 0; i < Math.min(3, rows.size()); i++) {
                 addCard(home.nearbyReportsContainer, rows.get(i), true);

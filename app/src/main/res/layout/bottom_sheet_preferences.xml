@@ -67,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="Heavy rainfall alerts\nSample rainfall warnings for Klang Valley"
+            android:text="Heavy rain alerts\nKlang Valley forecasts"
             android:textColor="#0F172A"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
     </LinearLayout>
@@ -85,7 +85,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="Flash flood warnings\nWhen blocked drains coincide with heavy rain"
+            android:text="Flash flood alerts\nBlocked drains + heavy rain"
             android:textColor="#0F172A"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
     </LinearLayout>
@@ -103,7 +103,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="false"
-            android:text="Weekly campus summary\nResolved reports and hotspot trends"
+            android:text="Weekly summary\nResolved reports &amp; hotspots"
             android:textColor="#0F172A"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
     </LinearLayout>
@@ -115,7 +115,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Subscribed campus zones"
+        android:text="Zones"
         android:textColor="#0F172A"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -125,7 +125,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:layout_marginBottom="8dp"
-        android:text="You'll get drainage alerts for the zones you select."
+        android:text="Alerts for selected zones."
         android:textColor="#667986"
         android:textSize="12sp" />
 
@@ -145,7 +145,7 @@
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:background="@drawable/primary_button_background"
-        android:text="Save preferences"
+        android:text="Save"
         android:textAllCaps="false"
         android:textColor="@color/surface"
         android:textSize="14sp" />

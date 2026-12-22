@@ -41,6 +41,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/muted"
                 android:textSize="11sp"
+                android:visibility="gone"
                 tools:text="Universiti Malaya / Campus safety" />
 
             <TextView
@@ -68,7 +69,8 @@
                 android:text="Mock data"
                 android:textColor="#C2410C"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/workspace_notifications"
@@ -86,7 +88,7 @@
                 android:layout_marginStart="6dp"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
-                android:text="🛡 Campus User"
+                android:text="Student"
                 android:textColor="#1D4ED8"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -101,7 +103,7 @@
         android:background="@color/background"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:text="⚠  Demo weather, hazards and AI summaries · not live campus information"
+        android:text="Demo data, not live"
         android:textColor="@color/muted"
         android:textSize="12sp" />
 
@@ -149,7 +151,7 @@
                             android:id="@+id/dash_hero_subtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Selamat pagi, UM community"
+                            android:text="Selamat pagi"
                             android:textColor="#A5F3FC"
                             android:textSize="13sp" />
 
@@ -227,7 +229,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Kuala Lumpur · next 3 hours"
+                            android:text="Kuala Lumpur · next 3 hrs"
                             android:textColor="#64748B"
                             android:textSize="12sp" />
 
@@ -379,7 +381,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="✨  AI INCIDENT BRIEF"
+                    android:text="✨  AI tip"
                     android:textColor="#93C5FD"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -389,7 +391,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="No recent AI triage is available."
+                    android:text="No tips yet."
                     android:textColor="@color/surface"
                     android:textSize="14sp" />
 
@@ -398,7 +400,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="AI suggestions only · reports require human review"
+                    android:text="Reviewed by staff"
                     android:textColor="#93C5FD"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -433,7 +435,7 @@
                         android:id="@+id/dash_action_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Spotted a clogged drain?"
+                        android:text="Report a drain"
                         android:textColor="#451A03"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -442,7 +444,7 @@
                         android:id="@+id/dash_action_subtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Report it in under 30 seconds"
+                        android:text="Takes 30 seconds"
                         android:textColor="#78350F"
                         android:textSize="12sp" />
                 </LinearLayout>
