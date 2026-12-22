@@ -13,7 +13,7 @@ public class Constants {
     public static final int DANGER = Color.rgb(180, 35, 24);
     public static final int SUCCESS = Color.rgb(21, 115, 71);
 
-    /** Sign-in "remember me" values only — report and preference data live in Room now. */
+    /** Saved login session (email and role, never password) — report and preference data live in Room. */
     public static final String PREFERENCES = "rainguard-demo-session";
 
     public static final String EXTRA_ROLE = "screen_role";

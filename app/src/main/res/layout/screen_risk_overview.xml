@@ -32,7 +32,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Risk Overview"
+                android:text="Risk"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -42,7 +42,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Sample risk estimates based on rainfall, slope and blockage recurrence."
+                android:text="Sample estimates by rain and blockage."
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -81,7 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Heavy afternoon showers expected"
+                        android:text="Heavy showers expected"
                         android:textColor="#0F172A"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -109,7 +109,7 @@
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="@color/surface"
         android:gravity="center"
         android:orientation="horizontal"

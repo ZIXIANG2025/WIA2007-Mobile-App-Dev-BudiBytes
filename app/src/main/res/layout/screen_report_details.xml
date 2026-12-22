@@ -161,7 +161,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Avoid flooded or slippery walkways. Use covered routes. Do not enter flowing water or approach electrical equipment near ponding."
+                        android:text="Avoid flooded paths. Do not enter flowing water."
                         android:textColor="#334155"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -216,7 +216,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Completed maintenance tasks officially change the report to Resolved."
+                    android:text="Marked Resolved when maintenance finishes."
                     android:textColor="#667986"
                     android:textSize="12sp" />
 
@@ -232,7 +232,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Report history &amp; updates"
+                android:text="History"
                 android:textColor="#0F172A"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -255,7 +255,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Community observations"
+                    android:text="Community check"
                     android:textColor="#0F172A"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -294,7 +294,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Community observations do not change the official report status."
+                    android:text="Does not change official status."
                     android:textColor="#667986"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -322,7 +322,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="✦  AI-assisted review"
+                        android:text="✦  AI review"
                         android:textColor="#075985"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -331,7 +331,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:id="@+id/detail_ai_status_text"
-                        android:text="Demo rule-based output · not a live AI model"
+                        android:text="Demo output · not live AI"
                         android:textColor="#667986"
                         android:textSize="11sp" />
 
@@ -350,7 +350,7 @@
                         android:layout_height="36dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/secondary_button_background"
-                        android:text="Override suggested severity"
+                        android:text="Override severity"
                         android:textAllCaps="false"
                         android:textColor="@color/primary_dark"
                         android:textSize="11sp" />
@@ -370,7 +370,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Suggested next action"
+                        android:text="Next action"
                         android:textColor="@color/foreground"
                         android:textSize="12sp" />
 
@@ -398,7 +398,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Duplicate-report suggestions"
+                        android:text="Possible duplicates"
                         android:textColor="#172B3A"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -413,7 +413,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Review descriptions before deciding whether reports describe the same incident."
+                        android:text="Check before merging reports."
                         android:textColor="#667986"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -423,7 +423,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:text="Administrator actions"
+                    android:text="Admin actions"
                     android:textColor="#172B3A"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -518,7 +518,7 @@
                     android:layout_height="36dp"
                     android:layout_marginBottom="6dp"
                     android:background="@drawable/secondary_button_background"
-                    android:text="Add inspection / completion photo"
+                    android:text="Add photo"
                     android:textAllCaps="false"
                     android:textColor="#075985"
                     android:textSize="11sp"
@@ -540,7 +540,7 @@
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="@color/surface"
         android:gravity="center"
         android:orientation="horizontal"

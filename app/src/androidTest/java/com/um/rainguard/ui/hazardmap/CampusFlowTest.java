@@ -2,6 +2,7 @@ package com.um.rainguard.ui.hazardmap;
 
 import android.app.Activity;
 import android.app.Instrumentation;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
@@ -41,6 +42,12 @@ public class CampusFlowTest {
     private final RainGuardDatabase db = RainGuardDatabase.getInstance(inst.getTargetContext());
 
     private Intent open(Class<?> activity) {
+        inst.getTargetContext().getSharedPreferences(Constants.PREFERENCES, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("remember", true)
+                .putString("role", "student")
+                .putString("email", "student@um.edu.my")
+                .commit();
         return new Intent(inst.getTargetContext(), activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(Constants.EXTRA_ROLE,"student").putExtra(Constants.EXTRA_EMAIL,"student@um.edu.my");
     }

@@ -89,6 +89,16 @@ public abstract class FlowSupport {
     }
 
     void go(Class<?> type, String account) {
+        SharedPreferences prefs = c.getSharedPreferences(Constants.PREFERENCES, Context.MODE_PRIVATE);
+        if (type == MainActivity.class) {
+            prefs.edit().clear().commit();
+        } else {
+            prefs.edit()
+                    .putBoolean("remember", true)
+                    .putString("role", admin.equals(account) ? "admin" : "student")
+                    .putString("email", account)
+                    .commit();
+        }
         Intent t =
                 new Intent(c, type)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -130,7 +140,8 @@ public abstract class FlowSupport {
         go(MainActivity.class, account);
         hit(admin.equals(account) ? R.id.choose_admin : R.id.choose_student);
         input(R.id.email_input, account);
-        input(R.id.password_input, "RainGuard123!");
+        input(R.id.password_input,
+                admin.equals(account) ? AuthPolicy.ADMIN_PASSWORD : AuthPolicy.STUDENT_PASSWORD);
         hit(R.id.sign_in);
         screen(DashboardActivity.class);
     }

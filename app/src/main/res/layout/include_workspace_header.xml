@@ -38,6 +38,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/muted"
                 android:textSize="11sp"
+                android:visibility="gone"
                 tools:text="Universiti Malaya / Campus safety" />
 
             <TextView
@@ -65,7 +66,8 @@
                 android:text="Mock data"
                 android:textColor="#C2410C"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/workspace_notifications"
@@ -83,7 +85,7 @@
                 android:layout_marginStart="6dp"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
-                android:text="🛡 Campus User"
+                android:text="Student"
                 android:textColor="#1D4ED8"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -98,7 +100,7 @@
         android:background="@color/background"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:text="⚠  Demo weather, hazards and AI summaries · not live campus information"
+        android:text="Demo data, not live"
         android:textColor="@color/muted"
         android:textSize="12sp" />
 </LinearLayout>

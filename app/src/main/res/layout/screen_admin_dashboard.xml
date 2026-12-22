@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Campus drainage operations"
+                android:text="Drainage operations"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -42,7 +42,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Review hazards. Coordinate maintenance. Keep campus moving."
+                android:text="Review and manage reports."
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -54,7 +54,7 @@
                 android:background="@drawable/secondary_button_background"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="Admin / Maintenance Team"
+                android:text="Admin"
                 android:textColor="#075985"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -280,7 +280,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Pre-rain inspection priority"
+                        android:text="Pre-rain priority"
                         android:textColor="#0F172A"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -289,7 +289,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sample forecast peaks at 2 PM. Prioritise blocked culverts near Engineering and the KK8 walkway."
+                        android:text="Peak rain at 2 PM. Check Engineering and KK8."
                         android:textColor="#334155"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -299,7 +299,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="All drainage reports"
+                android:text="All reports"
                 android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -309,7 +309,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="3 reports · Review, verify and coordinate a response"
+                android:text="3 reports"
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -376,7 +376,7 @@
                 android:id="@+id/admin_reports_empty_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No reports match your search."
+                android:text="No matching reports."
                 android:textColor="#667986"
                 android:textSize="14sp"
                 android:visibility="gone" />
@@ -512,7 +512,7 @@
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="@color/surface"
         android:gravity="center"
         android:orientation="horizontal"

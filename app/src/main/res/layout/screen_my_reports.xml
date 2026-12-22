@@ -34,7 +34,7 @@
                 android:id="@+id/reports_header_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Your drainage reports"
+                android:text="My reports"
                 android:textColor="#0F172A"
                 android:textSize="23sp"
                 android:textStyle="bold" />
@@ -43,7 +43,7 @@
                 android:id="@+id/reports_header_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Updates from the maintenance team"
+                android:text="Maintenance updates"
                 android:textColor="#667986"
                 android:textSize="13sp" />
 
@@ -118,7 +118,7 @@
                 android:id="@+id/reports_empty_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No reports match your search."
+                android:text="No matching reports."
                 android:textColor="#667986"
                 android:textSize="14sp"
                 android:visibility="gone" />
@@ -234,7 +234,7 @@
     <LinearLayout
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="72dp"
         android:background="@color/surface"
         android:gravity="center"
         android:orientation="horizontal"

@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
@@ -33,6 +34,7 @@ import com.um.rainguard.data.model.User;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.model.VerificationLog;
 import com.um.rainguard.database.RainGuardDatabase;
+import com.um.rainguard.utils.AuthPolicy;
 import com.um.rainguard.utils.UIUtils;
 
 import java.io.InputStream;
@@ -120,12 +122,12 @@ public class ReportRepository {
         return UUID.nameUUIDFromBytes(("rainguard:" + normalised).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** Insert the signed-in account if the users table does not have it yet. */
+    /** Insert the signed-in account if absent; existing users' roles are never changed at login. */
     public void ensureUser(String email, String role) {
         if (email == null) return;
-        String normalised = email.trim().toLowerCase(Locale.ROOT);
+        String normalised = AuthPolicy.normalise(email);
         String userId = userIdForEmail(normalised);
-        UserRole userRole = "admin".equals(role) ? UserRole.ADMIN : UserRole.STUDENT;
+        UserRole userRole = AuthPolicy.roleForNewUser(role, normalised);
 
         RainGuardDatabase.databaseExecutor.execute(() -> {
             User existing = database.userDao().getById(userId);
@@ -133,9 +135,6 @@ public class ReportRepository {
                 User user = User.create(normalised, displayNameFor(normalised), userRole);
                 user.userId = userId;
                 database.userDao().upsert(user);
-            } else if (existing.role != userRole) {
-                existing.role = userRole;
-                database.userDao().upsert(existing);
             }
         });
     }
@@ -558,8 +557,7 @@ public class ReportRepository {
             String[] failure = {null};
             long now = System.currentTimeMillis();
             database.runInTransaction(() -> {
-                User admin = database.userDao().getById(adminId);
-                if (admin == null || admin.role != UserRole.ADMIN) {
+                if (!ModerationRules.isAdmin(database.userDao(), adminId)) {
                     failure[0] = "Administrators only.";
                     return;
                 }
@@ -611,10 +609,10 @@ public class ReportRepository {
     public void verify(String reportId, String actorId) {
         long now = System.currentTimeMillis();
         write(() -> {
-            database.reportDao().updateStatus(reportId, ReportStatus.VERIFIED, now);
-            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.VERIFY,
-                    ReportStatus.PENDING_MODERATOR, ReportStatus.VERIFIED,
-                    "Report verified by maintenance administrator.", null, now));
+            if (!ModerationRules.applyVerify(database.userDao(), database.reportDao(),
+                    database.verificationLogDao(), reportId, actorId, now)) {
+                Log.w("ReportRepository", "Moderation rejected: verify by " + actorId);
+            }
         });
     }
 
@@ -622,9 +620,10 @@ public class ReportRepository {
         if (remarks == null || remarks.trim().isEmpty()) return;
         long now = System.currentTimeMillis();
         write(() -> {
-            database.reportDao().updateStatus(reportId, ReportStatus.REJECTED, now);
-            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.REJECT,
-                    ReportStatus.PENDING_MODERATOR, ReportStatus.REJECTED, remarks, null, now));
+            if (!ModerationRules.applyReject(database.userDao(), database.reportDao(),
+                    database.verificationLogDao(), reportId, actorId, remarks, now)) {
+                Log.w("ReportRepository", "Moderation rejected: reject by " + actorId);
+            }
         });
     }
 
@@ -632,40 +631,31 @@ public class ReportRepository {
         if (remarks == null || remarks.trim().isEmpty()) return;
         long now = System.currentTimeMillis();
         write(() -> {
-            database.reportDao().updateStatus(reportId, ReportStatus.DUPLICATE, now);
-            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.MARK_DUPLICATE,
-                    ReportStatus.PENDING_MODERATOR, ReportStatus.DUPLICATE, remarks, null, now));
+            if (!ModerationRules.applyMarkDuplicate(database.userDao(), database.reportDao(),
+                    database.verificationLogDao(), reportId, actorId, remarks, now)) {
+                Log.w("ReportRepository", "Moderation rejected: markDuplicate by " + actorId);
+            }
         });
     }
 
     public void assign(String reportId, String actorId, String team, String instructions) {
         long now = System.currentTimeMillis();
         write(() -> {
-            Report report = database.reportDao().getById(reportId);
-            if (report == null || report.status != ReportStatus.VERIFIED) return;
-            report.assignedTeam = team;
-            report.instructions = instructions;
-            report.taskStatus = TaskStatus.ASSIGNED;
-            report.status = ReportStatus.IN_PROGRESS;
-            report.updatedAt = now;
-            database.reportDao().update(report);
-            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.ASSIGN,
-                    ReportStatus.VERIFIED, ReportStatus.IN_PROGRESS,
-                    "Maintenance assigned to " + team + ". Instructions: " + instructions, team, now));
+            if (!ModerationRules.applyAssign(database.userDao(), database.reportDao(),
+                    database.verificationLogDao(), reportId, actorId, team, instructions, now)) {
+                Log.w("ReportRepository", "Moderation rejected: assign by " + actorId);
+            }
         });
     }
 
     public void updateProgress(String reportId, String actorId, TaskStatus taskStatus, String notes) {
         long now = System.currentTimeMillis();
+        String progressText = UIUtils.taskStatusLabel(taskStatus) + ": " + notes;
         write(() -> {
-            Report report = database.reportDao().getById(reportId);
-            if (report == null) return;
-            report.taskStatus = taskStatus;
-            report.updatedAt = now;
-            database.reportDao().update(report);
-            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.UPDATE_PROGRESS,
-                    report.status, report.status,
-                    UIUtils.taskStatusLabel(taskStatus) + ": " + notes, report.assignedTeam, now));
+            if (!ModerationRules.applyUpdateProgress(database.userDao(), database.reportDao(),
+                    database.verificationLogDao(), reportId, actorId, taskStatus, progressText, now)) {
+                Log.w("ReportRepository", "Moderation rejected: updateProgress by " + actorId);
+            }
         });
     }
 
@@ -673,23 +663,20 @@ public class ReportRepository {
         if (notes == null || notes.trim().isEmpty()) return;
         long now = System.currentTimeMillis();
         write(() -> {
-            Report report = database.reportDao().getById(reportId);
-            if (report == null || report.status != ReportStatus.IN_PROGRESS) return;
-            report.status = ReportStatus.RESOLVED;
-            report.taskStatus = TaskStatus.COMPLETED;
-            report.resolutionNotes = notes;
-            report.resolvedAt = now;
-            report.updatedAt = now;
-            database.reportDao().update(report);
-            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.RESOLVE,
-                    ReportStatus.IN_PROGRESS, ReportStatus.RESOLVED,
-                    "Task completed; report resolved. " + notes, report.assignedTeam, now));
+            if (!ModerationRules.applyResolve(database.userDao(), database.reportDao(),
+                    database.verificationLogDao(), reportId, actorId, notes, now)) {
+                Log.w("ReportRepository", "Moderation rejected: resolve by " + actorId);
+            }
         });
     }
 
     public void attachCompletionPhoto(String reportId, String actorId, String photoUri) {
         long now = System.currentTimeMillis();
         write(() -> {
+            if (!ModerationRules.isAdmin(database.userDao(), actorId)) {
+                Log.w("ReportRepository", "Moderation rejected: attachCompletionPhoto by " + actorId);
+                return;
+            }
             Report report = database.reportDao().getById(reportId);
             if (report == null) return;
             report.completionPhotoUri = photoUri;
@@ -724,16 +711,7 @@ public class ReportRepository {
     private VerificationLog log(String reportId, String actorId, ReviewAction action,
                                 ReportStatus fromStatus, ReportStatus toStatus,
                                 String remarks, String team, long now) {
-        VerificationLog entry = new VerificationLog();
-        entry.reportId = reportId;
-        entry.actorId = actorId == null ? "" : actorId;
-        entry.action = action;
-        entry.fromStatus = fromStatus;
-        entry.toStatus = toStatus;
-        entry.remarks = remarks == null ? "" : remarks;
-        entry.team = team;
-        entry.createdAt = now;
-        return entry;
+        return ModerationRules.log(reportId, actorId, action, fromStatus, toStatus, remarks, team, now);
     }
 
     private List<String> findDuplicateIds(Report report) {

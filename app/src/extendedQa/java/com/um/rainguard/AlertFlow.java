@@ -59,6 +59,12 @@ public class AlertFlow {
         current.message = "Test active";
         db.alertDao().upsert(stale);
         db.alertDao().upsert(current);
+        c.getSharedPreferences(Constants.PREFERENCES, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("remember", true)
+                .putString("role", "admin")
+                .putString("email", "admin@um.edu.my")
+                .commit();
         Intent t =
                 new Intent(c, NotificationsActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
