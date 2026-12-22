@@ -97,7 +97,7 @@ public class ModerationRulesTest {
     @Test
     public void studentCannotUpdateProgress() {
         assertFalse(ModerationRules.applyUpdateProgress(users, reports, logs, report.reportId, student.userId,
-                TaskStatus.IN_PROGRESS, "In progress: working", 100L));
+                TaskStatus.REPAIR_IN_PROGRESS, "Repair in progress: working", 100L));
         assertEquals(0, reports.updateCalls);
         assertTrue(logs.entries.isEmpty());
     }
