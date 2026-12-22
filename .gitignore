@@ -31,5 +31,8 @@ render.experimental.xml
 # Google Services (e.g. APIs or Firebase)
 google-services.json
 
+# Cloud database settings (copy docs/cloud/cloud.properties.example here)
+app/src/main/assets/cloud.properties
+
 # Android Profiling
 *.hprof
