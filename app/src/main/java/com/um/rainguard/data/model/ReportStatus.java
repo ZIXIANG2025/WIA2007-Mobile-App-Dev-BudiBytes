@@ -20,7 +20,8 @@ public enum ReportStatus {
     VERIFIED,
     IN_PROGRESS,
     RESOLVED,
-    REJECTED;
+    REJECTED,
+    DUPLICATE;
 
     /** Statuses that may appear on the PUBLIC hazard map. */
     public static final List<ReportStatus> PUBLIC_STATUSES =

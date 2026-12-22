@@ -885,3 +885,195 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 **Follow-ups**
 
 * Verify PR #14's GitHub Actions check (`Lint, test, and build debug APK`) turns green after pushing, and test report submission + admin AI override on an emulator/device.
+
+
+### AI-2026-12-21-08 — Integrate Module 1 (`feature/module-1-hazardreporting`) cleanly with `main` (Modules 2 & 3)
+
+| | |
+|---|---|
+| **Date** | 2026-12-21 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(hazardreporting): merge main into feature/module-1-hazardreporting and resolve regressions AI-2026-12-21-08` |
+| **Tool** | Antigravity AI coding assistant |
+| **AI used for** | `ReportRepository.java`, `ReportSubmissionActivity.java`, `ReportDetailsActivity.java`, `MyReportsActivity.java`, `HazardMapActivity.java`, `screen_report_submission.xml`, `HazardReportingModuleTest.java`, `docs/database-layer.md`, `docs/layout-view-hierarchy.md`, `docs/activity-lifecycle-plan.md`, `docs/ai-usage-log.md` (and removed duplicate `utils/Result.java`) |
+| **Prompts** | see below |
+| **Verification** | `:app:lintDebug`, `:app:testDebugUnitTest`, `:app:compileDebugAndroidTestJavaWithJavac`, and `:app:assembleDebug` executed with JDK 25 (**BUILD SUCCESSFUL**). **Not run on a physical device or emulator in this session.** |
+| **Human changes** | Author audited `main` vs. unmerged branches first, then selected `origin/feature/module-1-hazardreporting` (`05f6921`) as the first integration task and explicitly highlighted the four regressions to prevent (`utils.Result` duplication, Module 2 `pinX`/`pinY` & `PublicHazards` overwrite, Module 3 `AiTriageService` & safety-advice dialog overwrite, and `ReportDetailsActivity` owner/admin privacy gate). |
+
+**Prompts**
+
+> 1. "now check the main repositories, check about is that logic requirement fullfill the documentation listed, and also check if theres is any unmatch, logic error, or any module still left behind, DONT EDIT ANY things"
+> 2. "ok i think we will solve this, focus on this task first
+>    1. Modules Left Behind / Unmerged Work
+>    Module 1 branch is still unmerged on remote (origin/feature/module-1-hazardreporting @ 05f6921)..."
+
+**What the AI produced**
+
+* Removed duplicate `app/src/main/java/com/um/rainguard/utils/Result.java` and standardized Module 1 methods and `HazardReportingModuleTest` on `com.um.rainguard.data.model.Result<T>`.
+* `ReportRepository.java` — merged Module 1 functions (`createReport` returning `Result<String>` without UI-thread `CountDownLatch` blocking, `uploadPhoto` 2 MB stream + bitmap bounds validation, `findSimilarReport` open-report matching, `getMyReports` over `ReportDao.observeByReporter`, `getReportDetails` enforcing owner/admin `"not allowed"` with sanitized `AiTriage`, and `confirmStillThere`/`markCleared` campus-user-only voting with duplicate-vote guard) while preserving `main`'s `pinX`/`pinY` coordinates and `AiTriageService` (`DemoAiTriageClient`) pipeline.
+* `ReportSubmissionActivity.java` & `screen_report_submission.xml` — combined Module 1's `uploadPhoto` check, `btn_remove_photo`, `onSaveInstanceState`/`onRestoreInstanceState`, open-report duplicate banner, and `confirmStillThere` vote guard with Module 2's map pin prefill and Module 3's post-submission `"Report submitted"` safety-advice dialog.
+* `ReportDetailsActivity.java` — rejected `05f6921`'s `isPublicHazard` bypass so non-owners cannot open another user's `Report` details (enforcing MS-01 Module 1 *"Owner or admin only"*), and wired `confirmStillThere` / `markCleared`.
+* `HazardMapActivity.java` — preserved `main`'s Module 2 `PublicHazards` + `MapSketchView` implementation.
+* `MyReportsActivity.java` — wired `repository.getMyReports(userId)` for campus users and dynamically populated all `ReportCategory` filter options.
+* `HazardReportingModuleTest.java` — migrated to `data.model.Result`, replaced fragile `Thread.sleep(150)` calls with bounded polling, and added admin community-vote rejection assertions.
+* Updated `DB-01` §4, `UI-01` §5.1 / §6.6 / §15.1, `LC-01` §5.5 / §5.6, and appended this `AI-01` entry.
+
+**How it was checked**
+
+* Verified zero Git conflict markers remain across the repository and recalculated `screen_report_submission.xml` node counts via the `UI-01 §15.2` PowerShell check (`depth=4`, `elements=27`, `ids=17`).
+* Ran `.\gradlew.bat --no-daemon :app:lintDebug :app:testDebugUnitTest :app:compileDebugAndroidTestJavaWithJavac :app:assembleDebug` under JDK 25: **BUILD SUCCESSFUL**.
+* Instrumented device tests (`HazardReportingModuleTest`, `CampusFlowTest`) were compiled and type-checked against Room/ViewBinding, not executed on an attached emulator in this turn.
+
+**What stayed human**
+
+* Architectural audit direction, task prioritization, and final review before pushing/opening or merging the Module 1 pull request.
+
+**Follow-ups**
+
+* Push `feature/module-1-hazardreporting` and open/merge the Pull Request into `main` (or run `HazardReportingModuleTest` + `CampusFlowTest` on a disposable emulator).
+
+### AI-2026-12-22-02 — Add DUPLICATE status and admin Mark as Duplicate workflow
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(verification): add DUPLICATE status and admin Mark as Duplicate workflow` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `ReportStatus.java`, `ReviewAction.java`, `ReportRepository.java`, `ReportDetailsActivity.java`, `screen_report_details.xml`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | Gradle compile and build successfully. **Not run on a device.** |
+| **Human changes** | Author requested and verified the DUPLICATE status addition, Mark as Duplicate admin button, note requirement, and exclusion from public map statuses. |
+
+**Prompts**
+
+> 1. "Add DUPLICATE to ReportStatus and a Mark as duplicate button for admins in ui/reportdetails/ReportDetailsActivity.java. Require a note, as Reject does. Make sure DUPLICATE reports never appear on the public map... Run ./gradlew testDebugUnitTest. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `ReportStatus.java` — added `DUPLICATE` enum value (excluded from public map statuses).
+* `ReviewAction.java` — added `MARK_DUPLICATE` audit action.
+* `ReportRepository.java` — added `markDuplicate` method with transaction logging.
+* `ReportDetailsActivity.java` & `screen_report_details.xml` — added "Mark as Duplicate" button and note-required dialog validation.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-02`.
+
+**How it was checked**
+
+* Verified compilation and build successfully with IDE and compiler.
+
+**What stayed human**
+
+* All architectural constraints, enum definitions, and feature validation were overseen by the human author.
+
+**Follow-ups**
+
+* Optional QA on device/emulator.
+
+### AI-2026-12-22-03 — Add Sort dropdown (Newest, Oldest, Category, Location, Status) to MyReportsActivity
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(reports): add Sort dropdown to MyReportsActivity and AllReportsActivity` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `MyReportsActivity.java`, `screen_my_reports.xml`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `./gradlew testDebugUnitTest` and build pass successfully. |
+| **Human changes** | Author requested and verified the Sort dropdown UI and in-memory sorting implementation in `updateTableResults`. |
+
+**Prompts**
+
+> 1. "In ui/myreports/MyReportsActivity.java (used by AllReportsActivity) add a Sort dropdown: Newest, Oldest, Category, Location, Status. Sort the list in memory in updateTableResults before showing it. Keep the existing filters. Run ./gradlew testDebugUnitTest. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `screen_my_reports.xml` — added `reports_sort_spinner`.
+* `MyReportsActivity.java` — set up sort options ("Newest", "Oldest", "Category", "Location", "Status") and implemented in-memory sorting inside `updateTableResults` while preserving all existing filters.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-03`.
+
+**How it was checked**
+
+* Ran `./gradlew testDebugUnitTest` successfully.
+
+**What stayed human**
+
+* Review of sort criteria and verification.
+
+**Follow-ups**
+
+* None.
+
+### AI-2026-12-22-04 — Extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `test(verification): extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `VerificationModuleTest.java`, `ReportRepository.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `./gradlew testDebugUnitTest` and build pass successfully. |
+| **Human changes** | Author requested and verified test coverage for verify, reject (remarks required rule U-2), assign (verified report required rule U-3), and resolve via `ReportRepository`. |
+
+**Prompts**
+
+> 1. "Extend VerificationModuleTest in app/src/androidTest/ with tests for verify, reject (needs remarks), assign and resolve through ReportRepository, and for the rules listed in row U-2 and U-3 once those are fixed. Rules: Java only. Change only the files needed. Keep the app building. Run ./gradlew testDebugUnitTest. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `ReportRepository.java` — added validation guards for U-2 (reject requires non-empty remarks) and U-3 (assign requires `VERIFIED` status).
+* `VerificationModuleTest.java` — added comprehensive tests covering `ReportRepository` verify, reject with remarks, reject without remarks blocking (U-2), assign when verified, assign when unverified blocking (U-3), and resolve workflows.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-04`.
+
+**How it was checked**
+
+* Ran `./gradlew testDebugUnitTest` successfully.
+
+**What stayed human**
+
+* Test assertions and rule verification design.
+
+**Follow-ups**
+
+* None.
+
+### AI-2026-12-22-05 — Update date filter hint to yyyy-MM-dd and support both yyyy-MM-dd and dd/MM/yyyy formats
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(reports): update date filter hint and support flexible date formats (yyyy-MM-dd and dd/MM/yyyy)` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `screen_my_reports.xml`, `screen_admin_dashboard.xml`, `ReportRepository.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `./gradlew testDebugUnitTest` and build pass successfully. |
+| **Human changes** | Author requested and verified date filter hint update and date normalization logic in `visibleReports`. |
+
+**Prompts**
+
+> 1. "In Kiro, open MyReportsActivity.java and its layout. Make the date filter hint match the format the code accepts (yyyy-MM-dd), or accept dd/MM/yyyy too. Keep both screens working. Then rerun V1. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `screen_my_reports.xml` & `screen_admin_dashboard.xml` — updated date filter hint from `dd/mm/yyyy 📅` to `yyyy-MM-dd 📅`.
+* `ReportRepository.java` — updated `visibleReports` to normalize incoming `dd/MM/yyyy` strings to `yyyy-MM-dd` for seamless filtering in both formats.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-05`.
+
+**How it was checked**
+
+* Ran `./gradlew testDebugUnitTest` successfully.
+
+**What stayed human**
+
+* Review of date input formatting and UX behavior.
+
+**Follow-ups**
+
+* None.
+
+## 22 December 2026 — Module 2 and QA follow-up
+
+OpenAI Codex assisted with the rolling time filter, boundary and screen recreation tests, English report notes and the regression record. The public map still excludes photos and free text. The team should review the design explanation and the open cross-module test results before submission.

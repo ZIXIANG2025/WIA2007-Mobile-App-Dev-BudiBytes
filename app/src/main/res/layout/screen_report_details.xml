@@ -465,6 +465,18 @@
                     android:visibility="gone" />
 
                 <Button
+                    android:id="@+id/btn_admin_duplicate"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/secondary_button_background"
+                    android:text="Mark as Duplicate"
+                    android:textAllCaps="false"
+                    android:textColor="#075985"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+
+                <Button
                     android:id="@+id/btn_admin_assign"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"

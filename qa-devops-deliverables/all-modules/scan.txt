@@ -1,0 +1,1 @@
+Reachable main history: 50 commits, 372 unique blobs. Potential matches: 0. Limited pattern scan only. Rules: private-key headers, common GitHub/AWS/Google formats, labelled key or token assignments, signing-store extensions.

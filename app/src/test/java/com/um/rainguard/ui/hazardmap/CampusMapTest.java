@@ -35,6 +35,29 @@ public class CampusMapTest {
         assertEquals(rows, CampusMap.filter(rows, null, null, null, null));
     }
 
+    @Test public void recencyIncludesExactBoundariesAndIntersectsWithStatus() {
+        long day = 86_400_000L;
+        long now = 10 * day;
+        HazardPublic recent = hazard(ReportStatus.VERIFIED);
+        HazardPublic older = hazard(ReportStatus.IN_PROGRESS);
+        HazardPublic stale = hazard(ReportStatus.VERIFIED);
+        HazardPublic future = hazard(ReportStatus.VERIFIED);
+        recent.createdAt = now - day;
+        older.createdAt = now - 7 * day;
+        stale.createdAt = older.createdAt - 1;
+        future.createdAt = now + 1;
+        List<HazardPublic> rows = Arrays.asList(recent, older, stale, future);
+        assertEquals(Collections.singletonList(recent), CampusMap.filter(rows, null, null,
+                null, null, CampusMap.Window.DAY, now));
+        assertEquals(Arrays.asList(recent, older), CampusMap.filter(rows, null, null,
+                null, null, CampusMap.Window.WEEK, now));
+        assertEquals(Collections.singletonList(older), CampusMap.filter(rows, null, null,
+                null, ReportStatus.IN_PROGRESS, CampusMap.Window.WEEK, now));
+        assertEquals(Collections.singletonList(future), CampusMap.filter(rows, null, null,
+                null, null, CampusMap.Window.DAY, now + 1));
+        assertEquals(rows, CampusMap.filter(rows, null, null, null, null, CampusMap.Window.ALL, now));
+    }
+
     @Test public void explicitPinOverridesLegacyName() {
         HazardPublic h = hazard(ReportStatus.VERIFIED);
         assertEquals(18f, CampusMap.position(h).x, 0);

@@ -1,0 +1,87 @@
+Run,Class,Test,Outcome
+JVM,com.example.budibytes.ExampleUnitTest,addition_isCorrect,Pass
+JVM,com.um.rainguard.aitriage.AiTriageServiceTest,demoAiTriageClientGeneratesRuleBasedTriage,Pass
+JVM,com.um.rainguard.aitriage.AiTriageServiceTest,successfulProviderResponseIsStoredAsStructuredSuggestion,Pass
+JVM,com.um.rainguard.aitriage.AiTriageServiceTest,malformedResponseIsRejectedAndPersonalDataIsRedacted,Pass
+JVM,com.um.rainguard.aitriage.AiTriageServiceTest,demoAiTriageClientHandlesOfflineMode,Pass
+JVM,com.um.rainguard.aitriage.AiTriageServiceTest,unconfiguredProviderCreatesManualReviewTriage,Pass
+JVM,com.um.rainguard.aitriage.AiTriageServiceTest,slowProviderTimesOutAndStillReturnsTriage,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,dispatcher_shouldTriggerPushOnlyForActiveEmergency,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,preferences_getAndSave_validateCampusZones,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,createAlert_adminCreatesWholeCampusAlert_succeeds,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,getRiskOverview_returnsSampleOutlookAndHotspots,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,getAlertDetails_knownAndUnknownIds,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,filterActiveAlertsForUser_respectsExpiryZonesAndPreferenceToggles,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,createAlert_emergencyLevel_triggersPushNotification,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,deactivateAlert_adminDeactivatesAndCancelsNotification,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,createAlert_nonAdmin_isRejected,Pass
+JVM,com.um.rainguard.alerts.AlertsRepositoryTest,createAlert_invalidInputs_areRejected,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,noFivePinLimit,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,invalidPinsAreNeverPlottedAtRandom,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,filtersIntersectAndClear,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,publicTypeDoesNotCarryAccountData,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,visibilityIsAnAllowList,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,recencyIncludesExactBoundariesAndIntersectsWithStatus,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,explicitPinOverridesLegacyName,Pass
+JVM,com.um.rainguard.ui.hazardmap.CampusMapTest,nearestSiteSelectsZone,Pass
+Android (existing data),com.example.budibytes.ExampleInstrumentedTest,useAppContext,Pass
+Android (existing data),com.example.budibytes.VerificationModuleTest,testAssignMaintenanceWorkflow,Pass
+Android (existing data),com.example.budibytes.VerificationModuleTest,testVerifyReportWorkflow,Pass
+Android (existing data),com.example.budibytes.VerificationModuleTest,testResolveReportWorkflow,Pass
+Android (existing data),com.um.rainguard.AlertExpiryTest,expiryWhileOpenAndAfterResume,Pass
+Android (existing data),com.um.rainguard.HazardReportingModuleTest,testUploadPhotoValidation,Pass
+Android (existing data),com.um.rainguard.HazardReportingModuleTest,testCreateReportValidationAndAutoTriage,Pass
+Android (existing data),com.um.rainguard.HazardReportingModuleTest,testConfirmStillThereAndMarkClearedDoesNotChangeStatus,Pass
+Android (existing data),com.um.rainguard.HazardReportingModuleTest,testFindSimilarReportDetectsOpenReports,Pass
+Android (existing data),com.um.rainguard.HazardReportingModuleTest,testGetReportDetailsAccessControlOwnerOrAdminOnly,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,syntheticLabelBenchmark,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,distinctReportsAndNoPrivateTextInLog,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,wrongProposalCannotVerifyOrRewriteOriginal,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,missingOutputStillReachesModerator,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,engineErrorStillReachesModerator,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,incompleteLabelsStillReachModerator,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,timeoutStillReachesModerator,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,emergencyAlertRoundTripAndDeactivation,Pass
+Android (existing data),com.um.rainguard.data.repository.ValidationTest,publicProjectionFollowsAllSixStatuses,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,blankSpotSubmissionPersistsExactPinAndAwaitsReview,Fail
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,duplicateWarningChangesWithCategory,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,homeCountsMatchPublicFeed,Fail
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,newVerificationAppearsThenResolutionRemovesIt,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,notificationsBelongToSignedInUser,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,mapFilterRestoreAndClear,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,personalReportsExcludeOtherAccount,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,tooShortDescriptionIsBlocked,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,warmMapReadinessSample,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,riskListUsesSameTwoPublicReports,Pass
+Android (existing data),com.um.rainguard.ui.hazardmap.CampusFlowTest,tapKk8PinAndPrefillReport,Fail
+Android (clean),com.example.budibytes.ExampleInstrumentedTest,useAppContext,Pass
+Android (clean),com.example.budibytes.VerificationModuleTest,testAssignMaintenanceWorkflow,Pass
+Android (clean),com.example.budibytes.VerificationModuleTest,testVerifyReportWorkflow,Pass
+Android (clean),com.example.budibytes.VerificationModuleTest,testResolveReportWorkflow,Pass
+Android (clean),com.um.rainguard.AlertExpiryTest,expiryWhileOpenAndAfterResume,Fail
+Android (clean),com.um.rainguard.HazardReportingModuleTest,testUploadPhotoValidation,Pass
+Android (clean),com.um.rainguard.HazardReportingModuleTest,testCreateReportValidationAndAutoTriage,Pass
+Android (clean),com.um.rainguard.HazardReportingModuleTest,testConfirmStillThereAndMarkClearedDoesNotChangeStatus,Pass
+Android (clean),com.um.rainguard.HazardReportingModuleTest,testFindSimilarReportDetectsOpenReports,Pass
+Android (clean),com.um.rainguard.HazardReportingModuleTest,testGetReportDetailsAccessControlOwnerOrAdminOnly,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,syntheticLabelBenchmark,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,distinctReportsAndNoPrivateTextInLog,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,wrongProposalCannotVerifyOrRewriteOriginal,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,missingOutputStillReachesModerator,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,engineErrorStillReachesModerator,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,incompleteLabelsStillReachModerator,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,timeoutStillReachesModerator,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,emergencyAlertRoundTripAndDeactivation,Pass
+Android (clean),com.um.rainguard.data.repository.ValidationTest,publicProjectionFollowsAllSixStatuses,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,blankSpotSubmissionPersistsExactPinAndAwaitsReview,Fail
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,duplicateWarningChangesWithCategory,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,homeCountsMatchPublicFeed,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,newVerificationAppearsThenResolutionRemovesIt,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,notificationsBelongToSignedInUser,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,mapFilterRestoreAndClear,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,personalReportsExcludeOtherAccount,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,tooShortDescriptionIsBlocked,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,warmMapReadinessSample,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,riskListUsesSameTwoPublicReports,Pass
+Android (clean),com.um.rainguard.ui.hazardmap.CampusFlowTest,tapKk8PinAndPrefillReport,Pass
+Android (isolated),com.um.rainguard.AlertExpiryTest,expiryWhileOpenAndAfterResume,Fail

@@ -1,0 +1,50 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=net
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD NETWORK active=true internet=true validated=true manifestInternet=0
+INSTRUMENTATION_STATUS_CODE: 2
+FIELD DEFAULT SUCCESS null
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.DeviceQA
+INSTRUMENTATION_STATUS: test=net
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=defaultSubmission
+INSTRUMENTATION_STATUS_CODE: 1
+QA5 DEFAULT SUCCESS error=null model=demo-rule-based-v1 category=CLOGGED_DRAIN severity=LOW queue=PENDING_MODERATOR
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=defaultSubmission
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=benchmark
+INSTRUMENTATION_STATUS_CODE: 1
+QA5 BENCH|T01|SUCCESS|CLOGGED_DRAIN|MEDIUM|0.72|Clogged reported at KK8. Leaves obstruct the entire drain and water is rising rapidly. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at KK8, clear blockages, and verify water flow.|Stay clear of active drainage hazards and report any sudden condition changes.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T02|SUCCESS|STAGNANT_WATER|LOW|0.72|Stagnant water reported at Main Library. Shallow standing water covers the edge of the path. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect standing water at Main Library, check culvert discharge, and dispatch maintenance team if water persists.|Watch for slippery walkway surfaces near standing water and use alternative paved routes where possible.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T03|SUCCESS|CLOGGED_DRAIN|HIGH|0.72|Clogged reported at Engineering. Drain overtops onto a busy crossing. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at Engineering, clear blockages, and verify water flow.|Avoid flooded or blocked pathways and report any worsening conditions immediately to campus security.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T04|SUCCESS|SEDIMENT|LOW|0.72|Sediment reported at Rimba Ilmu. A thin layer of silt remains at the inlet. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Schedule desilting and sediment removal for drainage channel at Rimba Ilmu.|Exercise caution on muddy or slippery pathways near the affected drainage area.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T05|SUCCESS|CLOGGED_DRAIN|HIGH|0.72|Clogged reported at DTC. Flooding blocks the road in both directions. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at DTC, clear blockages, and verify water flow.|Avoid flooded or blocked pathways and report any worsening conditions immediately to campus security.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T06|SUCCESS|CLOGGED_DRAIN|MEDIUM|0.72|Clogged reported at KK8. A fallen tree blocks a walkway but an alternative path is open. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at KK8, clear blockages, and verify water flow.|Stay clear of active drainage hazards and report any sudden condition changes.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T07|SUCCESS|CLOGGED_DRAIN|LOW|0.72|Clogged reported at Engineering. Leaves block an inlet and the path remains passable. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at Engineering, clear blockages, and verify water flow.|Stay clear of active drainage hazards and report any sudden condition changes.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T08|SUCCESS|STAGNANT_WATER|LOW|0.72|Stagnant water reported at Rimba Ilmu. Standing water covers the full pedestrian route. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect standing water at Rimba Ilmu, check culvert discharge, and dispatch maintenance team if water persists.|Watch for slippery walkway surfaces near standing water and use alternative paved routes where possible.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T09|SUCCESS|CLOGGED_DRAIN|LOW|0.72|Clogged reported at Main Library. A fallen tree completely blocks the entrance. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at Main Library, clear blockages, and verify water flow.|Stay clear of active drainage hazards and report any sudden condition changes.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T10|SUCCESS|OVERFLOW|HIGH|0.72|Overflow reported at DTC. Shallow flood water covers one lane of the road. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Immediately dispatch emergency maintenance team to inspect overflowing drainage at DTC.|Avoid walking or driving through flooded areas and maintain safe distance from overflowing drains during heavy rain.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T11|SUCCESS|CLOGGED_DRAIN|MEDIUM|0.72|Clogged reported at KK8. Water is overtopping the drain onto an occupied path. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Inspect drainage channel at KK8, clear blockages, and verify water flow.|Stay clear of active drainage hazards and report any sudden condition changes.
+INSTRUMENTATION_STATUS_CODE: 2
+QA5 BENCH|T12|SUCCESS|SEDIMENT|LOW|0.72|Sediment reported at Engineering. Minor silt deposit with normal water flow. The affected area may disrupt movement or present a campus drainage hazard; on-site inspection recommended. This is a rule-based demo summary; administrator review is required.|Schedule desilting and sediment removal for drainage channel at Engineering.|Exercise caution on muddy or slippery pathways near the affected drainage area.
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ExtraQA
+INSTRUMENTATION_STATUS: test=benchmark
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 0.436
+OK (3 tests)

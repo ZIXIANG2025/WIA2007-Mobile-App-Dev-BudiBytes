@@ -87,6 +87,13 @@ public class ModerationRulesTest {
     }
 
     @Test
+    public void studentCannotMarkDuplicate() {
+        assertFalse(ModerationRules.applyMarkDuplicate(users, reports, logs, report.reportId, student.userId, "dup", 100L));
+        assertEquals(ReportStatus.PENDING_MODERATOR, reports.getById(report.reportId).status);
+        assertTrue(logs.entries.isEmpty());
+    }
+
+    @Test
     public void studentCannotAssignReport() {
         assertFalse(ModerationRules.applyAssign(users, reports, logs, report.reportId, student.userId, "Team A", "Fix", 100L));
         assertEquals(ReportStatus.PENDING_MODERATOR, reports.getById(report.reportId).status);
@@ -163,6 +170,13 @@ public class ModerationRulesTest {
 
         @Override public void insert(VerificationLog log) { entries.add(log); }
         @Override public void insertAll(List<VerificationLog> logs) { entries.addAll(logs); }
+        @Override public List<VerificationLog> getForReport(String reportId) {
+            List<VerificationLog> matching = new ArrayList<>();
+            for (VerificationLog entry : entries) {
+                if (reportId != null && reportId.equals(entry.reportId)) matching.add(entry);
+            }
+            return matching;
+        }
         @Override public LiveData<List<VerificationLog>> observeForReport(String reportId) { return null; }
         @Override public LiveData<List<VerificationLog>> observeRecent(int limit) { return null; }
     }

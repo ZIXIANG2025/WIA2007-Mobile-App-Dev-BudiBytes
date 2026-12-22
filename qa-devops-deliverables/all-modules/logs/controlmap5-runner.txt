@@ -1,0 +1,9 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ui.hazardmap.CampusFlowTest
+INSTRUMENTATION_STATUS: test=blankSpotSubmissionPersistsExactPinAndAwaitsReview
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.um.rainguard.ui.hazardmap.CampusFlowTest
+INSTRUMENTATION_STATUS: stack=androidx.test.espresso.NoMatchingViewException: No views in hierarchy found matching: an instance of android.widget.TextView and view.getText() with or without transformation to match: is "Continue"
+INSTRUMENTATION_STATUS: test=blankSpotSubmissionPersistsExactPinAndAwaitsReview
+INSTRUMENTATION_STATUS_CODE: -2
+Time: 11.279
+Tests run: 1,  Failures: 1

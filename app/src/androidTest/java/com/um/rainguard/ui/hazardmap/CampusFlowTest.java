@@ -82,11 +82,13 @@ public class CampusFlowTest {
         try (ActivityScenario<HazardMapActivity> scene = ActivityScenario.launch(open(HazardMapActivity.class))) {
             await(scene, a -> count(a,R.id.map_results_container) == 2);
             capture("map");
+            scene.onActivity(a -> ((Spinner)a.findViewById(R.id.map_recency_spinner)).setSelection(2));
             scene.onActivity(a -> ((Spinner)a.findViewById(R.id.map_zone_spinner)).setSelection(8));
             await(scene,a -> count(a,R.id.map_results_container) == 1);
             scene.recreate();
             await(scene,a -> count(a,R.id.map_results_container) == 1);
             scene.onActivity(a -> {
+                assertEquals("Last 7 days", ((Spinner)a.findViewById(R.id.map_recency_spinner)).getSelectedItem());
                 assertEquals("KK8", ((Spinner)a.findViewById(R.id.map_zone_spinner)).getSelectedItem());
                 assertTrue(((TextView)a.findViewById(R.id.report_place)).getText().toString().contains("KK8"));
                 ((Spinner)a.findViewById(R.id.map_risk_spinner)).setSelection(3);
@@ -95,6 +97,7 @@ public class CampusFlowTest {
                     && a.findViewById(R.id.map_empty_text).getVisibility() == View.VISIBLE);
             capture("empty");
             scene.onActivity(a -> a.findViewById(R.id.pill_all).performClick());
+            scene.onActivity(a -> assertEquals("All", ((Spinner)a.findViewById(R.id.map_recency_spinner)).getSelectedItem()));
             await(scene,a -> count(a,R.id.map_results_container) == 2);
         }
     }
@@ -232,7 +235,7 @@ public class CampusFlowTest {
                 form.findViewById(R.id.btn_submit_report).performClick();
             });
             inst.waitForIdleSync();
-            onView(withText("Continue")).perform(click());
+            onView(withText("Continue")).inRoot(isDialog()).perform(click());
             Activity reports = inst.waitForMonitorWithTimeout(list,10000);
             inst.removeMonitor(list);
             assertNotNull(reports);

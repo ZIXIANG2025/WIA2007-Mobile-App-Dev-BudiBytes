@@ -274,7 +274,7 @@ The screen is a **two-state form**: `role_selection` and `login_form` are swappe
 | `screen_campus_home.xml` | — (unused) | `FrameLayout` | 1 | 2 | 0 | Wraps `screen_dashboard`; dead |
 | `screen_report_details.xml` | `ReportDetailsActivity` | `LinearLayout` | 5 | 59 | 41 | AI review, persisted duplicates, severity override with required reason; actions remain role/status driven |
 | `screen_hazard_map.xml` | `HazardMapActivity` | `LinearLayout` | 5 | 37 | 20 | 4 spinners, pill strip, custom `MapSketchView` |
-| `screen_report_submission.xml` | `ReportSubmissionActivity` | `LinearLayout` | 4 | 25 | 16 | 3 spinners, multiline `EditText`, duplicate-report box |
+| `screen_report_submission.xml` | `ReportSubmissionActivity` | `LinearLayout` | 4 | 27 | 17 | 3 spinners, multiline `EditText`, duplicate-report box, optional photo + remove button |
 | `screen_risk_overview.xml` | `RiskOverviewActivity` | `LinearLayout` | 5 | 17 | 9 | Rainfall outlook banner + dynamic `item_hotspot_risk_card` and active risk report containers |
 | `screen_maintenance_tasks.xml` | `MaintenanceTasksActivity` | `LinearLayout` | 3 | 10 | 8 | 1 spinner + container; simplest workspace |
 | `screen_analytics.xml` | `AnalyticsActivity` | `LinearLayout` | 4 | 23 | 8 | Half static (3 hotspot cards), half built in code (breakdown rows) |
@@ -471,7 +471,7 @@ page_content
 
 ```
 page_content
-├─ TextView "Report a drainage issue" 22sp
+├─ TextView "Report a campus hazard" 22sp
 ├─ View 10dp
 ├─ TextView "Campus location" + Spinner @+id/place_spinner
 ├─ TextView "Hazard category" + Spinner @+id/category_spinner
@@ -483,7 +483,9 @@ page_content
 │  └─ Button   @+id/btn_continue_new
 ├─ TextView "Description" + EditText @+id/description_input  minLines=4
 ├─ TextView "Report photo (optional)"
-├─ Button   @+id/btn_choose_photo  start|center, 44dp
+├─ LinearLayout vertical
+│  ├─ Button @+id/btn_choose_photo  start|center, 44dp
+│  └─ Button @+id/btn_remove_photo  36dp, gone until a valid photo is selected
 └─ Button   @+id/btn_submit_report
 ```
 
@@ -745,11 +747,11 @@ The unused `IncludeWorkspaceHeaderBinding.workspaceHeader` field is a symptom of
 | `screen_my_reports` | 6 | 27 | 7 | 10 | 0 | 2 | 15 |
 | `screen_notifications` | 5 | 15 | 7 | 3 | 1 | 2 | 7 |
 | `screen_report_details` | 5 | 58 | 15 | 26 | 10 | 5 | 36 |
-| `screen_report_submission` | 4 | 25 | 4 | 8 | 4 | 3 | 16 |
+| `screen_report_submission` | 4 | 27 | 5 | 8 | 5 | 3 | 17 |
 | `screen_risk_overview` | 5 | 64 | 16 | 29 | 0 | 8 | 6 |
 | `screen_settings` | 4 | 19 | 6 | 7 | 2 | 2 | 9 |
 | `screen_sign_in` | 5 | 39 | 10 | 19 | 4 | 0 | 11 |
-| **Total** | | **538** | **165** | **239** | **29** | **35** | **251** |
+| **Total** | | **540** | **166** | **239** | **30** | **35** | **252** |
 
 ### 15.2 Regenerating the inventory
 

@@ -42,11 +42,21 @@ final class ModerationRules {
         return true;
     }
 
+    static boolean applyMarkDuplicate(UserDao users, ReportDao reports, VerificationLogDao logs,
+                                      String reportId, String actorId, String remarks, long now) {
+        if (!isAdmin(users, actorId)) return false;
+        if (reports.getById(reportId) == null) return false;
+        reports.updateStatus(reportId, ReportStatus.DUPLICATE, now);
+        logs.insert(log(reportId, actorId, ReviewAction.MARK_DUPLICATE,
+                ReportStatus.PENDING_MODERATOR, ReportStatus.DUPLICATE, remarks, null, now));
+        return true;
+    }
+
     static boolean applyAssign(UserDao users, ReportDao reports, VerificationLogDao logs,
                                String reportId, String actorId, String team, String instructions, long now) {
         if (!isAdmin(users, actorId)) return false;
         Report report = reports.getById(reportId);
-        if (report == null) return false;
+        if (report == null || report.status != ReportStatus.VERIFIED) return false;
         report.assignedTeam = team;
         report.instructions = instructions;
         report.taskStatus = TaskStatus.ASSIGNED;
@@ -78,7 +88,7 @@ final class ModerationRules {
                                 String reportId, String actorId, String notes, long now) {
         if (!isAdmin(users, actorId)) return false;
         Report report = reports.getById(reportId);
-        if (report == null) return false;
+        if (report == null || report.status != ReportStatus.IN_PROGRESS) return false;
         report.status = ReportStatus.RESOLVED;
         report.taskStatus = TaskStatus.COMPLETED;
         report.resolutionNotes = notes;

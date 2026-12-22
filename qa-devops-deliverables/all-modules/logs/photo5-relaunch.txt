@@ -1,0 +1,10 @@
+INSTRUMENTATION_STATUS: class=com.um.rainguard.PhotoCheck
+INSTRUMENTATION_STATUS: test=reread
+INSTRUMENTATION_STATUS_CODE: 1
+FIELD REP-005 same record, decoded correct pixel, report details image loaded after force-stop
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.um.rainguard.PhotoCheck
+INSTRUMENTATION_STATUS: test=reread
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 4.514
+OK (1 test)
