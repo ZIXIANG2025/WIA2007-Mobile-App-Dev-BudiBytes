@@ -45,11 +45,13 @@ public class HazardReportingModuleTest {
         context.getSharedPreferences("user_votes", Context.MODE_PRIVATE).edit().clear().commit();
 
         db = Room.inMemoryDatabaseBuilder(context, RainGuardDatabase.class)
+                .setQueryExecutor(Runnable::run)
+                .setTransactionExecutor(Runnable::run)
                 .allowMainThreadQueries()
                 .build();
 
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
-                repository = new ReportRepository(context, db));
+                repository = new ReportRepository(context, db, Runnable::run));
 
         User student1 = User.create("student1@um.edu.my", "Student One", UserRole.STUDENT);
         student1.userId = student1Id;
@@ -66,7 +68,10 @@ public class HazardReportingModuleTest {
 
     @After
     public void closeDb() {
-        db.close();
+        if (repository != null) {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(repository::detachReportObserver);
+        }
+        if (db != null) db.close();
     }
 
     private static void awaitCondition(BooleanSupplier condition) {
@@ -133,19 +138,23 @@ public class HazardReportingModuleTest {
         report.clearedCount = 0;
         db.reportDao().upsert(report);
 
-        int newStillThere = repository.confirmStillThere(report.reportId, true, student2Id);
-        assertEquals(1, newStillThere);
+        // Like PublicHazards, read the optimistic vote count on the UI thread.
+        // Room can then deliver the refreshed snapshot only after the click returns.
+        int[] result = new int[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                result[0] = repository.confirmStillThere(report.reportId, true, student2Id));
+        assertEquals(1, result[0]);
 
         // Duplicate vote by same user is blocked
-        int duplicateVote = repository.confirmStillThere(report.reportId, true, student2Id);
-        assertEquals(-2, duplicateVote);
+        assertEquals(-2, repository.confirmStillThere(report.reportId, true, student2Id));
 
         // Admin cannot cast community votes
         assertEquals(-1, repository.confirmStillThere(report.reportId, false, adminId));
         assertEquals(-1, repository.markCleared(report.reportId, true, adminId));
 
-        int newCleared = repository.markCleared(report.reportId, false, student2Id);
-        assertEquals(1, newCleared);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                result[0] = repository.markCleared(report.reportId, false, student2Id));
+        assertEquals(1, result[0]);
 
         awaitCondition(() -> {
             Report current = db.reportDao().getById(report.reportId);
