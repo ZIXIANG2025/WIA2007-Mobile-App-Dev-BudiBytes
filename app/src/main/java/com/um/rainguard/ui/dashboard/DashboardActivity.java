@@ -106,6 +106,7 @@ public class DashboardActivity extends BaseActivity {
         studentBinding.dashActionCard.setOnClickListener(v -> navigate("report"));
 
         studentBinding.dashViewMapLink.setOnClickListener(v -> navigate("map"));
+        studentBinding.dashWeatherCard.setOnClickListener(v -> navigate("risk"));
     }
 
     private void updateAiIncidentBrief(List<HazardPublic> hazards) {
@@ -113,7 +114,7 @@ public class DashboardActivity extends BaseActivity {
         if (hazards == null || hazards.isEmpty()) {
             clearBriefObserver();
             studentBinding.dashAiBriefText.setText("No tips yet.");
-            studentBinding.dashAiBriefFootnote.setText("Reviewed by staff");
+            studentBinding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
             observedBriefReportId = null;
             return;
         }
@@ -132,7 +133,7 @@ public class DashboardActivity extends BaseActivity {
             studentBinding.dashAiBriefText.setText(available
                     ? suggestion.safetyAdviceGenerated
                     : "AI tip unavailable");
-            studentBinding.dashAiBriefFootnote.setText("Reviewed by staff");
+            studentBinding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
         };
         briefTriage.observe(this, briefObserver);
     }

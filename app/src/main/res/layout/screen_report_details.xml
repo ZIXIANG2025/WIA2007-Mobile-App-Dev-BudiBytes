@@ -350,7 +350,7 @@
                         android:layout_height="36dp"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/secondary_button_background"
-                        android:text="Override severity"
+                        android:text="Correct category or severity"
                         android:textAllCaps="false"
                         android:textColor="@color/primary_dark"
                         android:textSize="11sp" />

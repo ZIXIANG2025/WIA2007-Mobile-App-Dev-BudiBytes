@@ -163,6 +163,7 @@ public class ReportSubmissionActivity extends BaseActivity {
             navigate("map");
         });
 
+        binding.btnPlaceOnMap.setOnClickListener(v -> navigate("map"));
         binding.btnTakePhoto.setOnClickListener(v -> takePhoto());
 
         binding.btnChoosePhoto.setOnClickListener(v -> {
