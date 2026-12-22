@@ -4,9 +4,14 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -199,7 +204,7 @@ public abstract class BaseActivity extends ComponentActivity {
         int visibleCount = Math.min(4, navItems.size());
         for (int i = 0; i < visibleCount; i++) {
             String pageKey = navItems.get(i)[0];
-            String label = navItems.get(i)[1];
+            String label = NavigationHelper.getNavShortLabel(pageKey, isAdmin());
             addNavItem(bottomNav, pageKey, label);
         }
         addNavItem(bottomNav, "more", "More");
@@ -207,11 +212,19 @@ public abstract class BaseActivity extends ComponentActivity {
 
     private void addNavItem(LinearLayout parent, String pageKey, String label) {
         TextView item = new TextView(this);
-        item.setText(NavigationHelper.getNavGlyph(pageKey) + "\n" + label);
+        String glyph = NavigationHelper.getNavGlyph(pageKey);
+        SpannableString content = new SpannableString(glyph + "\n" + label);
+        content.setSpan(new RelativeSizeSpan(1.5f), 0, glyph.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        item.setText(content);
         item.setGravity(Gravity.CENTER);
-        item.setTextSize(10);
-        item.setLineSpacing(0, 0.9f);
-        item.setTextColor(currentPage.equals(pageKey) ? Constants.NAVY : Constants.MUTED);
+        item.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        item.setMaxLines(2);
+        item.setEllipsize(TextUtils.TruncateAt.END);
+        item.setIncludeFontPadding(false);
+        item.setLineSpacing(0, 1.0f);
+        boolean active = currentPage.equals(pageKey);
+        item.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+        item.setTextColor(active ? Constants.NAVY : Constants.MUTED);
         item.setPadding(UIUtils.dp(this, 2), UIUtils.dp(this, 4), UIUtils.dp(this, 2), UIUtils.dp(this, 4));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(

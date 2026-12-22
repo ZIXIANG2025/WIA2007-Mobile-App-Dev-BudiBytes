@@ -68,6 +68,22 @@ public class NavigationHelper {
         return "Campus safety";
     }
 
+    public static String getNavShortLabel(String page, boolean isAdmin) {
+        if ("more".equals(page)) return "More";
+        if (isAdmin) {
+            if ("dashboard".equals(page)) return "Dashboard";
+            if ("all-reports".equals(page)) return "Reports";
+            if ("tasks".equals(page)) return "Tasks";
+            if ("home".equals(page)) return "Campus";
+        } else {
+            if ("dashboard".equals(page)) return "Home";
+            if ("map".equals(page)) return "Map";
+            if ("report".equals(page)) return "Report";
+            if ("reports".equals(page)) return "My Reports";
+        }
+        return getPageTitle(page, isAdmin);
+    }
+
     public static String getNavGlyph(String page) {
         if ("map".equals(page)) return "🗺";
         if ("report".equals(page)) return "＋";
