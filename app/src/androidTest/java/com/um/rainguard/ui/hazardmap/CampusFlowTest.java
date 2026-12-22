@@ -1,5 +1,6 @@
 package com.um.rainguard.ui.hazardmap;
 
+
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
