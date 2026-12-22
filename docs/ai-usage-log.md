@@ -1428,3 +1428,7 @@ OpenAI Codex assisted with the rolling time filter, boundary and screen recreati
 **Follow-ups**
 
 * Run manual/instrumented QA on the attached device (`30667699140046T`) or an emulator, then push `feature/login` to `origin`.
+
+## 2026-12-23 — Module 2 map coordinates
+
+Codex assisted with aligning Report here and named locations with CampusMap and adding KK8 regression assertions. Verified on the emulator that submission and approval preserved the original coordinates and both reports shared a marker.

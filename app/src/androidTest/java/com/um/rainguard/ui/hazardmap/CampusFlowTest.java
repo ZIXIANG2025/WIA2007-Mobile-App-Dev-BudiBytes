@@ -133,6 +133,8 @@ public class CampusFlowTest {
                 assertEquals("KK8 walkway to bus stop", ((Spinner)form.findViewById(R.id.place_spinner)).getSelectedItem());
                 assertEquals("KK8",form.getIntent().getStringExtra("zone"));
                 assertEquals(18f,form.getIntent().getFloatExtra("pinX",-1f),0);
+                assertEquals(3.1285, form.getIntent().getDoubleExtra("latitude", 0), 0);
+                assertEquals(101.6497, form.getIntent().getDoubleExtra("longitude", 0), 0);
             });
             capture("prefill");
             inst.runOnMainSync(form::finish);

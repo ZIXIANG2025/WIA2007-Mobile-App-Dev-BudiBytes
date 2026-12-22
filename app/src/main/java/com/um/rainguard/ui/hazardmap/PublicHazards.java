@@ -133,7 +133,11 @@ public final class PublicHazards {
             button.setOnClickListener(v -> {
                 dialog.dismiss();
                 Intent intent = reportIntent(h.locationName, h.zone, CampusMap.position(h));
-                intent.putExtra("latitude", h.latitude).putExtra("longitude", h.longitude);
+                // Use the same coordinates as the rendered pin, including legacy reports.
+                double[] coordinates = CampusMap.latLng(h);
+                if (coordinates != null) {
+                    intent.putExtra("latitude", coordinates[0]).putExtra("longitude", coordinates[1]);
+                }
                 host.startActivity(intent);
             });
         };

@@ -238,14 +238,16 @@ public class ReportSubmissionActivity extends BaseActivity {
 
         Float x = null;
         Float y = null;
-        double lat = inputLatitude;
-        double lon = inputLongitude;
+        double lat = 0.0;
+        double lon = 0.0;
 
         for (CampusMap.Site site : CampusMap.SITES) {
             if (site.name.equals(place)) {
                 x = site.x;
                 y = site.y;
                 zone = site.zone;
+                lat = site.lat;
+                lon = site.lng;
                 break;
             }
         }
@@ -258,14 +260,14 @@ public class ReportSubmissionActivity extends BaseActivity {
                 x = launch.getFloatExtra("pinX", 0);
                 y = launch.getFloatExtra("pinY", 0);
             }
-            lat = launch.getDoubleExtra("latitude", lat);
-            lon = launch.getDoubleExtra("longitude", lon);
+            double selectedLat = launch.getDoubleExtra("latitude", inputLatitude);
+            double selectedLon = launch.getDoubleExtra("longitude", inputLongitude);
+            if (Double.isFinite(selectedLat) && Double.isFinite(selectedLon)
+                    && (selectedLat != 0.0 || selectedLon != 0.0)) {
+                lat = selectedLat;
+                lon = selectedLon;
+            }
         }
-        if (lat == 0.0 && lon == 0.0) {
-            lat = UIUtils.latForPlace(place);
-            lon = UIUtils.lngForPlace(place);
-        }
-
         Result<String> result = repository.createReport(
                 userId, place, zone, category, severity, details, photoUri, x, y, lat, lon);
         if (!result.isSuccess() || result.getData() == null) {
