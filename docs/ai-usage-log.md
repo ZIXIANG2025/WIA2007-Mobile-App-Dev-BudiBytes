@@ -1243,3 +1243,40 @@ OpenAI Codex assisted with the rolling time filter, boundary and screen recreati
 **Follow-ups**
 
 * Rerun the maintenance cases on an emulator.
+
+### AI-2026-12-22-13 — Module 1: open a report by tapping its row, take a photo, and add Blocked road
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | Xuan Pei (`xuanpeichu-2025`), on behalf of Module 1 |
+| **Commit** | `TBD` — `fix(report): row tap, camera photo and Blocked road category (AI-2026-12-22-13)` |
+| **Tool** | Claude, chat |
+| **AI used for** | `ui/report/`, `MyReportsActivity`, `DashboardActivity`, `ReportCategory`, `UIUtils`, two layouts, `AndroidManifest.xml`, two unit tests, two documentation lines |
+| **Prompts** | see below |
+| **Verification** | The report screen compiled against hand-written stand-ins for the Android classes, and the 2 new unit tests passed on a plain JVM. **Gradle build and device test had not been run when this entry was written. The camera has not been tried on any phone.** |
+| **Human changes** | FILL IN: what was read, tested or changed before merging |
+
+**Prompts**
+
+> 1. "I'll fix all pei ying's bug, fix all her bug"
+
+**What the AI produced**
+
+* `MyReportsActivity`, `DashboardActivity`, `item_report_table_row.xml` — tapping anywhere on a row opens the report, because View Details is off the screen in portrait.
+* `CameraPhotos`, `ReportSubmissionActivity`, `photo_paths.xml`, `AndroidManifest.xml` — a Take photo button. The photo is made smaller to fit the 2 MB limit, turned the right way up, and saved without its GPS details.
+* `ReportCategory`, `UIUtils` — a Blocked road category (FR1.1).
+* `CategoryLabelTest`, `CameraPhotosTest` — new unit tests.
+
+**How it was checked**
+
+* See Verification.
+
+**What stayed human**
+
+* The decision to fix these rows, code review, device testing and the merge decision.
+
+**Follow-ups**
+
+* No live GPS location: the user picks a place or taps the map. State this in the report.
+* The AI rules do not know Blocked road yet, so the AI may suggest another category.
