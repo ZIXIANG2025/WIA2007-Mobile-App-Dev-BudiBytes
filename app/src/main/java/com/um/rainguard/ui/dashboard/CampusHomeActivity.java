@@ -81,7 +81,7 @@ public class CampusHomeActivity extends BaseActivity {
         binding.nearbyReportsContainer.removeAllViews();
         int shown = 0;
         for (Report item : reports) {
-            if (item.status == ReportStatus.REJECTED) continue;
+            if (item.status == ReportStatus.REJECTED || item.status == ReportStatus.DUPLICATE) continue;
             addReportCard(item, !isAdmin());
             if (++shown == 3) break;
         }
@@ -176,7 +176,8 @@ public class CampusHomeActivity extends BaseActivity {
         cardBinding.getRoot().setOnClickListener(v -> NavigationHelper.navigateTo(
                 this, role, userEmail, "report-details", item.reportId, currentPage));
 
-        if (communityActions && item.status != ReportStatus.RESOLVED && item.status != ReportStatus.REJECTED) {
+        if (communityActions && item.status != ReportStatus.RESOLVED && item.status != ReportStatus.REJECTED
+                && item.status != ReportStatus.DUPLICATE) {
             cardBinding.reportActionRow.setVisibility(View.VISIBLE);
             cardBinding.btnStillThere.setText("👍 Still There (" + item.stillThereCount + ")");
             cardBinding.btnCleared.setText("✓ Cleared (" + item.clearedCount + ")");

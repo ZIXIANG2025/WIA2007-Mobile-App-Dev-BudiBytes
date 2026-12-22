@@ -42,7 +42,7 @@ public class UIUtils {
     public static int statusColor(String status) {
         if ("Resolved".equals(status) || "Completed".equals(status)) return Constants.SUCCESS;
         if ("Rejected".equals(status)) return Constants.DANGER;
-        if ("Submitted".equals(status)) return Constants.MUTED;
+        if ("Submitted".equals(status) || "Duplicate".equals(status)) return Constants.MUTED;
         return Constants.NAVY;
     }
 
@@ -100,6 +100,8 @@ public class UIUtils {
                 return "Resolved";
             case REJECTED:
                 return "Rejected";
+            case DUPLICATE:
+                return "Duplicate";
             default:
                 return "Submitted";
         }
@@ -199,6 +201,8 @@ public class UIUtils {
                 return "Verified";
             case REJECT:
                 return "Rejected";
+            case MARK_DUPLICATE:
+                return "Marked duplicate";
             case ASSIGN:
                 return "Assigned";
             case UPDATE_PROGRESS:

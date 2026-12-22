@@ -54,7 +54,7 @@ public class AnalyticsActivity extends BaseActivity {
 
         binding.analyticsStatusContainer.removeAllViews();
 
-        String[] statuses = {"Submitted", "Under Review", "Verified", "In progress", "Resolved", "Rejected"};
+        String[] statuses = {"Submitted", "Under Review", "Verified", "In progress", "Resolved", "Rejected", "Duplicate"};
         int totalReports = Math.max(1, repository.countAll());
 
         for (String status : statuses) {

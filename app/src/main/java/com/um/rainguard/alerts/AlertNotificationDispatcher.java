@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -28,13 +29,18 @@ public class AlertNotificationDispatcher {
 
     public static final String CHANNEL_EMERGENCY_ID = "rainguard_emergency_alerts";
     public static final String CHANNEL_GENERAL_ID = "rainguard_general_alerts";
+    private static final String NOTIFIED_PREFERENCES = "rainguard_notified_alerts";
+    private static final String KEY_NOTIFIED_IDS = "alert_ids";
 
     @Nullable
     private final Context appContext;
+    /** Alerts this phone has already announced. Saved, so a restart does not announce them again. */
     private final Set<String> dispatchedAlertIds = Collections.synchronizedSet(new HashSet<>());
 
     public AlertNotificationDispatcher(@NonNull Context context) {
         this.appContext = context.getApplicationContext();
+        dispatchedAlertIds.addAll(notifiedPreferences(appContext)
+                .getStringSet(KEY_NOTIFIED_IDS, Collections.emptySet()));
     }
 
     protected AlertNotificationDispatcher() {
@@ -89,6 +95,7 @@ public class AlertNotificationDispatcher {
         if (!dispatchedAlertIds.add(alert.alertId)) {
             return;
         }
+        saveDispatchedIds();
 
         createNotificationChannels();
 
@@ -120,7 +127,20 @@ public class AlertNotificationDispatcher {
         if (appContext == null) {
             return;
         }
+        saveDispatchedIds();
         NotificationManagerCompat.from(appContext).cancel(notificationId(alertId));
+    }
+
+    private void saveDispatchedIds() {
+        synchronized (dispatchedAlertIds) {
+            notifiedPreferences(appContext).edit()
+                    .putStringSet(KEY_NOTIFIED_IDS, new HashSet<>(dispatchedAlertIds))
+                    .apply();
+        }
+    }
+
+    private static SharedPreferences notifiedPreferences(Context context) {
+        return context.getSharedPreferences(NOTIFIED_PREFERENCES, Context.MODE_PRIVATE);
     }
 
     private String buildNotificationBody(@NonNull Alert alert) {

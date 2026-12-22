@@ -44,7 +44,9 @@ public class NotificationsActivity extends BaseActivity {
     private final Observer<List<Alert>> activeAlertsObserver = this::renderAlerts;
     private boolean refreshWhileVisible;
     private final Runnable refreshExpiry = () -> {
-        if (activeAlertsSource != null) renderAlerts(activeAlertsSource.getValue());
+        if (activeAlertsSource != null && activeAlertsSource.getValue() != null) {
+            renderAlerts(activeAlertsSource.getValue());
+        }
     };
 
     private AlertDialog activeDialog;
@@ -111,19 +113,21 @@ public class NotificationsActivity extends BaseActivity {
         activeAlertsSource.observe(this, activeAlertsObserver);
     }
 
+    // Start and stop, not resume and pause: a dialog from Android, such as the notification
+    // permission question, pauses this screen while its alerts can still be seen behind it.
     @Override
-    protected void onResume() {
-        super.onResume();
+    protected void onStart() {
+        super.onStart();
         refreshWhileVisible = true;
         // A deadline may have passed while the screen was stopped or the device asleep.
         refreshExpiry.run();
     }
 
     @Override
-    protected void onPause() {
+    protected void onStop() {
         refreshWhileVisible = false;
         if (binding != null) binding.notifAlertsContainer.removeCallbacks(refreshExpiry);
-        super.onPause();
+        super.onStop();
     }
 
     private void renderAlerts(List<Alert> alerts) {

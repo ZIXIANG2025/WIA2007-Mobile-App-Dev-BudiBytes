@@ -126,7 +126,7 @@ public class DashboardActivity extends BaseActivity {
         if (adminBinding == null) return;
 
         setupSpinner(adminBinding.adminStatusSpinner, new String[]{
-                "All", "Submitted", "Under Review", "Verified", "Rejected", "In progress", "Resolved"
+                "All", "Submitted", "Under Review", "Verified", "Rejected", "Duplicate", "In progress", "Resolved"
         });
         setupSpinner(adminBinding.adminCategorySpinner, new String[]{"All", "Clogged", "Stagnant water", "Overflow", "Sediment"});
         setupSpinner(adminBinding.adminRiskSpinner, new String[]{"All", "High", "Medium", "Low"});

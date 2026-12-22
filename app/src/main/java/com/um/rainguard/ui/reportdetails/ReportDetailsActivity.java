@@ -132,7 +132,8 @@ public class ReportDetailsActivity extends BaseActivity {
             setupAdminActionButtons();
         } else {
             binding.detailAdminSection.setVisibility(View.GONE);
-            if (selectedReport.status != ReportStatus.RESOLVED && selectedReport.status != ReportStatus.REJECTED) {
+            if (selectedReport.status != ReportStatus.RESOLVED && selectedReport.status != ReportStatus.REJECTED
+                    && selectedReport.status != ReportStatus.DUPLICATE) {
                 binding.detailCommunitySection.setVisibility(View.VISIBLE);
                 setupCommunitySection();
             } else {
@@ -305,6 +306,7 @@ public class ReportDetailsActivity extends BaseActivity {
         binding.btnAdminUnderReview.setVisibility(View.GONE);
         binding.btnAdminVerify.setVisibility(View.GONE);
         binding.btnAdminReject.setVisibility(View.GONE);
+        binding.btnAdminDuplicate.setVisibility(View.GONE);
         binding.btnAdminAssign.setVisibility(View.GONE);
         binding.btnAdminUpdateProgress.setVisibility(View.GONE);
         binding.btnAdminComplete.setVisibility(View.GONE);
