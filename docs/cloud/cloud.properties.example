@@ -3,3 +3,5 @@
 # The copy is git-ignored on purpose. Do not commit it.
 databaseUrl=https://YOUR-PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app
 apiKey=YOUR-API-KEY
+# Optional: Web Client ID from Firebase Console -> Authentication -> Sign-in method -> Google
+googleWebClientId=YOUR-WEB-CLIENT-ID.apps.googleusercontent.com

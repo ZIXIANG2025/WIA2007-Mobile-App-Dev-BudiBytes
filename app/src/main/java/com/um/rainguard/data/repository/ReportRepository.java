@@ -20,6 +20,8 @@ import com.um.rainguard.aitriage.AiTriagePrivacy;
 import com.um.rainguard.aitriage.AiTriageService;
 import com.um.rainguard.aitriage.DemoAiTriageClient;
 import com.um.rainguard.aitriage.GeminiAiTriageClient;
+import com.um.rainguard.auth.AuthAccount;
+import com.um.rainguard.auth.PrefsAccountStore;
 import com.um.rainguard.BuildConfig;
 import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
@@ -128,19 +130,44 @@ public class ReportRepository {
         return UUID.nameUUIDFromBytes(("rainguard:" + normalised).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    /** Insert the signed-in account if absent; existing users' roles are never changed at login. */
+    /** Insert the signed-in account if absent, or sync profile fields from the auth store. */
     public void ensureUser(String email, String role) {
         if (email == null) return;
         String normalised = AuthPolicy.normalise(email);
         String userId = userIdForEmail(normalised);
-        UserRole userRole = AuthPolicy.roleForNewUser(role, normalised);
+        UserRole fallbackRole = AuthPolicy.roleForNewUser(role, normalised);
 
         RainGuardDatabase.databaseExecutor.execute(() -> {
+            AuthAccount account = PrefsAccountStore.getInstance(appContext).findByEmail(normalised);
             User existing = database.userDao().getById(userId);
             if (existing == null) {
-                User user = User.create(normalised, displayNameFor(normalised), userRole);
+                UserRole userRole = account != null ? account.userRole : fallbackRole;
+                String displayName = (account != null && !account.displayName.isEmpty())
+                        ? account.displayName
+                        : displayNameFor(normalised);
+                User user = User.create(normalised, displayName, userRole);
                 user.userId = userId;
+                if (account != null && account.matricNo != null) {
+                    user.matricNo = account.matricNo;
+                }
                 database.userDao().upsert(user);
+            } else if (account != null) {
+                boolean changed = false;
+                if (!account.displayName.isEmpty() && !account.displayName.equals(existing.displayName)) {
+                    existing.displayName = account.displayName;
+                    changed = true;
+                }
+                if (existing.role != account.userRole) {
+                    existing.role = account.userRole;
+                    changed = true;
+                }
+                if (account.matricNo != null && !account.matricNo.equals(existing.matricNo)) {
+                    existing.matricNo = account.matricNo;
+                    changed = true;
+                }
+                if (changed) {
+                    database.userDao().upsert(existing);
+                }
             }
         });
     }

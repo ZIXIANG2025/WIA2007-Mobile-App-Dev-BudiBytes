@@ -28,8 +28,9 @@ Student phone: Room  <-->  CloudSync  <-->  Firebase  <-->  CloudSync  <-->  Roo
 2. Open **Realtime Database**, choose **Create Database**, location **Singapore**, **locked mode**.
    (Not "Firestore". That is a different product.)
 3. In the **Rules** tab, delete everything, paste `docs/cloud/database.rules.json`, and **Publish**.
-4. Open **Authentication**, then **Sign-in method**, and enable **Anonymous**.
-5. Open **Project settings**, **Your apps**, choose the web icon `</>`, and register any name. Copy
+4. Open **Authentication**, then **Sign-in method**, and enable **Anonymous** (for cloud DB sync). To enable cloud-backed user registration and Google Sign-In, also enable **Email/Password** and **Google**.
+5. For Google Sign-In on Android, run `.\gradlew.bat :app:signingReport` to get your debug keystore **SHA-1**, then add it under **Project settings → Your apps → Android app** (`com.example.budibytes`). Copy the **Web client ID** from the Google provider settings into `googleWebClientId` (in `cloud.properties`) or `GOOGLE_WEB_CLIENT_ID` (in `local.properties`).
+6. Open **Project settings**, **Your apps**, choose the web icon `</>`, and register any name. Copy
    `apiKey` and `databaseURL` from the code it shows. Ignore the rest.
 
 ### B. Add the settings (every developer)
@@ -39,9 +40,13 @@ mkdir -p app/src/main/assets
 cp docs/cloud/cloud.properties.example app/src/main/assets/cloud.properties
 ```
 
-Open `app/src/main/assets/cloud.properties`, replace both values, and run the app. Send the values
-to teammates privately. The file is git-ignored, so **the APK built by GitHub Actions has the cloud
-switched off**. Build the APK in Android Studio to get one with the cloud on.
+Open `app/src/main/assets/cloud.properties`, replace the values, and run the app. Send
+`cloud.properties` and `team-debug.keystore` (placed in the repository root) to teammates privately:
+when `team-debug.keystore` is present, Gradle signs debug builds with that shared certificate so
+Google Sign-In works on every teammate's PC without adding individual laptop SHA-1s in Firebase
+Console. Both files are git-ignored, so **the APK built by GitHub Actions falls back to the standard
+debug keystore and has the cloud switched off**. Build the APK in Android Studio to get one with the
+cloud on.
 
 ### C. Check that it works
 
@@ -67,9 +72,13 @@ are added together.
 
 ## Limits to state in the report
 
-* The demo login does not prove who a person is, so Firebase cannot tell an admin from a student.
-  The rules require the app's sign-in and block deleting reports, rewriting history and changing
-  the reporter, but they **cannot** enforce NFR2's "authorised accounts only". That needs real login.
+* Without `cloud.properties` (or when offline / when Email/Password is disabled in Firebase Console),
+  user registration and login automatically fall back to a local salted PBKDF2-HMAC-SHA256 account
+  store on the device. Database sync rules still use anonymous auth and cannot yet verify admin
+  claims server-side.
+* Google Sign-In requires each developer's debug keystore SHA-1 to be registered in Firebase Console;
+  otherwise Play Services returns `DEVELOPER_ERROR` (code `10`) and the app directs users to email &
+  password sign-in.
 * Anyone with the app and its settings can read all shared reports, including the reporter's
   internal id and the description. Use test data only, not real students' reports.
 * Photos are not uploaded.

@@ -34,10 +34,12 @@ import androidx.lifecycle.Observer;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.um.rainguard.R;
 import com.um.rainguard.alerts.AlertsRepository;
+import com.um.rainguard.auth.AuthService;
 import com.um.rainguard.cloud.CloudSync;
 import com.um.rainguard.data.model.CampusZones;
 import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.User;
+import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.data.repository.ReportRepository;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.databinding.BottomSheetPreferencesBinding;
@@ -91,25 +93,33 @@ public abstract class BaseActivity extends ComponentActivity {
         role = getIntent().getStringExtra(Constants.EXTRA_ROLE);
         userEmail = getIntent().getStringExtra(Constants.EXTRA_EMAIL);
 
+        AuthService authService = AuthService.getInstance(this);
+
         if (role == null && preferences.getBoolean("remember", false)) {
             String savedRole = preferences.getString("role", null);
             String savedEmail = preferences.getString("email", null);
-            if (AuthPolicy.isValidSession(savedRole, savedEmail)
-                    && android.util.Patterns.EMAIL_ADDRESS.matcher(savedEmail).matches()) {
+            if (authService.isValidSession(savedRole, savedEmail)
+                    && AuthPolicy.isValidEmail(savedEmail)) {
                 role = savedRole;
                 userEmail = savedEmail;
             }
         }
 
-        if (!AuthPolicy.isValidSession(role, userEmail)) {
+        if (!authService.isValidSession(role, userEmail)) {
             redirectToSignIn();
             return;
         }
 
-        // Identity comes from the signed-in e-mail for now; the users table is the record of it.
+        // Identity comes from the signed-in e-mail; the users table holds profile + preferences.
         userId = ReportRepository.userIdForEmail(userEmail);
         repository.ensureUser(userEmail, role);
-        observe(repository.observeUser(userId), user -> currentUser = user);
+        observe(repository.observeUser(userId), user -> {
+            currentUser = user;
+            TextView roleBadge = findViewById(R.id.workspace_profile);
+            if (roleBadge != null) {
+                roleBadge.setText(currentRoleLabel());
+            }
+        });
 
         currentPage = getIntent().getStringExtra(Constants.EXTRA_PAGE);
         if (currentPage == null) currentPage = getInitialPage();
@@ -154,6 +164,15 @@ public abstract class BaseActivity extends ComponentActivity {
         return "admin".equals(role);
     }
 
+    protected String currentRoleLabel() {
+        if (isAdmin()) return "Admin";
+        if (currentUser != null) {
+            if (currentUser.role == UserRole.STAFF) return "Staff";
+            if (currentUser.role == UserRole.LECTURER) return "Lecturer";
+        }
+        return "Student";
+    }
+
     protected void setupHeaderAndNavigation() {
         TextView breadcrumb = findViewById(R.id.workspace_breadcrumb);
         if (breadcrumb != null) {
@@ -182,7 +201,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         TextView roleBadge = findViewById(R.id.workspace_profile);
         if (roleBadge != null) {
-            roleBadge.setText(isAdmin() ? "Admin" : "Student");
+            roleBadge.setText(currentRoleLabel());
             GradientDrawable badgeBg = new GradientDrawable();
             badgeBg.setColor(isAdmin() ? Color.rgb(254, 243, 199) : Color.rgb(239, 246, 255));
             badgeBg.setCornerRadius(UIUtils.dp(this, 12));
@@ -270,7 +289,7 @@ public abstract class BaseActivity extends ComponentActivity {
                 .create();
 
         binding.navDialogTitle.setText("Menu");
-        binding.navDialogSubtitle.setText(isAdmin() ? "Admin" : "Student");
+        binding.navDialogSubtitle.setText(currentRoleLabel());
         binding.btnCloseNavDialog.setOnClickListener(v -> dialog.dismiss());
 
         List<String[]> nav = NavigationHelper.getNavigationItems(isAdmin());
@@ -308,8 +327,11 @@ public abstract class BaseActivity extends ComponentActivity {
         if (anchorView == null) return;
 
         PopupProfileBinding binding = PopupProfileBinding.inflate(getLayoutInflater());
-        binding.popupUserEmail.setText(userEmail);
-        binding.popupUserRole.setText(isAdmin() ? "Admin" : "Student");
+        String displayLabel = (currentUser != null && !currentUser.displayName.isEmpty())
+                ? currentUser.displayName + "\n" + userEmail
+                : userEmail;
+        binding.popupUserEmail.setText(displayLabel);
+        binding.popupUserRole.setText(currentRoleLabel());
 
         PopupWindow popup = new PopupWindow(binding.getRoot(), UIUtils.dp(this, 240), ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setOutsideTouchable(true);
@@ -444,6 +466,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
     public void signOut() {
         preferences.edit().clear().commit();
+        AuthService.signOutGoogleClient(this);
         role = null;
         userEmail = null;
         redirectToSignIn();
@@ -457,7 +480,7 @@ public abstract class BaseActivity extends ComponentActivity {
         String savedRole = preferences != null ? preferences.getString("role", null) : null;
         String savedEmail = preferences != null ? preferences.getString("email", null) : null;
         if (!remembered
-                || !AuthPolicy.isValidSession(savedRole, savedEmail)
+                || !AuthService.getInstance(this).isValidSession(savedRole, savedEmail)
                 || !savedRole.equals(role)
                 || !AuthPolicy.normalise(savedEmail).equals(AuthPolicy.normalise(userEmail))) {
             redirectToSignIn();

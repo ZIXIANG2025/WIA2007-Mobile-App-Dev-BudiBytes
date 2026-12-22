@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /** Pure Java demo authentication and role policy rules. */
 public final class AuthPolicy {
@@ -16,10 +17,18 @@ public final class AuthPolicy {
     public static final Set<String> ADMIN_EMAILS = Collections.unmodifiableSet(
             new HashSet<>(Arrays.asList("admin@um.edu.my")));
 
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
     private AuthPolicy() {}
 
     public static String normalise(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public static boolean isValidEmail(String email) {
+        String normalised = normalise(email);
+        return !normalised.isEmpty() && EMAIL_PATTERN.matcher(normalised).matches();
     }
 
     public static boolean isAdminEmail(String email) {

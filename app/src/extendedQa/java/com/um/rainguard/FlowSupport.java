@@ -16,6 +16,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.*;
 
+import com.um.rainguard.BuildConfig;
+import com.um.rainguard.auth.PrefsAccountStore;
 import com.um.rainguard.data.model.*;
 import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.ui.admin.*;
@@ -138,11 +140,24 @@ public abstract class FlowSupport {
 
     void login(String account) {
         go(MainActivity.class, account);
-        hit(admin.equals(account) ? R.id.choose_admin : R.id.choose_student);
-        input(R.id.email_input, account);
-        input(R.id.password_input,
-                admin.equals(account) ? AuthPolicy.ADMIN_PASSWORD : AuthPolicy.STUDENT_PASSWORD);
-        hit(R.id.sign_in);
+        boolean isAdmin = admin.equals(account);
+        String password = isAdmin ? AuthPolicy.ADMIN_PASSWORD : AuthPolicy.STUDENT_PASSWORD;
+        hit(isAdmin ? R.id.choose_admin : R.id.choose_student);
+        if (PrefsAccountStore.getInstance(c).findByEmail(account) == null) {
+            hit(R.id.tab_register);
+            input(R.id.register_name_input, "QA User");
+            if (isAdmin) {
+                input(R.id.register_admin_code_input, BuildConfig.ADMIN_ACCESS_CODE);
+            }
+            input(R.id.email_input, account);
+            input(R.id.password_input, password);
+            input(R.id.register_confirm_password_input, password);
+            hit(R.id.sign_in);
+        } else {
+            input(R.id.email_input, account);
+            input(R.id.password_input, password);
+            hit(R.id.sign_in);
+        }
         screen(DashboardActivity.class);
     }
 

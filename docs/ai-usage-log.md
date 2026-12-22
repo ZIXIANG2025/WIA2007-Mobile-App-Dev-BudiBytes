@@ -1342,3 +1342,50 @@ OpenAI Codex assisted with the rolling time filter, boundary and screen recreati
 **Follow-ups**
 
 * Two-phone device test, real login so the server can check the admin role, photo upload.
+
+### AI-2026-12-22-13 — Implement persistent registration, sign-in, and Google Sign-In on `feature/login`
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(auth): add persistent registration, email sign-in, and Google Sign-In` |
+| **Tool** | Google Antigravity IDE agent |
+| **AI used for** | `gradle/libs.versions.toml`, `app/build.gradle.kts`, `com.um.rainguard.auth/*`, `CloudConfig.java`, `Constants.java`, `AuthPolicy.java`, `ReportRepository.java`, `BaseActivity.java`, `SettingsActivity.java`, `MainActivity.java`, `screen_sign_in.xml`, `screen_settings.xml`, 3 drawables, auth unit/instrumented tests, `FlowSupport.java`, `README.md`, `docs/module-specification.md`, `docs/cloud/`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | Branch `feature/login` created from `main`. Ran `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` with JDK 25 (`jdk-25.0.5.10002-hotspot`): **BUILD SUCCESSFUL** (0 lint errors; 74/74 JVM unit tests passed, 0 failures, 0 errors). Opt-in `-PextendedQa=true compileDebugAndroidTestJavaWithJavac` failed only on pre-existing `ExtraQA.java:184` (`recordModeratorOverride` missing `ReportCategory` parameter from prior PR #29). **Not run on an emulator/device yet, and live Firebase/Google Sign-In SHA-1 flow has not been exercised.** |
+| **Human changes** | Author requested a new branch with persistent user registration, asked for Google Login, chose Campus User + Admin registration (with Admin access code `UM-ADMIN-2026`, configurable via `ADMIN_ACCESS_CODE`), and allowed any valid email address. Code review, Firebase Console SHA-1/provider setup, and device testing remain with the author/team. |
+
+**Prompts**
+
+> 1. "ok i want you to create a new branch for the login , i need the login like other user can register a account and use that account everytime"
+> 2. Clarifying choices: "cant we use google login?", "Both Campus users and Admins, with an Admin access code required to register as Admin", "Any valid email address (e.g. Gmail, siswa.um.edu.my, um.edu.my)"
+> 3. Follow-up choices: "Both: 'Continue with Google' button + Email/Password registration & login (Firebase + local fallback so it always works)", "Use 'UM-ADMIN-2026' (also configurable via local.properties)"
+
+**What the AI produced**
+
+* `gradle/libs.versions.toml` & `app/build.gradle.kts` — added `com.google.android.gms:play-services-auth:21.3.0`, `BuildConfig.ADMIN_ACCESS_CODE` (default `UM-ADMIN-2026`) / `BuildConfig.GOOGLE_WEB_CLIENT_ID`, and optional `team-debug.keystore` debug signing so teammates share one registered Firebase SHA-1 (falling back to the default debug keystore on CI).
+* `app/src/main/java/com/um/rainguard/auth/` — added `AuthAccount`, `PasswordHasher` (minSdk-24-compatible PBKDF2-HMAC-SHA256 using `javax.crypto.Mac` + hex), `AccountCodec`, `AccountStore`, `InMemoryAccountStore`, `PrefsAccountStore` (separate `rainguard-auth-accounts` prefs surviving sign-out, pre-seeding the 3 demo accounts), `RemoteAuthGateway`, `FirebaseAuthClient` (REST Identity Toolkit client with local fallback), and `AuthService`.
+* `CloudConfig.java`, `Constants.java`, `AuthPolicy.java` — added optional `googleWebClientId`, auth preference constants (`AUTH_ACCOUNTS_PREFS`, `AUTH_UI_PREFS`, `REQUEST_GOOGLE_SIGN_IN`), and pure-Java `AuthPolicy.isValidEmail`.
+* `ReportRepository.java`, `BaseActivity.java`, `SettingsActivity.java`, `screen_settings.xml` — switched session checks to `AuthService`, synced `displayName`/`UserRole`/`matricNo` into Room `users` (without storing passwords/tokens), showed role labels (`Student`, `Staff`, `Lecturer`, `Admin`), displayed account name and provider type in Settings, and signed out the Google client on sign-out.
+* `MainActivity.java`, `screen_sign_in.xml`, `input_field_background.xml`, `google_button_background.xml`, `ic_google_logo.xml` — added Sign In / Create Account tabs, Campus role selector (`Student`, `Staff`, `Lecturer`), optional Matric/Staff ID, Admin access code input, and "Continue with Google" button (with one-time Admin verification dialog).
+* Tests: `PasswordHasherTest`, `AccountCodecTest`, `AuthServiceTest`, updated `AuthPolicyTest`, `AuthRegistrationPersistenceTest` (`androidTest`), and updated `FlowSupport.java` (`extendedQa`).
+* Docs: updated `README.md`, `docs/module-specification.md`, `docs/cloud/README.md`, `docs/cloud/cloud.properties.example`, and appended this entry.
+
+**How it was checked**
+
+* `git branch --show-current`: `feature/login`; `git diff --check`: clean.
+* `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` (JDK 25): **BUILD SUCCESSFUL**.
+* Test XML totals: 74/74 passed (`ExampleUnitTest` 1, `AiTriageServiceTest` 7, `AlertsRepositoryTest` 10, `AccountCodecTest` 2, `AuthServiceTest` 7, `PasswordHasherTest` 1, `CloudSyncEngineTest` 14, `ModerationRulesTest` 13, `CampusMapTest` 11, `CameraPhotosTest` 1, `AuthPolicyTest` 4, `CategoryLabelTest` 1, `StatusLabelTest` 2).
+* `-PextendedQa=true compileDebugAndroidTestJavaWithJavac` failed on pre-existing `ExtraQA.java:184` (`recordModeratorOverride` signature mismatch introduced before this branch).
+* Not verified on an emulator/device; `AuthRegistrationPersistenceTest`, `SignOutPrivacyTest`, Google Sign-In UI flow, and live Firebase Auth requests were not executed on hardware/emulator.
+
+**What stayed human**
+
+* Product decisions (hybrid Google + Email/Password auth, Admin access code requirement, open email domain policy), registering the Android debug SHA-1 and enabling Auth providers in Firebase Console, reviewing the diff, and running device/emulator QA before committing and merging.
+
+**Follow-ups**
+
+* Register debug keystore SHA-1 and Web Client ID in Firebase Console to test live Google Sign-In on a Play Services device/emulator.
+* Run `AuthRegistrationPersistenceTest` and `SignOutPrivacyTest` on an emulator.
+* Fix the pre-existing `ExtraQA.java:184` `recordModeratorOverride` call in a separate PR.

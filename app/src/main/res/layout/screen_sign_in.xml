@@ -256,6 +256,44 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
+            <!-- Mode Toggle Tabs -->
+            <LinearLayout
+                android:id="@+id/auth_mode_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#EBF3F5"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/tab_sign_in"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/primary_button_background"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="Sign In"
+                    android:textColor="@color/surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab_register"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="Create Account"
+                    android:textColor="#475569"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/login_demo_hint"
                 android:layout_width="match_parent"
@@ -263,9 +301,90 @@
                 android:layout_marginTop="10dp"
                 android:background="#EBF3F5"
                 android:padding="12dp"
-                android:text="Demo: student@um.edu.my · Password: RainGuard123!"
+                android:text="Sign in with your account or Google. Demo: student@um.edu.my · RainGuard123!"
                 android:textColor="#0F172A"
                 android:textSize="12sp" />
+
+            <!-- Registration Extra Fields (Top) -->
+            <LinearLayout
+                android:id="@+id/register_fields_top"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/register_name_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:autofillHints="name"
+                    android:background="@drawable/input_field_background"
+                    android:hint="Full name"
+                    android:inputType="textPersonName|textCapWords"
+                    android:paddingHorizontal="12dp"
+                    android:singleLine="true"
+                    android:textColor="#0F172A"
+                    android:textColorHint="#64748B" />
+
+                <LinearLayout
+                    android:id="@+id/register_campus_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Campus role"
+                        android:textColor="#475569"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/register_campus_role_spinner"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/input_field_background"
+                        android:paddingHorizontal="10dp" />
+
+                    <EditText
+                        android:id="@+id/register_matric_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/input_field_background"
+                        android:hint="Matric / Staff ID (optional)"
+                        android:inputType="text"
+                        android:paddingHorizontal="12dp"
+                        android:singleLine="true"
+                        android:textColor="#0F172A"
+                        android:textColorHint="#64748B" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/register_admin_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <EditText
+                        android:id="@+id/register_admin_code_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/input_field_background"
+                        android:hint="Admin access code"
+                        android:inputType="textPassword"
+                        android:paddingHorizontal="12dp"
+                        android:singleLine="true"
+                        android:textColor="#0F172A"
+                        android:textColorHint="#64748B" />
+                </LinearLayout>
+            </LinearLayout>
 
             <EditText
                 android:id="@+id/email_input"
@@ -273,11 +392,11 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="12dp"
                 android:autofillHints="emailAddress"
+                android:background="@drawable/input_field_background"
                 android:hint="Email address"
                 android:inputType="textEmailAddress"
                 android:paddingHorizontal="12dp"
                 android:singleLine="true"
-                android:text="student@um.edu.my"
                 android:textColor="#0F172A"
                 android:textColorHint="#64748B" />
 
@@ -287,6 +406,7 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="10dp"
                 android:autofillHints="password"
+                android:background="@drawable/input_field_background"
                 android:hint="Password"
                 android:inputType="textPassword"
                 android:paddingHorizontal="12dp"
@@ -294,10 +414,26 @@
                 android:textColor="#0F172A"
                 android:textColorHint="#64748B" />
 
+            <EditText
+                android:id="@+id/register_confirm_password_input"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:autofillHints="password"
+                android:background="@drawable/input_field_background"
+                android:hint="Confirm password"
+                android:inputType="textPassword"
+                android:paddingHorizontal="12dp"
+                android:singleLine="true"
+                android:textColor="#0F172A"
+                android:textColorHint="#64748B"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/login_error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:textColor="#DC2626"
                 android:textSize="13sp"
                 android:visibility="gone" />
@@ -305,23 +441,92 @@
             <Button
                 android:id="@+id/sign_in"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/primary_button_background"
                 android:text="Sign In"
                 android:textAllCaps="false"
                 android:textColor="@color/surface"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Divider -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/border" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="12dp"
+                    android:text="or"
+                    android:textColor="#64748B"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/border" />
+            </LinearLayout>
+
+            <!-- Continue with Google -->
+            <LinearLayout
+                android:id="@+id/btn_google_sign_in"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/google_button_background"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Google logo"
+                    android:src="@drawable/ic_google_logo" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Continue with Google"
+                    android:textColor="#0F172A"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_switch_auth_mode"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@android:color/transparent"
+                android:text="Don't have an account? Create Account"
+                android:textAllCaps="false"
+                android:textColor="#1B4965"
+                android:textSize="13sp" />
 
             <Button
                 android:id="@+id/back_to_roles"
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="2dp"
                 android:background="@android:color/transparent"
                 android:text="← Back"
                 android:textAllCaps="false"
-                android:textColor="#1B4965" />
+                android:textColor="#64748B" />
         </LinearLayout>
 
         <TextView
