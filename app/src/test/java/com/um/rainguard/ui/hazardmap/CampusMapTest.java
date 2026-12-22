@@ -114,4 +114,19 @@ public class CampusMapTest {
         assertEquals(0f, clamped[0], 0f);
         assertEquals(0f, clamped[1], 0f);
     }
+
+    @Test public void distanceFallbackAndZoneHelpers() {
+        CampusMap.Site eng = CampusMap.SITES.get(0);
+        CampusMap.Site kk8 = CampusMap.SITES.get(1);
+        CampusMap.Site lib = CampusMap.SITES.get(2);
+
+        double libToEng = CampusMap.distanceMeters(lib.lat, lib.lng, eng.lat, eng.lng);
+        assertTrue("Expected ~220m, got " + libToEng, libToEng >= 100.0 && libToEng <= 400.0);
+
+        assertEquals("Near " + kk8.label, CampusMap.fallbackLabel(kk8.lat, kk8.lng));
+        assertTrue(CampusMap.fallbackLabel(3.1400, 101.6700).startsWith("Pinned spot ("));
+
+        assertEquals("KK8", CampusMap.zoneFor(kk8.lat, kk8.lng));
+        assertEquals("Central campus", CampusMap.zoneFor(3.1400, 101.6700));
+    }
 }

@@ -1,11 +1,16 @@
 package com.um.rainguard.ui.hazardmap;
 
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.location.Address;
+import android.location.Geocoder;
+import android.os.Build;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import android.app.AlertDialog;
 import androidx.activity.ComponentActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
@@ -13,13 +18,16 @@ import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.repository.ReportRepository;
+import com.um.rainguard.database.RainGuardDatabase;
 import com.um.rainguard.databinding.ItemReportCardBinding;
 import com.um.rainguard.databinding.ScreenDashboardBinding;
 import com.um.rainguard.ui.report.ReportSubmissionActivity;
 import com.um.rainguard.utils.Constants;
 import com.um.rainguard.utils.UIUtils;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 /** Public cards and detail always use Room's restricted projection, including on Home. */
 public final class PublicHazards {
@@ -118,20 +126,91 @@ public final class PublicHazards {
                 .show();
     }
 
-    public void chooseLatLng(double lat, double lng) {
+    public void choosePlace(double lat, double lng, @Nullable String knownName) {
         if ("admin".equals(role)) return;
-        CampusMap.Site site = CampusMap.nearest(lat, lng);
+        String cleanKnown = knownName != null && !knownName.trim().isEmpty() ? knownName.trim() : null;
+        final String[] place = {cleanKnown != null ? cleanKnown : CampusMap.fallbackLabel(lat, lng)};
+        String zone = CampusMap.zoneFor(lat, lng);
+        String coordLine = String.format(Locale.US, "%.5f, %.5f", lat, lng);
         float[] pct = CampusMap.percent(lat, lng);
-        new AlertDialog.Builder(host).setTitle("Report here?")
-                .setMessage(site.zone + " · " + site.name)
+
+        AlertDialog dialog = new AlertDialog.Builder(host)
+                .setTitle("Report here?")
+                .setMessage(place[0] + "\n" + coordLine)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Report here", (d, w) -> {
-                    Intent intent = reportIntent(site.name, site.zone,
-                            new CampusMap.Site(site.name, site.zone, "", pct[0], pct[1], lat, lng));
+                    Intent intent = reportIntent(place[0], zone,
+                            new CampusMap.Site(place[0], zone, "", pct[0], pct[1], lat, lng));
                     intent.putExtra("latitude", lat).putExtra("longitude", lng);
                     host.startActivity(intent);
                 })
                 .show();
+
+        if (cleanKnown == null && Geocoder.isPresent()) {
+            reverseGeocode(lat, lng, resolved -> host.runOnUiThread(() -> {
+                if (resolved != null && !resolved.isEmpty() && dialog.isShowing()) {
+                    place[0] = resolved;
+                    dialog.setMessage(resolved + "\n" + coordLine);
+                }
+            }));
+        }
+    }
+
+    private interface PlaceCallback {
+        void onResolved(@Nullable String name);
+    }
+
+    private void reverseGeocode(double lat, double lng, PlaceCallback callback) {
+        Geocoder geocoder = new Geocoder(host, Locale.getDefault());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            geocoder.getFromLocation(lat, lng, 1, new Geocoder.GeocodeListener() {
+                @Override
+                public void onGeocode(@NonNull List<Address> addresses) {
+                    callback.onResolved(extractPlaceName(addresses));
+                }
+
+                @Override
+                public void onError(@Nullable String errorMessage) {
+                    callback.onResolved(null);
+                }
+            });
+        } else {
+            RainGuardDatabase.databaseExecutor.execute(() -> {
+                try {
+                    @SuppressWarnings("deprecation")
+                    List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
+                    callback.onResolved(extractPlaceName(addresses));
+                } catch (IOException | IllegalArgumentException ignored) {
+                    callback.onResolved(null);
+                }
+            });
+        }
+    }
+
+    @Nullable
+    private static String extractPlaceName(@Nullable List<Address> addresses) {
+        if (addresses == null || addresses.isEmpty()) return null;
+        Address address = addresses.get(0);
+        String feature = address.getFeatureName();
+        if (feature != null) {
+            String trimmed = feature.trim();
+            if (!trimmed.isEmpty() && !trimmed.matches("\\d+")) {
+                return trimmed;
+            }
+        }
+        String thoroughfare = address.getThoroughfare();
+        if (thoroughfare != null && !thoroughfare.trim().isEmpty()) {
+            return thoroughfare.trim();
+        }
+        String line = address.getAddressLine(0);
+        if (line != null && !line.trim().isEmpty()) {
+            String[] parts = line.split(",");
+            if (parts.length >= 2) {
+                return (parts[0].trim() + ", " + parts[1].trim()).trim();
+            }
+            return parts[0].trim();
+        }
+        return null;
     }
 
     private Intent reportIntent(String place, String zone, CampusMap.Site site) {

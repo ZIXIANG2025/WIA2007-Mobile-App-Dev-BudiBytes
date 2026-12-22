@@ -64,15 +64,25 @@ public final class GoogleHazardMap {
 
         map.setOnMapClickListener(latLng -> {
             if (isAdmin) return;
-            if (selectedMarker != null) {
-                selectedMarker.remove();
-            }
-            selectedMarker = map.addMarker(new MarkerOptions()
-                    .position(latLng)
-                    .title("Selected place")
-                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
-            publicUi.chooseLatLng(latLng.latitude, latLng.longitude);
+            select(map, latLng, null);
         });
+
+        map.setOnPoiClickListener(poi -> {
+            if (isAdmin) return;
+            select(map, poi.latLng, poi.name);
+        });
+    }
+
+    private void select(GoogleMap map, LatLng pos, String knownName) {
+        if (selectedMarker != null) {
+            selectedMarker.remove();
+        }
+        selectedMarker = map.addMarker(new MarkerOptions()
+                .position(pos)
+                .title(knownName != null ? knownName : "Selected place")
+                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+        map.animateCamera(CameraUpdateFactory.newLatLng(pos));
+        publicUi.choosePlace(pos.latitude, pos.longitude, knownName);
     }
 
     public void setReports(List<HazardPublic> reports) {

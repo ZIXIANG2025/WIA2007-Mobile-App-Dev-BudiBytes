@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /** Coordinates on the offline campus illustration, in percent, never GPS measurements. */
 public final class CampusMap {
@@ -74,6 +75,30 @@ public final class CampusMap {
             }
         }
         return best;
+    }
+
+    public static double distanceMeters(double lat1, double lng1, double lat2, double lng2) {
+        double earthRadiusMeters = 6371000.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLng = Math.toRadians(lng2 - lng1);
+        double a = Math.sin(dLat / 2.0) * Math.sin(dLat / 2.0)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLng / 2.0) * Math.sin(dLng / 2.0);
+        double c = 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(1.0 - a));
+        return earthRadiusMeters * c;
+    }
+
+    public static String zoneFor(double lat, double lng) {
+        Site site = nearest(lat, lng);
+        return distanceMeters(lat, lng, site.lat, site.lng) <= 300.0 ? site.zone : "Central campus";
+    }
+
+    public static String fallbackLabel(double lat, double lng) {
+        Site site = nearest(lat, lng);
+        if (distanceMeters(lat, lng, site.lat, site.lng) <= 150.0) {
+            return "Near " + site.label;
+        }
+        return String.format(Locale.US, "Pinned spot (%.5f, %.5f)", lat, lng);
     }
 
     public static float[] percent(double lat, double lng) {
