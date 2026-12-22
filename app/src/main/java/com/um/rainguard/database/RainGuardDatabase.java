@@ -9,9 +9,8 @@ import com.um.rainguard.data.model.VerificationLog;
 import android.content.Context;
 
 import androidx.room.Database;
-import androidx.room.migration.Migration;
-import androidx.room.Room;
 import androidx.annotation.NonNull;
+import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -36,17 +35,10 @@ import java.util.concurrent.Executors;
  */
 @Database(
         entities = {User.class, Report.class, AiTriage.class, VerificationLog.class, Alert.class},
-        version = 2,
+        version = 3,
         exportSchema = false
 )
 public abstract class RainGuardDatabase extends RoomDatabase {
-
-    static final Migration MIGRATION_1_2 = new Migration(1, 2) {
-        @Override
-        public void migrate(SupportSQLiteDatabase database) {
-            database.execSQL("ALTER TABLE ai_triage ADD COLUMN overrideCategory TEXT");
-        }
-    };
 
     public abstract UserDao userDao();
     public abstract ReportDao reportDao();
@@ -57,8 +49,15 @@ public abstract class RainGuardDatabase extends RoomDatabase {
 
     private static volatile RainGuardDatabase INSTANCE;
 
-    /** Adds the new column and keeps everything already saved on the phone. */
+    // Each migration adds a new column and keeps everything already saved on the phone.
     static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE ai_triage ADD COLUMN overrideCategory TEXT");
+        }
+    };
+
+    static final Migration MIGRATION_2_3 = new Migration(2, 3) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase db) {
             db.execSQL("ALTER TABLE alerts ADD COLUMN updatedAt INTEGER");
@@ -76,7 +75,7 @@ public abstract class RainGuardDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     RainGuardDatabase.class,
                                     "rainguard.db")
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .fallbackToDestructiveMigration() // dev only: wipes data when version changes
                             .build();
                 }

@@ -67,6 +67,7 @@ final class CloudRows {
         put(m, "safetyAdviceGenerated", t.safetyAdviceGenerated);
         put(m, "possibleDuplicateIds", t.possibleDuplicateIds);
         put(m, "overriddenBy", t.overriddenBy);
+        put(m, "overrideCategory", t.overrideCategory);
         put(m, "overrideSeverity", t.overrideSeverity);
         put(m, "overrideReason", t.overrideReason);
         put(m, "overriddenAt", t.overriddenAt);
@@ -144,6 +145,7 @@ final class CloudRows {
         t.safetyAdviceGenerated = textOrNull(m, "safetyAdviceGenerated");
         t.possibleDuplicateIds = text(m, "possibleDuplicateIds");
         t.overriddenBy = textOrNull(m, "overriddenBy");
+        t.overrideCategory = optional(m, "overrideCategory", ReportCategory.class);
         t.overrideSeverity = optional(m, "overrideSeverity", Severity.class);
         t.overrideReason = textOrNull(m, "overrideReason");
         t.overriddenAt = wholeOrNull(m, "overriddenAt");

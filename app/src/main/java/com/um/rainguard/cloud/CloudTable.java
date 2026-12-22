@@ -22,7 +22,7 @@ enum CloudTable {
     AI_TRIAGE("aiTriage", null,
             "triageId", "status", "errorMessage", "latencyMs", "modelName", "suggestedCategory",
             "suggestedSeverity", "confidence", "summary", "suggestedAction",
-            "safetyAdviceGenerated", "possibleDuplicateIds", "overriddenBy", "overrideSeverity",
+            "safetyAdviceGenerated", "possibleDuplicateIds", "overriddenBy", "overrideCategory", "overrideSeverity",
             "overrideReason", "overriddenAt", "createdAt"),
     LOGS("logs", null,
             "reportId", "actorId", "action", "fromStatus", "toStatus", "remarks", "team", "createdAt"),
