@@ -72,6 +72,7 @@ public class MyReportsActivity extends BaseActivity {
         }
         setupSpinner(binding.reportsCategorySpinner, categories.toArray(new String[0]));
         setupSpinner(binding.reportsRiskSpinner, new String[]{"All", "High", "Medium", "Low"});
+        setupSpinner(binding.reportsSortSpinner, new String[]{"Newest", "Oldest", "Category", "Location", "Status"});
 
         TextWatcher textWatcher = new TextWatcher() {
             @Override
@@ -105,6 +106,7 @@ public class MyReportsActivity extends BaseActivity {
         binding.reportsStatusSpinner.setOnItemSelectedListener(spinnerListener);
         binding.reportsCategorySpinner.setOnItemSelectedListener(spinnerListener);
         binding.reportsRiskSpinner.setOnItemSelectedListener(spinnerListener);
+        binding.reportsSortSpinner.setOnItemSelectedListener(spinnerListener);
     }
 
     private void setupSpinner(Spinner spinner, String[] options) {
@@ -127,6 +129,23 @@ public class MyReportsActivity extends BaseActivity {
         String day = binding.reportsDateInput.getText().toString().trim();
 
         List<Report> matches = repository.visibleReports(currentReports, isManagement, userId, query, status, category, risk, day);
+
+        String sortOption = binding.reportsSortSpinner.getSelectedItem() != null
+                ? binding.reportsSortSpinner.getSelectedItem().toString() : "Newest";
+
+        matches.sort((a, b) -> {
+            if ("Oldest".equals(sortOption)) {
+                return Long.compare(a.createdAt, b.createdAt);
+            } else if ("Category".equals(sortOption)) {
+                return UIUtils.categoryLabel(a.category).compareToIgnoreCase(UIUtils.categoryLabel(b.category));
+            } else if ("Location".equals(sortOption)) {
+                return a.locationName.compareToIgnoreCase(b.locationName);
+            } else if ("Status".equals(sortOption)) {
+                return UIUtils.statusLabel(a.status).compareToIgnoreCase(UIUtils.statusLabel(b.status));
+            } else {
+                return Long.compare(b.createdAt, a.createdAt);
+            }
+        });
 
         binding.reportsHeaderSubtitle.setText(matches.size() + " reports · " +
                 (isManagement ? "Review, verify and coordinate a response" : "Updates from the maintenance team"));
