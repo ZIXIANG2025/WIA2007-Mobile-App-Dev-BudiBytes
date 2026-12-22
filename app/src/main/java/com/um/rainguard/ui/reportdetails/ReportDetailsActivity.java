@@ -320,6 +320,9 @@ public class ReportDetailsActivity extends BaseActivity {
 
             binding.btnAdminReject.setVisibility(View.VISIBLE);
             binding.btnAdminReject.setOnClickListener(v -> showActionDialog("reject"));
+
+            binding.btnAdminDuplicate.setVisibility(View.VISIBLE);
+            binding.btnAdminDuplicate.setOnClickListener(v -> showActionDialog("duplicate"));
         } else if (selectedReport.status == ReportStatus.VERIFIED) {
             binding.btnAdminAssign.setVisibility(View.VISIBLE);
             binding.btnAdminAssign.setOnClickListener(v -> showActionDialog("assign"));
@@ -370,6 +373,7 @@ public class ReportDetailsActivity extends BaseActivity {
 
         String notesLabel = "override_ai".equals(action) ? "Override reason"
                 : "reject".equals(action) ? "Rejection reason"
+                : "duplicate".equals(action) ? "Duplicate reason"
                 : "resolve".equals(action) ? "Resolution notes"
                 : "assign".equals(action) ? "Maintenance instructions"
                 : "Inspection / repair notes";
@@ -380,6 +384,7 @@ public class ReportDetailsActivity extends BaseActivity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("override_ai".equals(action) ? "Override AI severity"
                         : "reject".equals(action) ? "Reject report"
+                        : "duplicate".equals(action) ? "Mark report as duplicate"
                         : "assign".equals(action) ? "Assign maintenance"
                         : "resolve".equals(action) ? "Complete task & resolve report"
                         : "Update maintenance progress")
@@ -388,6 +393,7 @@ public class ReportDetailsActivity extends BaseActivity {
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("override_ai".equals(action) ? "Save override"
                         : "reject".equals(action) ? "Confirm rejection"
+                        : "duplicate".equals(action) ? "Confirm duplicate"
                         : "assign".equals(action) ? "Confirm assignment"
                         : "resolve".equals(action) ? "Confirm completion" : "Save progress", null)
                 .create();
@@ -397,6 +403,8 @@ public class ReportDetailsActivity extends BaseActivity {
             if (notes.isEmpty()) {
                 dialogBinding.dialogNotesInput.setError("resolve".equals(action)
                         ? "Resolution notes are required."
+                        : "duplicate".equals(action) ? "Duplicate reason is required."
+                        : "reject".equals(action) ? "Rejection reason is required."
                         : "Please include a reason or work notes.");
                 return;
             }
@@ -432,6 +440,8 @@ public class ReportDetailsActivity extends BaseActivity {
 
         if ("reject".equals(action)) {
             repository.reject(reportId, userId, notes);
+        } else if ("duplicate".equals(action)) {
+            repository.markDuplicate(reportId, userId, notes);
         } else if ("assign".equals(action)) {
             repository.assign(reportId, userId, team, notes);
         } else if ("progress".equals(action)) {
@@ -457,6 +467,7 @@ public class ReportDetailsActivity extends BaseActivity {
         }
 
         showToast("reject".equals(action) ? "Report rejected."
+                : "duplicate".equals(action) ? "Report marked as duplicate."
                 : "Report update saved.");
         return true;
     }

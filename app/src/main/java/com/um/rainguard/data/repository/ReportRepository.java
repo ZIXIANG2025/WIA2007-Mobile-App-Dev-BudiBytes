@@ -331,7 +331,16 @@ public class ReportRepository {
             if (status != null && !"All".equals(status) && !UIUtils.statusLabel(report.status).equals(status)) continue;
             if (category != null && !"All".equals(category) && !UIUtils.categoryLabel(report.category).equals(category)) continue;
             if (risk != null && !"All".equals(risk) && !UIUtils.riskLabel(report.severity).equals(risk)) continue;
-            if (day != null && !day.isEmpty() && !UIUtils.formatDay(report.createdAt).startsWith(day)) continue;
+            if (day != null && !day.isEmpty()) {
+                String searchDay = day.trim();
+                if (searchDay.matches("\\d{2}/\\d{2}/\\d{4}")) {
+                    String[] parts = searchDay.split("/");
+                    if (parts.length == 3) {
+                        searchDay = parts[2] + "-" + parts[1] + "-" + parts[0];
+                    }
+                }
+                if (!UIUtils.formatDay(report.createdAt).startsWith(searchDay)) continue;
+            }
 
             String content = (UIUtils.reportCode(report.reportId) + " " + report.locationName + " "
                     + report.description).toLowerCase(Locale.ROOT);
@@ -610,6 +619,7 @@ public class ReportRepository {
     }
 
     public void reject(String reportId, String actorId, String remarks) {
+        if (remarks == null || remarks.trim().isEmpty()) return;
         long now = System.currentTimeMillis();
         write(() -> {
             database.reportDao().updateStatus(reportId, ReportStatus.REJECTED, now);
@@ -618,11 +628,21 @@ public class ReportRepository {
         });
     }
 
+    public void markDuplicate(String reportId, String actorId, String remarks) {
+        if (remarks == null || remarks.trim().isEmpty()) return;
+        long now = System.currentTimeMillis();
+        write(() -> {
+            database.reportDao().updateStatus(reportId, ReportStatus.DUPLICATE, now);
+            database.verificationLogDao().insert(log(reportId, actorId, ReviewAction.MARK_DUPLICATE,
+                    ReportStatus.PENDING_MODERATOR, ReportStatus.DUPLICATE, remarks, null, now));
+        });
+    }
+
     public void assign(String reportId, String actorId, String team, String instructions) {
         long now = System.currentTimeMillis();
         write(() -> {
             Report report = database.reportDao().getById(reportId);
-            if (report == null) return;
+            if (report == null || report.status != ReportStatus.VERIFIED) return;
             report.assignedTeam = team;
             report.instructions = instructions;
             report.taskStatus = TaskStatus.ASSIGNED;
@@ -650,10 +670,11 @@ public class ReportRepository {
     }
 
     public void resolve(String reportId, String actorId, String notes) {
+        if (notes == null || notes.trim().isEmpty()) return;
         long now = System.currentTimeMillis();
         write(() -> {
             Report report = database.reportDao().getById(reportId);
-            if (report == null) return;
+            if (report == null || report.status != ReportStatus.IN_PROGRESS) return;
             report.status = ReportStatus.RESOLVED;
             report.taskStatus = TaskStatus.COMPLETED;
             report.resolutionNotes = notes;

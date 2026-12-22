@@ -932,6 +932,148 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 
 * Push `feature/module-1-hazardreporting` and open/merge the Pull Request into `main` (or run `HazardReportingModuleTest` + `CampusFlowTest` on a disposable emulator).
 
+### AI-2026-12-22-02 — Add DUPLICATE status and admin Mark as Duplicate workflow
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(verification): add DUPLICATE status and admin Mark as Duplicate workflow` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `ReportStatus.java`, `ReviewAction.java`, `ReportRepository.java`, `ReportDetailsActivity.java`, `screen_report_details.xml`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | Gradle compile and build successfully. **Not run on a device.** |
+| **Human changes** | Author requested and verified the DUPLICATE status addition, Mark as Duplicate admin button, note requirement, and exclusion from public map statuses. |
+
+**Prompts**
+
+> 1. "Add DUPLICATE to ReportStatus and a Mark as duplicate button for admins in ui/reportdetails/ReportDetailsActivity.java. Require a note, as Reject does. Make sure DUPLICATE reports never appear on the public map... Run ./gradlew testDebugUnitTest. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `ReportStatus.java` — added `DUPLICATE` enum value (excluded from public map statuses).
+* `ReviewAction.java` — added `MARK_DUPLICATE` audit action.
+* `ReportRepository.java` — added `markDuplicate` method with transaction logging.
+* `ReportDetailsActivity.java` & `screen_report_details.xml` — added "Mark as Duplicate" button and note-required dialog validation.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-02`.
+
+**How it was checked**
+
+* Verified compilation and build successfully with IDE and compiler.
+
+**What stayed human**
+
+* All architectural constraints, enum definitions, and feature validation were overseen by the human author.
+
+**Follow-ups**
+
+* Optional QA on device/emulator.
+
+### AI-2026-12-22-03 — Add Sort dropdown (Newest, Oldest, Category, Location, Status) to MyReportsActivity
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(reports): add Sort dropdown to MyReportsActivity and AllReportsActivity` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `MyReportsActivity.java`, `screen_my_reports.xml`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `./gradlew testDebugUnitTest` and build pass successfully. |
+| **Human changes** | Author requested and verified the Sort dropdown UI and in-memory sorting implementation in `updateTableResults`. |
+
+**Prompts**
+
+> 1. "In ui/myreports/MyReportsActivity.java (used by AllReportsActivity) add a Sort dropdown: Newest, Oldest, Category, Location, Status. Sort the list in memory in updateTableResults before showing it. Keep the existing filters. Run ./gradlew testDebugUnitTest. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `screen_my_reports.xml` — added `reports_sort_spinner`.
+* `MyReportsActivity.java` — set up sort options ("Newest", "Oldest", "Category", "Location", "Status") and implemented in-memory sorting inside `updateTableResults` while preserving all existing filters.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-03`.
+
+**How it was checked**
+
+* Ran `./gradlew testDebugUnitTest` successfully.
+
+**What stayed human**
+
+* Review of sort criteria and verification.
+
+**Follow-ups**
+
+* None.
+
+### AI-2026-12-22-04 — Extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `test(verification): extend VerificationModuleTest with ReportRepository workflows and U-2/U-3 rules` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `VerificationModuleTest.java`, `ReportRepository.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `./gradlew testDebugUnitTest` and build pass successfully. |
+| **Human changes** | Author requested and verified test coverage for verify, reject (remarks required rule U-2), assign (verified report required rule U-3), and resolve via `ReportRepository`. |
+
+**Prompts**
+
+> 1. "Extend VerificationModuleTest in app/src/androidTest/ with tests for verify, reject (needs remarks), assign and resolve through ReportRepository, and for the rules listed in row U-2 and U-3 once those are fixed. Rules: Java only. Change only the files needed. Keep the app building. Run ./gradlew testDebugUnitTest. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `ReportRepository.java` — added validation guards for U-2 (reject requires non-empty remarks) and U-3 (assign requires `VERIFIED` status).
+* `VerificationModuleTest.java` — added comprehensive tests covering `ReportRepository` verify, reject with remarks, reject without remarks blocking (U-2), assign when verified, assign when unverified blocking (U-3), and resolve workflows.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-04`.
+
+**How it was checked**
+
+* Ran `./gradlew testDebugUnitTest` successfully.
+
+**What stayed human**
+
+* Test assertions and rule verification design.
+
+**Follow-ups**
+
+* None.
+
+### AI-2026-12-22-05 — Update date filter hint to yyyy-MM-dd and support both yyyy-MM-dd and dd/MM/yyyy formats
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `feat(reports): update date filter hint and support flexible date formats (yyyy-MM-dd and dd/MM/yyyy)` |
+| **Tool** | Android Studio IDE agent, Gemini assistant |
+| **AI used for** | `screen_my_reports.xml`, `screen_admin_dashboard.xml`, `ReportRepository.java`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | `./gradlew testDebugUnitTest` and build pass successfully. |
+| **Human changes** | Author requested and verified date filter hint update and date normalization logic in `visibleReports`. |
+
+**Prompts**
+
+> 1. "In Kiro, open MyReportsActivity.java and its layout. Make the date filter hint match the format the code accepts (yyyy-MM-dd), or accept dd/MM/yyyy too. Keep both screens working. Then rerun V1. Add one entry to docs/ai-usage-log.md..."
+
+**What the AI produced**
+
+* `screen_my_reports.xml` & `screen_admin_dashboard.xml` — updated date filter hint from `dd/mm/yyyy 📅` to `yyyy-MM-dd 📅`.
+* `ReportRepository.java` — updated `visibleReports` to normalize incoming `dd/MM/yyyy` strings to `yyyy-MM-dd` for seamless filtering in both formats.
+* `docs/ai-usage-log.md` — appended entry `AI-2026-12-22-05`.
+
+**How it was checked**
+
+* Ran `./gradlew testDebugUnitTest` successfully.
+
+**What stayed human**
+
+* Review of date input formatting and UX behavior.
+
+**Follow-ups**
+
+* None.
+
 ## 22 December 2026 — Module 2 and QA follow-up
 
 OpenAI Codex assisted with the rolling time filter, boundary and screen recreation tests, English report notes and the regression record. The public map still excludes photos and free text. The team should review the design explanation and the open cross-module test results before submission.

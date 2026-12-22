@@ -364,7 +364,7 @@
                 android:layout_marginBottom="12dp"
                 android:autofillHints="none"
                 android:background="@drawable/secondary_button_background"
-                android:hint="dd/mm/yyyy 📅"
+                android:hint="yyyy-MM-dd 📅"
                 android:inputType="date"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="10dp"
