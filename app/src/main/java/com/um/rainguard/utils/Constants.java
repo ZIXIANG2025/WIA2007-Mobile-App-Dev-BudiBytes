@@ -15,6 +15,10 @@ public class Constants {
 
     /** Saved login session (email and role, never password) — report and preference data live in Room. */
     public static final String PREFERENCES = "rainguard-demo-session";
+    /** Persistent registered accounts store (salted PBKDF2-HMAC-SHA256 hashes, survives sign-out). */
+    public static final String AUTH_ACCOUNTS_PREFS = "rainguard-auth-accounts";
+    /** Non-sensitive sign-in screen preferences (last-used email per portal). */
+    public static final String AUTH_UI_PREFS = "rainguard-auth-ui";
 
     public static final String EXTRA_ROLE = "screen_role";
     public static final String EXTRA_EMAIL = "screen_email";
@@ -24,4 +28,5 @@ public class Constants {
 
     public static final int REQUEST_REPORT_PHOTO = 1001;
     public static final int REQUEST_COMPLETION_PHOTO = 1002;
+    public static final int REQUEST_GOOGLE_SIGN_IN = 1003;
 }

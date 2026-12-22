@@ -48,4 +48,14 @@ public class AuthPolicyTest {
         assertEquals(UserRole.STUDENT, AuthPolicy.roleForNewUser("student", "admin@um.edu.my"));
         assertEquals(UserRole.STUDENT, AuthPolicy.roleForNewUser("student", "student@um.edu.my"));
     }
+
+    @Test
+    public void isValidEmailChecksBasicFormat() {
+        assertTrue(AuthPolicy.isValidEmail("student@um.edu.my"));
+        assertTrue(AuthPolicy.isValidEmail("  user+test@gmail.com  "));
+        assertFalse(AuthPolicy.isValidEmail(null));
+        assertFalse(AuthPolicy.isValidEmail(""));
+        assertFalse(AuthPolicy.isValidEmail("not-an-email"));
+        assertFalse(AuthPolicy.isValidEmail("user@localhost"));
+    }
 }

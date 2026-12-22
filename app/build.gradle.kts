@@ -26,6 +26,15 @@ val mapsApiKey: String = localProps.getProperty("MAPS_API_KEY")
     ?: System.getenv("MAPS_API_KEY")
     ?: ""
 val escapedMapsApiKey: String = mapsApiKey.replace("\\", "\\\\").replace("\"", "\\\"")
+val rawAdminAccessCode: String = (localProps.getProperty("ADMIN_ACCESS_CODE")
+    ?: System.getenv("ADMIN_ACCESS_CODE")
+    ?: "").trim()
+val adminAccessCode: String = if (rawAdminAccessCode.isNotEmpty()) rawAdminAccessCode else "UM-ADMIN-2026"
+val escapedAdminAccessCode: String = adminAccessCode.replace("\\", "\\\\").replace("\"", "\\\"")
+val googleWebClientId: String = (localProps.getProperty("GOOGLE_WEB_CLIENT_ID")
+    ?: System.getenv("GOOGLE_WEB_CLIENT_ID")
+    ?: "").trim()
+val escapedGoogleWebClientId: String = googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.um.rainguard"
@@ -44,6 +53,20 @@ android {
         buildConfigField("String", "GEMINI_API_KEY", "\"${geminiApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         buildConfigField("String", "MAPS_API_KEY", "\"$escapedMapsApiKey\"")
+        buildConfigField("String", "ADMIN_ACCESS_CODE", "\"$escapedAdminAccessCode\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$escapedGoogleWebClientId\"")
+    }
+
+    val teamDebugKeystore = rootProject.file("team-debug.keystore")
+    if (teamDebugKeystore.exists()) {
+        signingConfigs {
+            getByName("debug") {
+                storeFile = teamDebugKeystore
+                storePassword = "android"
+                keyAlias = "AndroidDebugKey"
+                keyPassword = "android"
+            }
+        }
     }
 
     buildTypes {
@@ -73,6 +96,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.play.services.maps)
+    implementation(libs.play.services.auth)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

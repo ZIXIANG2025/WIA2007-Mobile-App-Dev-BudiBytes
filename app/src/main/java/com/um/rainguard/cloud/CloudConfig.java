@@ -10,30 +10,43 @@ import java.util.Properties;
  * Reads assets/cloud.properties. The file is git-ignored, so each developer adds their own copy
  * (see docs/cloud/README.md). Without it the app works exactly as before: on this phone only.
  */
-final class CloudConfig {
+public final class CloudConfig {
     private static final String FILE = "cloud.properties";
 
-    final String databaseUrl;
-    final String apiKey;
+    public final String databaseUrl;
+    public final String apiKey;
+    public final String googleWebClientId;
 
-    private CloudConfig(String databaseUrl, String apiKey) {
+    private CloudConfig(String databaseUrl, String apiKey, String googleWebClientId) {
         this.databaseUrl = databaseUrl;
         this.apiKey = apiKey;
+        this.googleWebClientId = googleWebClientId;
     }
 
-    static CloudConfig load(Context context) {
+    public static CloudConfig load(Context context) {
         Properties values = new Properties();
         try (InputStream in = context.getAssets().open(FILE)) {
             values.load(in);
         } catch (IOException missing) {
-            return new CloudConfig("", "");
+            return new CloudConfig("", "", "");
         }
-        return new CloudConfig(clean(values.getProperty("databaseUrl")), clean(values.getProperty("apiKey")));
+        return new CloudConfig(
+                clean(values.getProperty("databaseUrl")),
+                clean(values.getProperty("apiKey")),
+                clean(values.getProperty("googleWebClientId")));
     }
 
-    boolean isEnabled() {
+    public boolean isEnabled() {
         return databaseUrl.startsWith("https://") && !databaseUrl.contains("YOUR-")
-                && !apiKey.isEmpty() && !apiKey.contains("YOUR-");
+                && hasApiKey();
+    }
+
+    public boolean hasApiKey() {
+        return !apiKey.isEmpty() && !apiKey.contains("YOUR-");
+    }
+
+    public boolean hasGoogleWebClientId() {
+        return !googleWebClientId.isEmpty() && !googleWebClientId.contains("YOUR-");
     }
 
     private static String clean(String value) {

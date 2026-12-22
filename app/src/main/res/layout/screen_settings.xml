@@ -45,6 +45,31 @@
                 android:layout_marginBottom="14dp"
                 android:background="#D9E3E9" />
 
+            <!-- Name Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Name"
+                    android:textColor="#667986"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/settings_name_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#0F172A"
+                    android:textSize="14sp"
+                    tools:text="Aina" />
+            </LinearLayout>
+
             <!-- Email Row -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -114,9 +139,10 @@
                     android:textSize="14sp" />
 
                 <TextView
+                    android:id="@+id/settings_access_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Demo session"
+                    android:text="Registered account"
                     android:textColor="#0F172A"
                     android:textSize="14sp" />
             </LinearLayout>
