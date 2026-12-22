@@ -150,6 +150,53 @@ public class AiTriageServiceTest {
         }
     }
 
+    private AiTriage demo(String location, String description, Severity severity) {
+        Report sample = report();
+        sample.category = ReportCategory.OTHER;
+        sample.locationName = location;
+        sample.description = description;
+        sample.severity = severity;
+        return new AiTriageService(new DemoAiTriageClient()).triageReport(sample, Collections.emptyList());
+    }
+
+    @Test public void t09CompleteObstructionOverridesLow() {
+        AiTriage result = demo("Main Library back entrance",
+                "A fallen tree completely blocks the entrance", Severity.LOW);
+        assertEquals(ReportCategory.FALLEN_TREE, result.suggestedCategory);
+        assertEquals(Severity.HIGH, result.suggestedSeverity);
+    }
+
+    @Test public void partialBlockageDoesNotEscalate() {
+        assertEquals(Severity.MEDIUM, demo("KK8", "A fallen tree partially blocks the walkway",
+                Severity.MEDIUM).suggestedSeverity);
+    }
+
+    @Test public void negatedBlockageDoesNotEscalate() {
+        assertEquals(Severity.LOW, demo("KK8", "The entrance is not completely blocked",
+                Severity.LOW).suggestedSeverity);
+    }
+
+    @Test public void conflictingLocationReplacesDispatchAdvice() {
+        AiTriage result = demo("KK8 walkway to bus stop",
+                "A fallen tree completely blocks the entrance of Main Library", Severity.MEDIUM);
+        assertEquals(Severity.HIGH, result.suggestedSeverity);
+        assertTrue(result.summary.contains("KK8"));
+        assertTrue(result.summary.contains("Main Library"));
+        assertTrue(result.suggestedAction.startsWith("Confirm"));
+        assertFalse(result.suggestedAction.contains("KK8"));
+    }
+
+    @Test public void matchingSiteKeepsRecommendation() {
+        AiTriage result = demo("KK8 walkway", "Tree at KK-8", Severity.MEDIUM);
+        assertFalse(result.summary.contains("Location mismatch"));
+        assertTrue(result.suggestedAction.contains("KK8"));
+    }
+
+    @Test public void landmarkMatchingPreservesDigitsAndWordBoundaries() {
+        AiTriage result = demo("Main Library", "Tree near KK80", Severity.MEDIUM);
+        assertFalse(result.summary.contains("Location mismatch"));
+    }
+
     private Report report() {
         Report report = new Report();
         report.reporterId = "private-user-id";

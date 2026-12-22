@@ -1436,3 +1436,7 @@ Codex assisted with aligning Report here and named locations with CampusMap and 
 ## 2026-12-23 — Module 4 and Module 1 test database lifecycle
 
 Codex assisted with making test writes deterministic, removing the repository observer before closing test databases, and running vote actions on the UI thread. The app retains its default executor. The final build passed 92 JVM tests, ten rounds of 12 verification and reporting tests, and the full 37-test emulator suite.
+
+## 2026-12-23 — Module 3 review candidate
+
+Codex assisted with demo severity rules, campus landmark checks before displaying dispatch advice, and six regression tests. All 98 JVM and 37 emulator tests passed. On the emulator, RG-E212 showed High and requested site confirmation for KK8 versus Main Library. No live Gemini call was tested.

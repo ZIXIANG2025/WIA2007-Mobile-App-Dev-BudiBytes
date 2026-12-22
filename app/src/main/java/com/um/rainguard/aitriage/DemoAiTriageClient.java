@@ -13,6 +13,7 @@ import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.utils.UIUtils;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * Local rule-based AI triage client for demo mode.
@@ -151,9 +152,21 @@ public final class DemoAiTriageClient implements AiTriageClient {
         return false;
     }
 
+    private static final Pattern COMPLETE_BLOCKAGE = Pattern.compile(
+            "\\b(?:completely|fully|totally) (?:block(?:s|ed|ing)?|obstruct(?:s|ed|ing)?)\\b"
+            + "|\\b(?:block(?:s|ed|ing)?|obstruct(?:s|ed|ing)?) (?:the )?entire "
+            + "(?:entrance|exit|road|walkway|path|access route)\\b");
+
     private Severity determineSeverity(@Nullable String desc, @Nullable Severity inputSeverity) {
         if (desc != null && !desc.trim().isEmpty()) {
             String lower = words(desc);
+            java.util.regex.Matcher blockage = COMPLETE_BLOCKAGE.matcher(lower);
+            while (blockage.find()) {
+                String prefix = lower.substring(0, blockage.start());
+                if (!prefix.matches(".*\\b(?:not|never|no longer|isn t|doesn t|didn t)(?: yet| be)? ")) {
+                    return Severity.HIGH;
+                }
+            }
             if (containsAny(lower, "danger", "urgent", "severe", "deep", "impassable", "flood", "hazard",
                     "risk", "heavy rain", "collapsed", "emergency", "high ")) {
                 return Severity.HIGH;
