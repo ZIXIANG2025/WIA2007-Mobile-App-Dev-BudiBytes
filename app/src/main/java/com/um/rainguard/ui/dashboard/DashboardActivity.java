@@ -1,5 +1,8 @@
 package com.um.rainguard.ui.dashboard;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -24,6 +27,9 @@ import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
@@ -36,6 +42,8 @@ public class DashboardActivity extends BaseActivity {
     private String observedBriefReportId;
     private LiveData<AiTriage> briefTriage;
     private Observer<AiTriage> briefObserver;
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> { });
 
     @Override
     protected int getLayoutResourceId() {
@@ -51,6 +59,7 @@ public class DashboardActivity extends BaseActivity {
     protected void initView() {
         View rootView = findViewById(R.id.main_root_container);
         if (rootView == null) return;
+        askForNotifications();
 
         if (isAdmin()) {
             adminBinding = ScreenAdminDashboardBinding.bind(rootView);
@@ -71,6 +80,18 @@ public class DashboardActivity extends BaseActivity {
             new PublicHazards(this, repository, role, userEmail).bindHome(studentBinding);
             repository.getMapHazards().observe(this, this::updateAiIncidentBrief);
         }
+    }
+
+    /** Asked once after signing in, because emergency alerts cannot be shown without it. */
+    private void askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || preferences.getBoolean("asked_notifications", false)
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        preferences.edit().putBoolean("asked_notifications", true).apply();
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     // --- STUDENT DASHBOARD ---

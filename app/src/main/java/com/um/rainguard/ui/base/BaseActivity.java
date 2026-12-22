@@ -64,6 +64,7 @@ public abstract class BaseActivity extends ComponentActivity {
     protected String returnPage = "dashboard";
     protected String selectedReportId;
 
+    private boolean watchingAlerts;
     private final List<Runnable> observerDetach = new ArrayList<>();
 
     @Override
@@ -106,7 +107,13 @@ public abstract class BaseActivity extends ComponentActivity {
         // Identity comes from the signed-in e-mail for now; the users table is the record of it.
         userId = ReportRepository.userIdForEmail(userEmail);
         repository.ensureUser(userEmail, role);
-        observe(repository.observeUser(userId), user -> currentUser = user);
+        observe(repository.observeUser(userId), user -> {
+            currentUser = user;
+            if (user == null || watchingAlerts) return;
+            watchingAlerts = true;
+            // The repository shows the emergency notification, so it must be watched on every screen.
+            observe(AlertsRepository.getInstance(this).getActiveAlertsForUser(user), alerts -> { });
+        });
 
         currentPage = getIntent().getStringExtra(Constants.EXTRA_PAGE);
         if (currentPage == null) currentPage = getInitialPage();
