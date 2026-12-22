@@ -455,7 +455,7 @@ public abstract class BaseActivity extends ComponentActivity {
             NavigationHelper.navigateTo(this, role, userEmail, "dashboard", null, "dashboard");
             finish();
         } else if (role != null) {
-            signOut();
+            finish();
         } else {
             finish();
         }

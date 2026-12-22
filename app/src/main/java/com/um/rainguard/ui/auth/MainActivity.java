@@ -31,6 +31,19 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
+        preferences = getSharedPreferences(Constants.PREFERENCES, MODE_PRIVATE);
+        if (preferences.getBoolean("remember", false)) {
+            String savedRole = preferences.getString("role", null);
+            String savedEmail = preferences.getString("email", null);
+            if (("admin".equals(savedRole) || "student".equals(savedRole))
+                    && savedEmail != null
+                    && android.util.Patterns.EMAIL_ADDRESS.matcher(savedEmail).matches()) {
+                NavigationHelper.navigateTo(this, savedRole, savedEmail, "dashboard", null, "dashboard");
+                finish();
+                return;
+            }
+        }
+
         binding = ScreenSignInBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -43,9 +56,6 @@ public class MainActivity extends Activity {
             });
         }
 
-        preferences = getSharedPreferences(Constants.PREFERENCES, MODE_PRIVATE);
-
-        // Always show the Sign In / Role Selection screen on start
         setupSignInListeners();
     }
 
