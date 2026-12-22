@@ -7,6 +7,7 @@ import android.location.Geocoder;
 import android.os.Build;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.NonNull;
@@ -78,10 +79,37 @@ public final class PublicHazards {
         if (actions) {
             card.btnStillThere.setText("Still there (" + h.stillThereCount + ")");
             card.btnCleared.setText("Cleared (" + h.clearedCount + ")");
-            card.btnStillThere.setOnClickListener(v -> repository.addStillThere(h.reportId));
-            card.btnCleared.setOnClickListener(v -> repository.addCleared(h.reportId));
+            card.btnStillThere.setOnClickListener(v -> vote(h.reportId, true));
+            card.btnCleared.setOnClickListener(v -> vote(h.reportId, false));
         }
         container.addView(card.getRoot());
+    }
+
+    /** One vote of each kind per person, the same rule as on the report page. */
+    private void vote(String reportId, boolean stillThere) {
+        String userId = ReportRepository.userIdForEmail(email);
+        boolean admin = "admin".equals(role);
+        int count = stillThere ? repository.confirmStillThere(reportId, !admin, userId)
+                : repository.markCleared(reportId, admin, userId);
+        Toast.makeText(host, count == -2 ? "You have already recorded your vote for this hazard."
+                : count == -1 ? "Campus users only." : "Thank you. Your vote was recorded.",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    /** Opens the tapped hazard, or asks which one when several share the same spot. */
+    void chooseHazard(List<HazardPublic> hits) {
+        if (hits.size() == 1) {
+            details(hits.get(0).reportId);
+            return;
+        }
+        String[] labels = new String[hits.size()];
+        for (int i = 0; i < labels.length; i++) {
+            HazardPublic item = hits.get(i);
+            labels[i] = item.locationName + " · " + UIUtils.categoryLabel(item.category)
+                    + " · " + UIUtils.reportCode(item.reportId);
+        }
+        new AlertDialog.Builder(host).setTitle("Select a hazard")
+                .setItems(labels, (dialog, index) -> details(hits.get(index).reportId)).show();
     }
 
     public void details(String id) {

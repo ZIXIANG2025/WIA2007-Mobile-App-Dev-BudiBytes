@@ -294,7 +294,7 @@ public class CampusFlowTest {
         for (int i = -1; i < times.length; i++) {
             long t = SystemClock.elapsedRealtime();
             try (ActivityScenario<HazardMapActivity> scene = ActivityScenario.launch(open(HazardMapActivity.class))) {
-                await(scene,a -> count(a,R.id.map_results_container) == 2 && a.findViewById(R.id.map_sketch_view).isShown());
+                await(scene,a -> count(a,R.id.map_results_container) == 2 && a.findViewById(R.id.map_view_container).isShown());
                 inst.waitForIdleSync();
                 if (i >= 0) times[i] = SystemClock.elapsedRealtime() - t;
             }

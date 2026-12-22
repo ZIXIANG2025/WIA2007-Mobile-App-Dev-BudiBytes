@@ -51,6 +51,10 @@ public class Alert {
 
     public long createdAt = System.currentTimeMillis();
 
+    /** Set when an administrator changes the alert after publishing it. */
+    @Nullable
+    public Long updatedAt;
+
     @Nullable
     public Long expiresAt;
 

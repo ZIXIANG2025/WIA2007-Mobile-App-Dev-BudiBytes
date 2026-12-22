@@ -71,6 +71,9 @@ public interface ReportDao {
     @Query("SELECT COUNT(*) FROM reports WHERE status = 'RESOLVED'")
     LiveData<Integer> observeResolvedCount();
 
+    @Query("SELECT * FROM reports WHERE status = 'PENDING_AI' AND createdAt < :before")
+    List<Report> getWaitingForAi(long before);
+
     // Module 4: admin queue + "All Reports"
     @Query("SELECT * FROM reports WHERE status = 'PENDING_MODERATOR' ORDER BY createdAt ASC")
     LiveData<List<Report>> observeReviewQueue();

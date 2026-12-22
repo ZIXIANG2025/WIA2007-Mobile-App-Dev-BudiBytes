@@ -13,10 +13,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -69,8 +65,11 @@ public class MainActivity extends Activity {
             String savedEmail = preferences.getString("email", null);
             if (authService.isValidSession(savedRole, savedEmail)
                     && AuthPolicy.isValidEmail(savedEmail)) {
-                NavigationHelper.navigateTo(this, savedRole, savedEmail, "dashboard", null, "dashboard");
-                finish();
+                // A tapped emergency notification asks for the alerts page.
+                String page = "notifications".equals(getIntent().getStringExtra(Constants.EXTRA_PAGE))
+                        ? "notifications" : "dashboard";
+                NavigationHelper.navigateTo(this, savedRole, savedEmail, page, null, page);
+                finishAffinity();
                 return;
             }
         }
@@ -80,11 +79,7 @@ public class MainActivity extends Activity {
 
         View rootContent = findViewById(android.R.id.content);
         if (rootContent != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(rootContent, (v, insets) -> {
-                Insets statusBarInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars());
-                v.setPadding(0, statusBarInsets.top, 0, 0);
-                return insets;
-            });
+            UIUtils.keepClearOfSystemBars(rootContent);
         }
 
         ArrayAdapter<String> campusRoleAdapter = new ArrayAdapter<>(
@@ -348,8 +343,10 @@ public class MainActivity extends Activity {
                 .putString("last_email_" + portal, account.email)
                 .apply();
 
-        NavigationHelper.navigateTo(this, portal, account.email, "dashboard", null, "dashboard");
-        finish();
+        String page = "notifications".equals(getIntent().getStringExtra(Constants.EXTRA_PAGE))
+                ? "notifications" : "dashboard";
+        NavigationHelper.navigateTo(this, portal, account.email, page, null, page);
+        finishAffinity();
     }
 
     private UserRole selectedCampusRole() {

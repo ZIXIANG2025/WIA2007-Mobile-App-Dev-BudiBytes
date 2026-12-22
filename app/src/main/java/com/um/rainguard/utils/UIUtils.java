@@ -4,6 +4,12 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.os.Build;
+import android.view.View;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.um.rainguard.data.model.AlertLevel;
 import com.um.rainguard.data.model.ReportCategory;
@@ -23,6 +29,23 @@ public class UIUtils {
 
     public static int dp(Context context, int value) {
         return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    /**
+     * From Android 15 the app is drawn behind the status bar, the navigation bar and the keyboard.
+     * This keeps the bottom menu and the text boxes clear of them. Older versions already do it.
+     */
+    public static void keepClearOfSystemBars(View root) {
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                Insets space = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+                v.setPadding(space.left, space.top, space.right, space.bottom);
+            } else {
+                v.setPadding(0, insets.getInsets(WindowInsetsCompat.Type.statusBars()).top, 0, 0);
+            }
+            return insets;
+        });
     }
 
     // --- colours -----------------------------------------------------------

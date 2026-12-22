@@ -25,9 +25,6 @@ import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
@@ -69,6 +66,7 @@ public abstract class BaseActivity extends ComponentActivity {
     protected String returnPage = "dashboard";
     protected String selectedReportId;
 
+    private boolean watchingAlerts;
     private final List<Runnable> observerDetach = new ArrayList<>();
 
     @Override
@@ -78,7 +76,7 @@ public abstract class BaseActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                handleBackNavigation();
+                goBack();
             }
         });
 
@@ -119,6 +117,10 @@ public abstract class BaseActivity extends ComponentActivity {
             if (roleBadge != null) {
                 roleBadge.setText(currentRoleLabel());
             }
+            if (user == null || watchingAlerts) return;
+            watchingAlerts = true;
+            // The repository shows the emergency notification, so it must be watched on every screen.
+            observe(AlertsRepository.getInstance(this).getActiveAlertsForUser(user), alerts -> { });
         });
 
         currentPage = getIntent().getStringExtra(Constants.EXTRA_PAGE);
@@ -131,11 +133,7 @@ public abstract class BaseActivity extends ComponentActivity {
 
         View rootContent = findViewById(android.R.id.content);
         if (rootContent != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(rootContent, (v, insets) -> {
-                Insets statusBarInsets = insets.getInsets(WindowInsetsCompat.Type.statusBars());
-                v.setPadding(0, statusBarInsets.top, 0, 0);
-                return insets;
-            });
+            UIUtils.keepClearOfSystemBars(rootContent);
         }
 
         setupHeaderAndNavigation();
@@ -278,8 +276,13 @@ public abstract class BaseActivity extends ComponentActivity {
             showToast("This page is not available for your role.");
             target = "dashboard";
         }
-        NavigationHelper.navigateTo(this, role, userEmail, target, null, target);
-        finish();
+        openAlone(target);
+    }
+
+    /** Opens a page and closes everything under it, so Back never returns to an old copy. */
+    private void openAlone(String page) {
+        NavigationHelper.navigateTo(this, role, userEmail, page, null, page);
+        finishAffinity();
     }
 
     protected void showNavigationMenu() {
@@ -509,15 +512,14 @@ public abstract class BaseActivity extends ComponentActivity {
         super.onDestroy();
     }
 
-    private void handleBackNavigation() {
-        if (role != null && "report-details".equals(currentPage)) {
-            NavigationHelper.navigateTo(this, role, userEmail, returnPage, null, returnPage);
+    /** Back shows the screen this one was opened from, still filtered and scrolled as it was. */
+    protected void goBack() {
+        if (role == null || !isTaskRoot()) {
             finish();
-        } else if (role != null && !"dashboard".equals(currentPage)) {
-            NavigationHelper.navigateTo(this, role, userEmail, "dashboard", null, "dashboard");
-            finish();
-        } else if (role != null) {
-            finish();
+        } else if ("report-details".equals(currentPage)) {
+            openAlone(returnPage);
+        } else if (!"dashboard".equals(currentPage)) {
+            openAlone("dashboard");
         } else {
             finish();
         }

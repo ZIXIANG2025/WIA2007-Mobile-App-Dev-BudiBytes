@@ -267,6 +267,62 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
+                <FrameLayout
+                    android:id="@+id/street_map_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone">
+
+                    <com.um.rainguard.ui.hazardmap.StreetMapView
+                        android:id="@+id/street_map_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <Button
+                        android:id="@+id/btn_map_zoom_in"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="80dp"
+                        android:background="@drawable/secondary_button_background"
+                        android:contentDescription="@string/map_zoom_in"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="@string/map_plus"
+                        android:textColor="#0F172A"
+                        android:textSize="22sp" />
+
+                    <Button
+                        android:id="@+id/btn_map_zoom_out"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="30dp"
+                        android:background="@drawable/secondary_button_background"
+                        android:contentDescription="@string/map_zoom_out"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="@string/map_minus"
+                        android:textColor="#0F172A"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:id="@+id/street_map_credit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:background="#CCFFFFFF"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="2dp"
+                        android:text="@string/map_credit"
+                        android:textColor="#1D4ED8"
+                        android:textSize="11sp" />
+                </FrameLayout>
+
                 <com.google.android.gms.maps.MapView
                     android:id="@+id/google_map_view"
                     android:layout_width="match_parent"

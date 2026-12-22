@@ -1389,3 +1389,42 @@ OpenAI Codex assisted with the rolling time filter, boundary and screen recreati
 * Register debug keystore SHA-1 and Web Client ID in Firebase Console to test live Google Sign-In on a Play Services device/emulator.
 * Run `AuthRegistrationPersistenceTest` and `SignOutPrivacyTest` on an emulator.
 * Fix the pre-existing `ExtraQA.java:184` `recordModeratorOverride` call in a separate PR.
+
+### AI-2026-12-22-14 — Merge latest `origin/main` (`cc03a0e`) into `feature/login` (`5e8e232`)
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `TBD` — `chore(auth): merge origin/main into feature/login` (follows feature commit `5e8e232` for `AI-2026-12-22-13`) |
+| **Tool** | Google Antigravity IDE agent |
+| **AI used for** | Conflict resolution in `README.md`, `MainActivity.java`, `BaseActivity.java`, and appending this `docs/ai-usage-log.md` entry |
+| **Prompts** | see below |
+| **Verification** | Conflict-marker scan returned 0 matches; `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` and `.\gradlew.bat --no-daemon -PextendedQa=true compileDebugAndroidTestJavaWithJavac` all passed under JDK 25 (**BUILD SUCCESSFUL**, 92/92 JVM unit tests passed, 0 failures). **Not run on an emulator/device yet.** |
+| **Human changes** | Author requested committing `feature/login` first following `README.md` / `AI-01`, then pulling latest `main` changes into `feature/login` and preferring latest `main` behavior on conflicts. Final review, device run, and push/PR decision remain with the author. |
+
+**Prompts**
+
+> 1. "make a commit message first (ReadME.md / AIUsagelog.md)then pull the lastest main changes to this branch, and if anything conflict , just use the lastest main changes,"
+
+**What the AI produced**
+
+* `README.md` — adopted `origin/main`'s OpenStreetMap / Google Maps Hazard Map wording, Room schema version 3 note, and Cloud row alongside the `feature/login` sign-in summary.
+* `MainActivity.java` — adopted `origin/main`'s `UIUtils.keepClearOfSystemBars(rootContent)`, emergency-notification `EXTRA_PAGE` (`"notifications"`) routing, and `finishAffinity()` navigation on auto-login and post-login redirects while retaining `AuthService` validation, registration, and Google Sign-In.
+* `BaseActivity.java` — kept `origin/main`'s `watchingAlerts` global emergency-alert observer, `UIUtils.keepClearOfSystemBars`, and `openAlone`/`goBack` navigation alongside `AuthService` session validation and dynamic role badge updates.
+* `docs/ai-usage-log.md` — recorded commit `5e8e232` for `AI-2026-12-22-13` and appended this merge entry.
+
+**How it was checked**
+
+* `git grep -n "<<<<<<<\|=======\|>>>>>>>" -- ":!docs/ai-usage-log.md"`: 0 matches; `git diff --check`: clean.
+* `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` (JDK 25): **BUILD SUCCESSFUL**; 92/92 JVM unit tests passed (`ExampleUnitTest` 1, `AiTriageServiceTest` 7, `DemoAiWordsTest` 4, `AlertsRepositoryTest` 13, `HazardAlertsTest` 4, `AccountCodecTest` 2, `AuthServiceTest` 7, `PasswordHasherTest` 1, `CloudSyncEngineTest` 14, `DemoAlertTest` 1, `ModerationRulesTest` 13, `CampusMapTest` 11, `MapCameraTest` 6, `CameraPhotosTest` 1, `AuthPolicyTest` 4, `CategoryLabelTest` 1, `StatusLabelTest` 2).
+* `.\gradlew.bat --no-daemon -PextendedQa=true compileDebugAndroidTestJavaWithJavac` (JDK 25): **BUILD SUCCESSFUL** (resolved via `origin/main`'s updated `ExtraQA.java`).
+* Not verified on a running device or emulator after the merge.
+
+**What stayed human**
+
+* Deciding the merge conflict policy (preferring latest `main` behavior), reviewing the merged branch, testing on hardware/emulator, and pushing/opening the PR.
+
+**Follow-ups**
+
+* Run manual/instrumented QA on the attached device (`30667699140046T`) or an emulator, then push `feature/login` to `origin`.

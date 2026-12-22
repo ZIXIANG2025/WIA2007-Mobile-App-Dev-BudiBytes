@@ -226,6 +226,7 @@ public class ModerationRulesTest {
             }
         }
         @Override public void updateSeverity(String reportId, Severity severity, long now) {}
+        @Override public List<Report> getWaitingForAi(long before) { return new ArrayList<>(); }
         @Override public void updateCategory(String reportId, ReportCategory category, long now) {
             Report r = store.get(reportId);
             if (r != null) {

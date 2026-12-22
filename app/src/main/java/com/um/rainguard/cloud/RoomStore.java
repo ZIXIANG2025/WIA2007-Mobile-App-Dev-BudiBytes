@@ -52,7 +52,7 @@ final class RoomStore implements CloudSyncEngine.LocalStore {
                 break;
             case ALERTS:
                 for (Alert a : db.cloudDao().allAlerts()) {
-                    if (isShared(a.alertId)) rows.put(a.alertId, CloudRows.from(a));
+                    if (isShared(a.alertId) && !isAboutDemoReport(a)) rows.put(a.alertId, CloudRows.from(a));
                 }
                 break;
         }
@@ -116,6 +116,11 @@ final class RoomStore implements CloudSyncEngine.LocalStore {
             default:
                 return false;
         }
+    }
+
+    /** Every phone has its own copy of a sample report, so its alert is only true on that phone. */
+    static boolean isAboutDemoReport(Alert alert) {
+        return alert.relatedReportId != null && DEMO_IDS.contains(alert.relatedReportId);
     }
 
     private static boolean isShared(String id) {

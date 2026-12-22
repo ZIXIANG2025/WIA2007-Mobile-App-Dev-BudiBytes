@@ -25,6 +25,8 @@ import java.util.Set;
 
 public class AlertsRepository {
 
+    private static final long HISTORY_MILLIS = 7L * 24L * 60L * 60L * 1000L;
+
     private static volatile AlertsRepository instance;
 
     private final AlertDao alertDao;
@@ -77,6 +79,78 @@ public class AlertsRepository {
             filtered.setValue(result);
         });
         return filtered;
+    }
+
+    /** Every alert of the last 7 days, active or not (FR3.3). */
+    public LiveData<List<Alert>> observeRecentAlerts() {
+        return alertDao.observeSince(System.currentTimeMillis() - HISTORY_MILLIS);
+    }
+
+    /** The alerts a user may see that are no longer active. */
+    public List<Alert> filterPastAlertsForUser(@Nullable List<Alert> alerts,
+                                               @Nullable User user,
+                                               long nowMillis) {
+        List<Alert> out = new ArrayList<>();
+        if (alerts == null) return out;
+        for (Alert alert : alerts) {
+            if (alert == null || !matchesUserPreferences(alert, user)) continue;
+            if (!alert.isActive || isAlertExpired(alert, nowMillis)) out.add(alert);
+        }
+        return out;
+    }
+
+    /** Active, Updated, Expired or Ended (switched off early by an administrator). */
+    @NonNull
+    public static String stateLabel(@NonNull Alert alert, long nowMillis) {
+        if (!alert.isActive) return "Ended";
+        if (alert.expiresAt != null && alert.expiresAt <= nowMillis) return "Expired";
+        return alert.updatedAt != null ? "Updated" : "Active";
+    }
+
+    /** Changes a published alert. It keeps its id and publishing time, and becomes "Updated". */
+    public Result<String> updateAlert(@NonNull String adminId,
+                                      @NonNull String alertId,
+                                      @NonNull String title,
+                                      @NonNull String message,
+                                      @NonNull AlertLevel level,
+                                      @Nullable List<String> affectedAreas,
+                                      @Nullable List<String> precautions,
+                                      @Nullable Long expiresAt) {
+        if (resolveAdmin(adminId) == null) {
+            return Result.failure("Not allowed: admin access required.");
+        }
+        long now = System.currentTimeMillis();
+        Alert alert = alertDao.getById(alertId.trim());
+        if (alert == null) {
+            return Result.failure("Alert not found.");
+        }
+        if (!alert.isActive || isAlertExpired(alert, now)) {
+            return Result.failure("This alert has ended. Publish a new one instead.");
+        }
+        String cleanTitle = title.trim();
+        String cleanMessage = message.trim();
+        if (cleanTitle.isEmpty() || cleanMessage.isEmpty()) {
+            return Result.failure("Alert title and message are required.");
+        }
+        List<String> normalizedAreas = normalizeZones(affectedAreas);
+        if (normalizedAreas == null) {
+            return Result.failure("Affected areas must use valid campus zones.");
+        }
+        if (expiresAt != null && expiresAt <= now) {
+            return Result.failure("Expiry time must be in the future.");
+        }
+        alert.title = cleanTitle;
+        alert.message = cleanMessage;
+        alert.level = level;
+        alert.affectedAreas = String.join(",", normalizedAreas);
+        alert.precautions = formatPrecautions(precautions);
+        alert.expiresAt = expiresAt;
+        alert.updatedAt = now;
+        alertDao.upsert(alert);
+        if (notificationDispatcher.shouldTriggerPush(alert)) {
+            notificationDispatcher.dispatchEmergencyNotification(alert);
+        }
+        return Result.success(alert.alertId);
     }
 
     public List<Alert> filterActiveAlerts(@Nullable List<Alert> alerts,

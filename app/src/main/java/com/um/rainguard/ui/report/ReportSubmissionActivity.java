@@ -27,7 +27,6 @@ import com.um.rainguard.databinding.ScreenReportSubmissionBinding;
 import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.ui.hazardmap.CampusMap;
 import com.um.rainguard.utils.Constants;
-import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
 import java.io.File;
@@ -40,6 +39,8 @@ public class ReportSubmissionActivity extends BaseActivity {
     private Uri selectedPhoto;
     private Report activeSimilarReport;
     private boolean submissionConfirmationShown;
+    /** Kept when the phone is turned, so the same report cannot be sent twice. */
+    private String submittedReportId;
 
     private double inputLatitude = 0.0;
     private double inputLongitude = 0.0;
@@ -94,12 +95,15 @@ public class ReportSubmissionActivity extends BaseActivity {
         if (selectedPhoto != null) {
             outState.putString("key_selected_photo", selectedPhoto.toString());
         }
+        if (submittedReportId != null) outState.putString("key_submitted_report", submittedReportId);
         if (cameraFile != null) outState.putString("key_camera_file", cameraFile.getPath());
     }
 
     @Override
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
+        String submitted = savedInstanceState.getString("key_submitted_report");
+        if (submitted != null && binding != null) waitForAdvice(submitted);
         String photoStr = savedInstanceState.getString("key_selected_photo");
         if (photoStr != null && !photoStr.isEmpty()) {
             selectedPhoto = Uri.parse(photoStr);
@@ -156,10 +160,10 @@ public class ReportSubmissionActivity extends BaseActivity {
             } else {
                 showToast("Existing report confirmed.");
             }
-            NavigationHelper.navigateTo(this, role, userEmail, "map", null, "report");
-            finish();
+            navigate("map");
         });
 
+        binding.btnPlaceOnMap.setOnClickListener(v -> navigate("map"));
         binding.btnTakePhoto.setOnClickListener(v -> takePhoto());
 
         binding.btnChoosePhoto.setOnClickListener(v -> {
@@ -274,10 +278,14 @@ public class ReportSubmissionActivity extends BaseActivity {
 
         selectedPhoto = null;
         binding.btnRemovePhoto.setVisibility(View.GONE);
-        binding.btnSubmitReport.setEnabled(false);
         showToast("Report submitted. Preparing safety advice.");
-        observe(repository.getAiSuggestion(result.getData(), UserRole.STUDENT),
-                this::showSubmissionConfirmation);
+        waitForAdvice(result.getData());
+    }
+
+    private void waitForAdvice(String reportId) {
+        submittedReportId = reportId;
+        binding.btnSubmitReport.setEnabled(false);
+        observe(repository.getAiSuggestion(reportId, UserRole.STUDENT), this::showSubmissionConfirmation);
     }
 
     private void showSubmissionConfirmation(AiTriage suggestion) {
@@ -294,10 +302,7 @@ public class ReportSubmissionActivity extends BaseActivity {
                 .setMessage("Your report has been sent for administrator review.\n"
                         + "Reference: " + UIUtils.reportCode(suggestion.reportId)
                         + "\n\nSafety advice\n" + advice)
-                .setPositiveButton("Continue", (dialog, which) -> {
-                    NavigationHelper.navigateTo(this, role, userEmail, "reports", null, "report");
-                    finish();
-                })
+                .setPositiveButton("Continue", (dialog, which) -> navigate("reports"))
                 .setCancelable(false)
                 .show();
     }
@@ -347,7 +352,7 @@ public class ReportSubmissionActivity extends BaseActivity {
             boolean photoReady = ready;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
-                if (binding != null) binding.btnSubmitReport.setEnabled(true);
+                if (binding != null) binding.btnSubmitReport.setEnabled(submittedReportId == null);
                 if (photoReady) attachPhoto(CameraPhotos.uriFor(this, file));
                 else showToast("Could not use that photo. Please try again.");
             });

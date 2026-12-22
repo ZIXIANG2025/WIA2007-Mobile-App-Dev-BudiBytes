@@ -1,5 +1,8 @@
 package com.um.rainguard.ui.dashboard;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -12,6 +15,7 @@ import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.HazardPublic;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.ReportCategory;
 import com.um.rainguard.data.model.UserRole;
 import com.um.rainguard.ui.hazardmap.PublicHazards;
 import com.um.rainguard.data.model.VerificationLog;
@@ -23,9 +27,13 @@ import com.um.rainguard.ui.base.BaseActivity;
 import com.um.rainguard.utils.NavigationHelper;
 import com.um.rainguard.utils.UIUtils;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardActivity extends BaseActivity {
@@ -34,6 +42,8 @@ public class DashboardActivity extends BaseActivity {
     private String observedBriefReportId;
     private LiveData<AiTriage> briefTriage;
     private Observer<AiTriage> briefObserver;
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> { });
 
     @Override
     protected int getLayoutResourceId() {
@@ -49,6 +59,7 @@ public class DashboardActivity extends BaseActivity {
     protected void initView() {
         View rootView = findViewById(R.id.main_root_container);
         if (rootView == null) return;
+        askForNotifications();
 
         if (isAdmin()) {
             adminBinding = ScreenAdminDashboardBinding.bind(rootView);
@@ -71,6 +82,18 @@ public class DashboardActivity extends BaseActivity {
         }
     }
 
+    /** Asked once after signing in, because emergency alerts cannot be shown without it. */
+    private void askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || preferences.getBoolean("asked_notifications", false)
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        preferences.edit().putBoolean("asked_notifications", true).apply();
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+    }
+
     // --- STUDENT DASHBOARD ---
     private void setupStudentDashboardUI() {
         if (studentBinding == null) return;
@@ -83,6 +106,7 @@ public class DashboardActivity extends BaseActivity {
         studentBinding.dashActionCard.setOnClickListener(v -> navigate("report"));
 
         studentBinding.dashViewMapLink.setOnClickListener(v -> navigate("map"));
+        studentBinding.dashWeatherCard.setOnClickListener(v -> navigate("risk"));
     }
 
     private void updateAiIncidentBrief(List<HazardPublic> hazards) {
@@ -90,7 +114,7 @@ public class DashboardActivity extends BaseActivity {
         if (hazards == null || hazards.isEmpty()) {
             clearBriefObserver();
             studentBinding.dashAiBriefText.setText("No tips yet.");
-            studentBinding.dashAiBriefFootnote.setText("Reviewed by staff");
+            studentBinding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
             observedBriefReportId = null;
             return;
         }
@@ -109,7 +133,7 @@ public class DashboardActivity extends BaseActivity {
             studentBinding.dashAiBriefText.setText(available
                     ? suggestion.safetyAdviceGenerated
                     : "AI tip unavailable");
-            studentBinding.dashAiBriefFootnote.setText("Reviewed by staff");
+            studentBinding.dashAiBriefFootnote.setText("Automatic advice for the latest hazard");
         };
         briefTriage.observe(this, briefObserver);
     }
@@ -128,7 +152,10 @@ public class DashboardActivity extends BaseActivity {
         setupSpinner(adminBinding.adminStatusSpinner, new String[]{
                 "All", "Submitted", "Under Review", "Verified", "Rejected", "Duplicate", "In progress", "Resolved"
         });
-        setupSpinner(adminBinding.adminCategorySpinner, new String[]{"All", "Clogged", "Stagnant water", "Overflow", "Sediment"});
+        List<String> categories = new ArrayList<>();
+        categories.add("All");
+        for (ReportCategory category : ReportCategory.values()) categories.add(UIUtils.categoryLabel(category));
+        setupSpinner(adminBinding.adminCategorySpinner, categories.toArray(new String[0]));
         setupSpinner(adminBinding.adminRiskSpinner, new String[]{"All", "High", "Medium", "Low"});
 
         TextWatcher textWatcher = new TextWatcher() {

@@ -67,6 +67,7 @@ final class CloudRows {
         put(m, "safetyAdviceGenerated", t.safetyAdviceGenerated);
         put(m, "possibleDuplicateIds", t.possibleDuplicateIds);
         put(m, "overriddenBy", t.overriddenBy);
+        put(m, "overrideCategory", t.overrideCategory);
         put(m, "overrideSeverity", t.overrideSeverity);
         put(m, "overrideReason", t.overrideReason);
         put(m, "overriddenAt", t.overriddenAt);
@@ -98,6 +99,7 @@ final class CloudRows {
         put(m, "relatedReportId", a.relatedReportId);
         put(m, "createdBy", a.createdBy);
         put(m, "createdAt", a.createdAt);
+        put(m, "updatedAt", a.updatedAt);
         put(m, "expiresAt", a.expiresAt);
         put(m, "isActive", a.isActive);
         return m;
@@ -143,6 +145,7 @@ final class CloudRows {
         t.safetyAdviceGenerated = textOrNull(m, "safetyAdviceGenerated");
         t.possibleDuplicateIds = text(m, "possibleDuplicateIds");
         t.overriddenBy = textOrNull(m, "overriddenBy");
+        t.overrideCategory = optional(m, "overrideCategory", ReportCategory.class);
         t.overrideSeverity = optional(m, "overrideSeverity", Severity.class);
         t.overrideReason = textOrNull(m, "overrideReason");
         t.overriddenAt = wholeOrNull(m, "overriddenAt");
@@ -170,6 +173,7 @@ final class CloudRows {
         a.relatedReportId = textOrNull(m, "relatedReportId");
         a.createdBy = textOrNull(m, "createdBy");
         a.createdAt = whole(m, "createdAt");
+        a.updatedAt = wholeOrNull(m, "updatedAt");
         a.expiresAt = wholeOrNull(m, "expiresAt");
         a.isActive = !Boolean.FALSE.equals(m.get("isActive"));
     }
