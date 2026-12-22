@@ -85,11 +85,10 @@ public class MainActivity extends Activity {
                 showLoginError(binding.loginError, "Incorrect demo password. Use RainGuard123!");
             } else {
                 userEmail = enteredEmail;
-                boolean remember = binding.rememberMe.isChecked();
                 preferences.edit()
-                        .putBoolean("remember", remember)
-                        .putString("role", remember ? role : null)
-                        .putString("email", remember ? userEmail : null)
+                        .putBoolean("remember", true)
+                        .putString("role", role)
+                        .putString("email", userEmail)
                         .apply();
 
                 NavigationHelper.navigateTo(this, role, userEmail, "dashboard", null, "dashboard");

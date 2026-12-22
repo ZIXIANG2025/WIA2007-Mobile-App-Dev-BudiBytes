@@ -290,15 +290,6 @@
                 android:textColor="#0F172A"
                 android:textColorHint="#64748B" />
 
-            <CheckBox
-                android:id="@+id/remember_me"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:checked="true"
-                android:text="Remember me"
-                android:textColor="#0F172A" />
-
             <TextView
                 android:id="@+id/login_error"
                 android:layout_width="match_parent"
