@@ -34,6 +34,7 @@ import androidx.lifecycle.Observer;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.um.rainguard.R;
 import com.um.rainguard.alerts.AlertsRepository;
+import com.um.rainguard.cloud.CloudSync;
 import com.um.rainguard.data.model.CampusZones;
 import com.um.rainguard.data.model.Result;
 import com.um.rainguard.data.model.User;
@@ -129,6 +130,18 @@ public abstract class BaseActivity extends ComponentActivity {
 
         setupHeaderAndNavigation();
         initView();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        CloudSync.getInstance(this).screenStarted();
+    }
+
+    @Override
+    protected void onStop() {
+        CloudSync.getInstance(this).screenStopped();
+        super.onStop();
     }
 
     protected abstract int getLayoutResourceId();

@@ -1,0 +1,5 @@
+# 1. Copy this file to  app/src/main/assets/cloud.properties
+# 2. Replace both values with the ones from your Firebase project (see README.md).
+# The copy is git-ignored on purpose. Do not commit it.
+databaseUrl=https://YOUR-PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app
+apiKey=YOUR-API-KEY

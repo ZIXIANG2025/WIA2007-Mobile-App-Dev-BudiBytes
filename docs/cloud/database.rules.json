@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rainguard": {
+      ".read": "auth != null",
+      "reports": {
+        "$id": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.hasChildren(['reporterId', 'category', 'severity', 'status', 'createdAt'])",
+          "reporterId": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
+          "description": { ".validate": "newData.isString() && newData.val().length <= 5000" }
+        }
+      },
+      "aiTriage": {
+        "$id": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.hasChildren(['triageId', 'status', 'createdAt'])"
+        }
+      },
+      "logs": {
+        "$id": {
+          ".write": "auth != null && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['reportId', 'action', 'createdAt'])"
+        }
+      },
+      "alerts": {
+        "$id": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "newData.hasChildren(['title', 'level', 'source', 'createdAt'])"
+        }
+      }
+    }
+  }
+}
