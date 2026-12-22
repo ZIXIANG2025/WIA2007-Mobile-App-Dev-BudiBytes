@@ -84,6 +84,9 @@ public interface ReportDao {
     @Query("UPDATE reports SET severity = :severity, updatedAt = :now WHERE reportId = :reportId")
     void updateSeverity(String reportId, Severity severity, long now);
 
+    @Query("UPDATE reports SET category = :category, updatedAt = :now WHERE reportId = :reportId")
+    void updateCategory(String reportId, ReportCategory category, long now);
+
     @Query("UPDATE reports SET updatedAt = :now WHERE reportId = :reportId")
     void touch(String reportId, long now);
 

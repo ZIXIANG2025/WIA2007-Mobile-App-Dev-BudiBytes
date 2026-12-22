@@ -9,6 +9,7 @@ import com.um.rainguard.data.model.VerificationLog;
 import android.content.Context;
 
 import androidx.room.Database;
+import androidx.room.migration.Migration;
 import androidx.room.Room;
 import androidx.annotation.NonNull;
 import androidx.room.RoomDatabase;
@@ -39,6 +40,13 @@ import java.util.concurrent.Executors;
         exportSchema = false
 )
 public abstract class RainGuardDatabase extends RoomDatabase {
+
+    static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE ai_triage ADD COLUMN overrideCategory TEXT");
+        }
+    };
 
     public abstract UserDao userDao();
     public abstract ReportDao reportDao();

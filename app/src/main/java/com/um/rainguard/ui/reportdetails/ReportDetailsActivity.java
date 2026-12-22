@@ -13,6 +13,8 @@ import com.um.rainguard.data.model.AiStatus;
 import com.um.rainguard.data.model.AiTriage;
 import com.um.rainguard.data.model.MaintenanceTeams;
 import com.um.rainguard.data.model.Report;
+import com.um.rainguard.data.model.ReportCategory;
+import com.um.rainguard.data.model.Severity;
 import com.um.rainguard.data.model.ReportStatus;
 import com.um.rainguard.data.model.ReviewAction;
 import com.um.rainguard.data.model.Severity;
@@ -257,10 +259,14 @@ public class ReportDetailsActivity extends BaseActivity {
                 ? View.VISIBLE : View.GONE);
         binding.btnOverrideSeverity.setOnClickListener(v -> showActionDialog("override_ai"));
 
-        if (triage != null && triage.overrideSeverity != null) {
+        if (triage != null && (triage.overrideSeverity != null || triage.overrideCategory != null)) {
             binding.detailAiOverrideText.setVisibility(View.VISIBLE);
+            String category = triage.overrideCategory == null
+                    ? "Category unchanged" : UIUtils.categoryLabel(triage.overrideCategory);
+            String severity = triage.overrideSeverity == null
+                    ? "Severity unchanged" : UIUtils.riskLabel(triage.overrideSeverity);
             binding.detailAiOverrideText.setText("Moderator override: "
-                    + UIUtils.riskLabel(triage.overrideSeverity) + " · " + triage.overrideReason);
+                    + category + " · " + severity + " · " + triage.overrideReason);
         } else {
             binding.detailAiOverrideText.setVisibility(View.GONE);
         }
@@ -371,6 +377,23 @@ public class ReportDetailsActivity extends BaseActivity {
             String[] severityOptions = Arrays.stream(Severity.values())
                     .map(UIUtils::riskLabel).toArray(String[]::new);
             setupSpinner(dialogBinding.dialogStatusSpinner, severityOptions);
+            dialogBinding.dialogCategoryLabel.setVisibility(View.VISIBLE);
+            dialogBinding.dialogCategorySpinner.setVisibility(View.VISIBLE);
+            String[] categoryOptions = Arrays.stream(ReportCategory.values())
+                    .map(UIUtils::categoryLabel).toArray(String[]::new);
+            setupSpinner(dialogBinding.dialogCategorySpinner, categoryOptions);
+            ReportCategory selectedCategory = triage != null && triage.overrideCategory != null
+                    ? triage.overrideCategory : triage != null ? triage.suggestedCategory : null;
+            if (selectedCategory != null) {
+                String categorySelection = UIUtils.categoryLabel(selectedCategory);
+                int categoryIndex = Arrays.asList(categoryOptions).indexOf(categorySelection);
+                if (categoryIndex >= 0) dialogBinding.dialogCategorySpinner.setSelection(categoryIndex);
+            }
+            if (triage != null && triage.overrideSeverity != null) {
+                String overrideSeverity = UIUtils.riskLabel(triage.overrideSeverity);
+                int severityIndex = Arrays.asList(severityOptions).indexOf(overrideSeverity);
+                if (severityIndex >= 0) dialogBinding.dialogStatusSpinner.setSelection(severityIndex);
+            }
         }
 
         String notesLabel = "override_ai".equals(action) ? "Override reason"
@@ -384,7 +407,7 @@ public class ReportDetailsActivity extends BaseActivity {
         dialogBinding.dialogNotesInput.setHint(notesLabel);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("override_ai".equals(action) ? "Override AI severity"
+                .setTitle("override_ai".equals(action) ? "Override AI category and severity"
                         : "reject".equals(action) ? "Reject report"
                         : "duplicate".equals(action) ? "Mark report as duplicate"
                         : "assign".equals(action) ? "Assign maintenance"
@@ -414,8 +437,10 @@ public class ReportDetailsActivity extends BaseActivity {
                     ? dialogBinding.dialogTeamSpinner.getSelectedItem().toString() : null;
             String selectedTaskStatus = dialogBinding.dialogStatusSpinner.getVisibility() == View.VISIBLE
                     ? dialogBinding.dialogStatusSpinner.getSelectedItem().toString() : null;
+            String selectedCategory = dialogBinding.dialogCategorySpinner.getVisibility() == View.VISIBLE
+                    ? dialogBinding.dialogCategorySpinner.getSelectedItem().toString() : null;
 
-            boolean saved = applyReportAction(action, notes, selectedTeam, selectedTaskStatus);
+            boolean saved = applyReportAction(action, notes, selectedTeam, selectedTaskStatus, selectedCategory);
             if (saved) dialog.dismiss();
         }));
 
@@ -432,7 +457,8 @@ public class ReportDetailsActivity extends BaseActivity {
      * Module 4: every branch is one transaction in the repository (status + verification_logs row
      * together), and the screen simply re-renders when Room reports the change.
      */
-    private boolean applyReportAction(String action, String notes, String team, String taskStatusLabel) {
+    private boolean applyReportAction(String action, String notes, String team,
+                                      String taskStatusLabel, String categoryLabel) {
         if (!isAdmin()) {
             showToast("Administrators only.");
             return false;
@@ -453,11 +479,12 @@ public class ReportDetailsActivity extends BaseActivity {
             repository.resolve(reportId, userId, notes);
         } else if ("override_ai".equals(action)) {
             Severity overrideSeverity = UIUtils.severityFromLabel(taskStatusLabel);
-            repository.recordModeratorOverride(reportId, userId, overrideSeverity, notes,
+            ReportCategory overrideCategory = UIUtils.categoryFromLabel(categoryLabel);
+            repository.recordModeratorOverride(reportId, userId, overrideCategory, overrideSeverity, notes,
                     new ReportRepository.ModeratorOverrideCallback() {
                         @Override
                         public void onSuccess() {
-                            showToast("AI severity override recorded.");
+                            showToast("AI category and severity override recorded.");
                         }
 
                         @Override
