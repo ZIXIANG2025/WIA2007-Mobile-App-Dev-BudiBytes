@@ -22,13 +22,13 @@ enum CloudTable {
     AI_TRIAGE("aiTriage", null,
             "triageId", "status", "errorMessage", "latencyMs", "modelName", "suggestedCategory",
             "suggestedSeverity", "confidence", "summary", "suggestedAction",
-            "safetyAdviceGenerated", "possibleDuplicateIds", "overriddenBy", "overrideSeverity",
+            "safetyAdviceGenerated", "possibleDuplicateIds", "overriddenBy", "overrideCategory", "overrideSeverity",
             "overrideReason", "overriddenAt", "createdAt"),
     LOGS("logs", null,
             "reportId", "actorId", "action", "fromStatus", "toStatus", "remarks", "team", "createdAt"),
     ALERTS("alerts", null,
             "title", "message", "level", "affectedAreas", "precautions", "source",
-            "relatedReportId", "createdBy", "createdAt", "expiresAt", "isActive");
+            "relatedReportId", "createdBy", "createdAt", "updatedAt", "expiresAt", "isActive");
 
     /** Votes from two phones are added together instead of one replacing the other. */
     static final Set<String> COUNTERS = Collections.unmodifiableSet(

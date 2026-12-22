@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -16,6 +17,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.um.rainguard.R;
+import com.um.rainguard.alerts.AlertsRepository;
 import com.um.rainguard.alerts.AlertsViewModel;
 import com.um.rainguard.data.model.Alert;
 import com.um.rainguard.data.model.AlertLevel;
@@ -42,16 +44,19 @@ public class NotificationsActivity extends BaseActivity {
     private AlertsViewModel alertsViewModel;
     private LiveData<List<Alert>> activeAlertsSource;
     private final Observer<List<Alert>> activeAlertsObserver = this::renderAlerts;
+    private List<Alert> recentAlerts;
     private boolean refreshWhileVisible;
     private final Runnable refreshExpiry = () -> {
         if (activeAlertsSource != null && activeAlertsSource.getValue() != null) {
             renderAlerts(activeAlertsSource.getValue());
         }
+        renderHistory(); // an alert that just expired moves to the past list
     };
 
     private AlertDialog activeDialog;
     private boolean pendingDetailsRequest;
     private boolean pendingCreateRequest;
+    private boolean pendingUpdateRequest;
     private boolean pendingDeactivateRequest;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
@@ -88,7 +93,12 @@ public class NotificationsActivity extends BaseActivity {
 
         observe(alertsViewModel.getAlertDetails(), this::onAlertDetailsLoaded);
         observe(alertsViewModel.getCreateAlertResult(), this::onAlertCreated);
+        observe(alertsViewModel.getUpdateAlertResult(), this::onAlertUpdated);
         observe(alertsViewModel.getDeactivateAlertResult(), this::onAlertDeactivated);
+        observe(alertsViewModel.observeRecentAlerts(), alerts -> {
+            recentAlerts = alerts;
+            renderHistory();
+        });
 
         observe(repository.observeUser(userId), this::bindAlertsForUser);
         bindAlertsForUser(currentUser);
@@ -111,6 +121,7 @@ public class NotificationsActivity extends BaseActivity {
         }
         activeAlertsSource = alertsViewModel.getActiveAlertsForUser(user);
         activeAlertsSource.observe(this, activeAlertsObserver);
+        renderHistory();
     }
 
     // Start and stop, not resume and pause: a dialog from Android, such as the notification
@@ -146,38 +157,7 @@ public class NotificationsActivity extends BaseActivity {
                 if (alert.expiresAt <= now) continue;
                 nextExpiry = Math.min(nextExpiry, alert.expiresAt);
             }
-            ItemAlertCardBinding cardBinding = ItemAlertCardBinding.inflate(
-                    getLayoutInflater(), binding.notifAlertsContainer, false);
-
-            int levelColor = UIUtils.alertLevelColor(alert.level);
-            int levelBgColor = UIUtils.alertLevelBgColor(alert.level);
-
-            cardBinding.alertLevelStrip.setBackgroundColor(levelColor);
-            cardBinding.alertLevelBadge.setText(UIUtils.alertLevelLabel(alert.level).toUpperCase());
-            cardBinding.alertLevelBadge.setTextColor(levelColor);
-
-            GradientDrawable badgeBg = new GradientDrawable();
-            badgeBg.setColor(levelBgColor);
-            badgeBg.setCornerRadius(UIUtils.dp(this, 10));
-            cardBinding.alertLevelBadge.setBackground(badgeBg);
-
-            cardBinding.alertTime.setText(UIUtils.relativeTime(alert.createdAt));
-            cardBinding.alertTitle.setText(alert.title);
-            cardBinding.alertMessage.setText(alert.message);
-
-            List<String> areas = alert.areas();
-            cardBinding.alertAreas.setText(areas.isEmpty()
-                    ? "Whole campus"
-                    : "Zones: " + String.join(", ", areas));
-
-            View.OnClickListener openDetails = v -> {
-                pendingDetailsRequest = true;
-                alertsViewModel.loadAlertDetails(alert.alertId);
-            };
-            cardBinding.btnAlertDetails.setOnClickListener(openDetails);
-            cardBinding.getRoot().setOnClickListener(openDetails);
-
-            binding.notifAlertsContainer.addView(cardBinding.getRoot());
+            binding.notifAlertsContainer.addView(alertCard(alert, binding.notifAlertsContainer, now));
         }
         binding.notifAlertsEmptyText.setVisibility(
                 binding.notifAlertsContainer.getChildCount() == 0 ? View.VISIBLE : View.GONE);
@@ -186,6 +166,55 @@ public class NotificationsActivity extends BaseActivity {
             binding.notifAlertsContainer.postDelayed(refreshExpiry,
                     Math.max(0L, nextExpiry - System.currentTimeMillis()));
         }
+    }
+
+    private View alertCard(Alert alert, ViewGroup container, long now) {
+        ItemAlertCardBinding cardBinding = ItemAlertCardBinding.inflate(
+                getLayoutInflater(), container, false);
+
+        int levelColor = UIUtils.alertLevelColor(alert.level);
+        int levelBgColor = UIUtils.alertLevelBgColor(alert.level);
+
+        cardBinding.alertLevelStrip.setBackgroundColor(levelColor);
+        cardBinding.alertLevelBadge.setText(UIUtils.alertLevelLabel(alert.level).toUpperCase());
+        cardBinding.alertLevelBadge.setTextColor(levelColor);
+
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setColor(levelBgColor);
+        badgeBg.setCornerRadius(UIUtils.dp(this, 10));
+        cardBinding.alertLevelBadge.setBackground(badgeBg);
+
+        cardBinding.alertTime.setText(AlertsRepository.stateLabel(alert, now) + " · "
+                + UIUtils.relativeTime(alert.updatedAt != null ? alert.updatedAt : alert.createdAt));
+        cardBinding.alertTitle.setText(alert.title);
+        cardBinding.alertMessage.setText(alert.message);
+
+        List<String> areas = alert.areas();
+        cardBinding.alertAreas.setText(areas.isEmpty()
+                ? "Whole campus"
+                : "Zones: " + String.join(", ", areas));
+
+        View.OnClickListener openDetails = v -> {
+            pendingDetailsRequest = true;
+            alertsViewModel.loadAlertDetails(alert.alertId);
+        };
+        cardBinding.btnAlertDetails.setOnClickListener(openDetails);
+        cardBinding.getRoot().setOnClickListener(openDetails);
+        return cardBinding.getRoot();
+    }
+
+    /** FR3.3: alerts of the last 7 days that have expired or were ended. */
+    private void renderHistory() {
+        if (binding == null || alertsViewModel == null) return;
+        long now = System.currentTimeMillis();
+        List<Alert> past = alertsViewModel.filterPastAlertsForUser(recentAlerts, currentUser);
+        binding.notifHistoryContainer.removeAllViews();
+        for (Alert alert : past) {
+            View card = alertCard(alert, binding.notifHistoryContainer, now);
+            card.setAlpha(0.65f);
+            binding.notifHistoryContainer.addView(card);
+        }
+        binding.notifHistoryEmptyText.setVisibility(past.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void onAlertDetailsLoaded(Result<Alert> result) {
@@ -204,6 +233,9 @@ public class NotificationsActivity extends BaseActivity {
         dismissActiveDialog();
 
         StringBuilder body = new StringBuilder();
+        long now = System.currentTimeMillis();
+        String state = AlertsRepository.stateLabel(alert, now);
+        body.append("Status: ").append(state).append("\n");
         body.append("Level: ").append(UIUtils.alertLevelLabel(alert.level)).append("\n");
 
         List<String> areas = alert.areas();
@@ -211,6 +243,9 @@ public class NotificationsActivity extends BaseActivity {
                 .append(areas.isEmpty() ? "Whole campus" : String.join(", ", areas))
                 .append("\n");
         body.append("Published: ").append(UIUtils.formatStamp(alert.createdAt)).append("\n");
+        if (alert.updatedAt != null) {
+            body.append("Updated: ").append(UIUtils.formatStamp(alert.updatedAt)).append("\n");
+        }
         if (alert.expiresAt != null) {
             body.append("Expires: ").append(UIUtils.formatStamp(alert.expiresAt)).append("\n");
         }
@@ -229,7 +264,8 @@ public class NotificationsActivity extends BaseActivity {
                 .setMessage(body.toString())
                 .setPositiveButton("Close", null);
 
-        if (isAdmin()) {
+        if (isAdmin() && ("Active".equals(state) || "Updated".equals(state))) {
+            builder.setNeutralButton("Edit", (d, which) -> showAlertForm(alert));
             builder.setNegativeButton("Deactivate", (d, which) -> {
                 pendingDeactivateRequest = true;
                 alertsViewModel.deactivateAlert(userId, alert.alertId);
@@ -241,6 +277,11 @@ public class NotificationsActivity extends BaseActivity {
     }
 
     private void showCreateAlertDialog() {
+        showAlertForm(null);
+    }
+
+    /** The same form publishes a new alert (existing is null) or edits a published one. */
+    private void showAlertForm(Alert existing) {
         dismissActiveDialog();
 
         DialogCreateAlertBinding dialogBinding = DialogCreateAlertBinding.inflate(getLayoutInflater());
@@ -256,8 +297,11 @@ public class NotificationsActivity extends BaseActivity {
         dialogBinding.createAlertLevel.setAdapter(levelAdapter);
         dialogBinding.createAlertLevel.setSelection(1);
 
+        // The first choice keeps the current end time when editing.
+        String keepOrNone = existing == null ? "No expiry" : existing.expiresAt == null
+                ? "Keep: no expiry" : "Keep: " + UIUtils.formatStamp(existing.expiresAt);
         List<String> expiryLabels = Arrays.asList(
-                "No expiry", "3 hours", "6 hours", "12 hours", "24 hours");
+                keepOrNone, "3 hours", "6 hours", "12 hours", "24 hours");
         long[] expiryDurations = new long[]{0L, 3 * HOUR_MILLIS, 6 * HOUR_MILLIS, 12 * HOUR_MILLIS, 24 * HOUR_MILLIS};
         ArrayAdapter<String> expiryAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_item, expiryLabels);
@@ -266,13 +310,21 @@ public class NotificationsActivity extends BaseActivity {
         dialogBinding.createAlertExpiry.setSelection(2);
 
         List<String> selectedZones = new ArrayList<>();
+        if (existing != null) {
+            dialogBinding.createAlertTitle.setText(existing.title);
+            dialogBinding.createAlertMessage.setText(existing.message);
+            dialogBinding.createAlertPrecautions.setText(existing.precautions);
+            dialogBinding.createAlertLevel.setSelection(existing.level.ordinal());
+            dialogBinding.createAlertExpiry.setSelection(0);
+            selectedZones.addAll(existing.areas());
+        }
         bindZonePills(dialogBinding.createAlertZonesContainer, selectedZones);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Publish campus alert")
+                .setTitle(existing == null ? "Publish campus alert" : "Edit campus alert")
                 .setView(dialogBinding.getRoot())
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("Publish", null)
+                .setPositiveButton(existing == null ? "Publish" : "Save changes", null)
                 .create();
 
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -292,14 +344,21 @@ public class NotificationsActivity extends BaseActivity {
             long duration = (expiryIndex >= 0 && expiryIndex < expiryDurations.length)
                     ? expiryDurations[expiryIndex]
                     : 0L;
-            Long expiresAt = duration > 0L ? System.currentTimeMillis() + duration : null;
+            Long expiresAt = duration > 0L ? Long.valueOf(System.currentTimeMillis() + duration)
+                    : existing == null ? null : existing.expiresAt;
 
             String precautionsText = dialogBinding.createAlertPrecautions.getText().toString();
             List<String> precautions = Arrays.asList(precautionsText.split("\\r?\\n"));
 
-            pendingCreateRequest = true;
-            alertsViewModel.createAlert(
-                    userId, title, message, level, new ArrayList<>(selectedZones), precautions, expiresAt);
+            if (existing == null) {
+                pendingCreateRequest = true;
+                alertsViewModel.createAlert(
+                        userId, title, message, level, new ArrayList<>(selectedZones), precautions, expiresAt);
+            } else {
+                pendingUpdateRequest = true;
+                alertsViewModel.updateAlert(userId, existing.alertId, title, message, level,
+                        new ArrayList<>(selectedZones), precautions, expiresAt);
+            }
             dialog.dismiss();
         }));
 
@@ -317,6 +376,14 @@ public class NotificationsActivity extends BaseActivity {
             String error = result.getErrorMessage();
             showToast(error != null ? error : "Unable to publish alert.");
         }
+    }
+
+    private void onAlertUpdated(Result<String> result) {
+        if (!pendingUpdateRequest || result == null) return;
+        pendingUpdateRequest = false;
+        String error = result.getErrorMessage();
+        showToast(result.isSuccess() ? "Alert updated."
+                : error != null ? error : "Unable to update alert.");
     }
 
     private void onAlertDeactivated(Result<Void> result) {

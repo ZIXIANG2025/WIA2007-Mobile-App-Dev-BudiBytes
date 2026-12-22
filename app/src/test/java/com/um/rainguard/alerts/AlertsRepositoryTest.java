@@ -230,6 +230,54 @@ public class AlertsRepositoryTest {
     }
 
     @Test
+    public void updateAlert_changesTheAlertAndMarksItUpdated() {
+        String id = publish("KK8");
+        long created = alertDao.getById(id).createdAt;
+        Result<String> result = repository.updateAlert(adminUser.userId, id, "Water rising", "Use the bridge",
+                AlertLevel.EMERGENCY, Arrays.asList("KK8"), Collections.emptyList(), null);
+        assertTrue(result.isSuccess());
+        Alert alert = alertDao.getById(id);
+        assertEquals("Water rising", alert.title);
+        assertEquals(created, alert.createdAt);
+        assertEquals("Updated", AlertsRepository.stateLabel(alert, System.currentTimeMillis()));
+        assertTrue(notificationDispatcher.dispatchedIds.contains(id));
+    }
+
+    @Test
+    public void updateAlert_isRefusedForStudentsAndEndedAlerts() {
+        String id = publish("KK8");
+        assertFalse(repository.updateAlert(studentUser.userId, id, "x", "y", AlertLevel.INFO,
+                null, null, null).isSuccess());
+        repository.deactivateAlert(adminUser.userId, id);
+        assertFalse(repository.updateAlert(adminUser.userId, id, "x", "y", AlertLevel.INFO,
+                null, null, null).isSuccess());
+        assertNull(alertDao.getById(id).updatedAt);
+    }
+
+    @Test
+    public void pastAlerts_onlyEndedOrExpiredOnesTheUserFollows() {
+        long now = System.currentTimeMillis();
+        Alert active = alertDao.getById(publish("KK8"));
+        Alert expired = alertDao.getById(publish("KK8"));
+        expired.expiresAt = now - 1L;
+        Alert ended = alertDao.getById(publish("KK8"));
+        ended.isActive = false;
+        Alert otherZone = alertDao.getById(publish("KK1"));
+        otherZone.isActive = false;
+
+        assertEquals(Arrays.asList(expired, ended), repository.filterPastAlertsForUser(
+                Arrays.asList(active, expired, ended, otherZone), studentUser, now));
+        assertEquals("Active", AlertsRepository.stateLabel(active, now));
+        assertEquals("Expired", AlertsRepository.stateLabel(expired, now));
+        assertEquals("Ended", AlertsRepository.stateLabel(ended, now));
+    }
+
+    private String publish(String zone) {
+        return repository.createAlert(adminUser.userId, "Flood", "Avoid the area", AlertLevel.ADVISORY,
+                Arrays.asList(zone), Collections.emptyList(), null).getData();
+    }
+
+    @Test
     public void dispatcher_shouldTriggerPushOnlyForActiveEmergency() {
         AlertNotificationDispatcher dispatcher = new FakeNotificationDispatcher();
         Alert activeEmergency = makeAlert("e1", AlertLevel.EMERGENCY, "", null, true);
@@ -285,6 +333,11 @@ public class AlertsRepositoryTest {
                 }
             }
             return active;
+        }
+
+        @Override
+        public LiveData<List<Alert>> observeSince(long sinceMillis) {
+            return new MutableLiveData<>(new ArrayList<>(store.values()));
         }
 
         @Override

@@ -15,6 +15,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
+import com.um.rainguard.alerts.HazardAlerts;
 import com.um.rainguard.aitriage.AiTriageClient;
 import com.um.rainguard.aitriage.AiTriagePrivacy;
 import com.um.rainguard.aitriage.AiTriageService;
@@ -626,7 +627,11 @@ public class ReportRepository {
             if (!ModerationRules.applyVerify(database.userDao(), database.reportDao(),
                     database.verificationLogDao(), reportId, actorId, now)) {
                 Log.w("ReportRepository", "Moderation rejected: verify by " + actorId);
+                return;
             }
+            // Same transaction, so a hazard is never verified without its alert.
+            database.alertDao().upsert(HazardAlerts.forVerified(
+                    database.reportDao().getById(reportId), actorId, now));
         });
     }
 
@@ -680,7 +685,9 @@ public class ReportRepository {
             if (!ModerationRules.applyResolve(database.userDao(), database.reportDao(),
                     database.verificationLogDao(), reportId, actorId, notes, now)) {
                 Log.w("ReportRepository", "Moderation rejected: resolve by " + actorId);
+                return;
             }
+            database.alertDao().deactivate(HazardAlerts.idFor(reportId));
         });
     }
 
