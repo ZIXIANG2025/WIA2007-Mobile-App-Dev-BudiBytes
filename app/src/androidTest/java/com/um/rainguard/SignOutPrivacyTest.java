@@ -3,6 +3,7 @@ package com.um.rainguard;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
@@ -35,6 +36,15 @@ public class SignOutPrivacyTest {
                 .putExtra(Constants.EXTRA_EMAIL, "student@um.edu.my");
     }
 
+    private static void awaitDestroyed(ActivityScenario<?> scenario) {
+        long deadline = SystemClock.elapsedRealtime() + 5000;
+        while (scenario.getState() != Lifecycle.State.DESTROYED
+                && SystemClock.elapsedRealtime() < deadline) {
+            SystemClock.sleep(100);
+        }
+        assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
+    }
+
     @Test
     public void resumeAfterSessionClearedDestroysProtectedScreen() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -48,7 +58,7 @@ public class SignOutPrivacyTest {
             } catch (IllegalStateException ignored) {
                 // Expected when onResume calls finish() and destroys the activity.
             }
-            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
+            awaitDestroyed(scenario);
         }
     }
 
@@ -61,7 +71,7 @@ public class SignOutPrivacyTest {
             scenario.onActivity(HazardMapActivity::signOut);
             assertFalse(prefs.getBoolean("remember", false));
             assertEquals(0, prefs.getAll().size());
-            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
+            awaitDestroyed(scenario);
         }
     }
 }
