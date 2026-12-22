@@ -1077,3 +1077,135 @@ the ten edited Activity files are `CampusHome`, `Dashboard`, `MyReports`, `Notif
 ## 22 December 2026 — Module 2 and QA follow-up
 
 OpenAI Codex assisted with the rolling time filter, boundary and screen recreation tests, English report notes and the regression record. The public map still excludes photos and free text. The team should review the design explanation and the open cross-module test results before submission.
+
+### AI-2026-12-22-06 — Persist login session, set Home as start screen, enlarge bottom nav, simplify UI text, and integrate Google Maps SDK fallback
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `5d4a880`, `24525aa`, `4530949`, `b303e18`, `0e44bdd` — five incremental commits on `fix-features` |
+| **Tool** | Google Antigravity IDE agent, Claude Opus assistant |
+| **AI used for** | `MainActivity.java`, `BaseActivity.java`, `NavigationHelper.java`, `Constants.java`, `DashboardActivity.java`, `CampusHomeActivity.java`, `PublicHazards.java`, `CampusMap.java`, `HazardMapActivity.java`, `GoogleHazardMap.java`, `MapTouchContainer.java`, `CampusMapTest.java`, `AndroidManifest.xml`, `app/build.gradle.kts`, `gradle/libs.versions.toml`, and 15 XML layouts under `app/src/main/res/layout/` |
+| **Prompts** | see below |
+| **Verification** | `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` passed under JDK 25 (`BUILD SUCCESSFUL`, 83 tasks; `CampusMapTest` 9/9 passed). **Live Google Maps rendering with a real API key was not run on a device in this step.** |
+| **Human changes** | Author defined all five UX/feature requirements and branch name (`fix-features`); password storage was deliberately excluded (only session role and e-mail are stored in `SharedPreferences`), and an automatic offline fallback to `MapSketchView` when `MAPS_API_KEY` is unset was kept so CI and offline tests continue to work without committing secrets. |
+
+**Prompts**
+
+> 1. "ok few things to be solve first split the task to your executor, open a branch name fix-features and do the fixes below
+>    1. When users login to the app, the app should store the login credential as preferences, as it will need to remember the user everytime it login
+>    2. then when im doing navigation, the root screen is not the Home page, i need you to set it up as Home screen because it is what user will see everytime they open it
+>    3. then for the navigation bar below the (home/hazard map/report/my report/more) is too small, can you make the wording larger?
+>    4. the UI are look too clutter with word, i need you to simplified the wording
+>    5. when navigating to the hazard map, the map should be using maybe real time google map api that user can move the map and select the specific places , it will similar to the map used in UMTouch app"
+
+**What the AI produced**
+
+* `MainActivity.java`, `screen_sign_in.xml`, `Constants.java` (`5d4a880`) — always persist `remember=true`, `role`, and `email` (never the password) on successful login and remove the manual `remember_me` checkbox.
+* `MainActivity.java`, `BaseActivity.java` (`24525aa`) — auto-redirect signed-in users directly to `dashboard` (Home / Admin Dashboard) before inflating the sign-in screen, and exit via `finish()` instead of `signOut()` when pressing Back on `dashboard`.
+* `NavigationHelper.java`, `BaseActivity.java`, 11 `screen_*.xml` layouts (`4530949`) — added `getNavShortLabel`, increased bottom-nav text to `13sp` with `1.5x` glyph span and bold active state, and raised `bottom_navigation` height from `64dp` to `72dp`.
+* 15 XML layouts and 6 UI Java classes (`b303e18`) — shortened headings, subtitles, disclaimers, and action cards while hiding redundant badges/blurbs via `visibility="gone"` to preserve ViewBinding IDs and test-asserted labels.
+* `libs.versions.toml`, `app/build.gradle.kts`, `AndroidManifest.xml`, `CampusMap.java`, `GoogleHazardMap.java`, `MapTouchContainer.java`, `HazardMapActivity.java`, `PublicHazards.java`, `screen_hazard_map.xml`, `CampusMapTest.java` (`0e44bdd`) — integrated `play-services-maps:19.2.0` reading `MAPS_API_KEY` from `local.properties`/environment, switching to an interactive UM-centered `MapView` when configured and falling back to `MapSketchView` when empty.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` with JDK 25: **BUILD SUCCESSFUL** (83 tasks).
+* Inspected `TEST-com.um.rainguard.ui.hazardmap.CampusMapTest.xml`: 9/9 unit tests passed (including `latLngResolvesCoordinatesSiteThenPin` and `nearestLatLngAndPercentClamp`).
+* Not verified on a physical device or with a live Google Cloud `MAPS_API_KEY` in this step (`adb devices` was empty).
+
+**What stayed human**
+
+* Product requirements for the five UX improvements, security decision never to store raw passwords in `SharedPreferences` or commit API keys, and visual acceptance on device with a live `MAPS_API_KEY`.
+
+**Follow-ups**
+
+* Add `MAPS_API_KEY` to local gitignored `local.properties` to test live Google Map tiles and marker selection on device/emulator.
+
+### AI-2026-12-22-07 — Fix map pin naming/geocoding, harden admin login & moderation role checks, and fix sign-out Back privacy leak (N6)
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `741392a`, `ef566ed`, `17a62e5`, `9d94826`, `97aad59`, `9de0b17` — six commits on `fix-features` |
+| **Tool** | Google Antigravity IDE agent, Claude Opus assistant |
+| **AI used for** | `CampusMap.java`, `GoogleHazardMap.java`, `PublicHazards.java`, `AuthPolicy.java`, `MainActivity.java`, `screen_sign_in.xml`, `ReportRepository.java`, `ModerationRules.java`, `BaseActivity.java`, `HazardMapActivity.java`, `CampusMapTest.java`, `AuthPolicyTest.java`, `ModerationRulesTest.java`, `SignOutPrivacyTest.java`, `CampusFlowTest.java`, `AlertExpiryTest.java` |
+| **Prompts** | see below |
+| **Verification** | `lintDebug`, `testDebugUnitTest` (37/37 passed), `assembleDebug`, and `assembleDebugAndroidTest` passed with JDK 25; `SignOutPrivacyTest` (2/2) and full device suite ran on `Pixel_10a` (`emulator-5554`, API 37): 26/27 passed with `POST_NOTIFICATIONS` granted (`CampusFlowTest#blankSpotSubmissionPersistsExactPinAndAwaitsReview` reproduced identically on baseline `609ca20`). **Live Google Maps POI/reverse-geocoding with a real `MAPS_API_KEY` was not manually tested on device.** |
+| **Human changes** | Author tested the previous build, reported the wrong-location map pin issue, supplied the three security/privacy findings and required actions (admin allow-list + separate password + no role overwrite, repository `UserRole.ADMIN` enforcement + unit test, `FLAG_ACTIVITY_CLEAR_TASK` + `onResume` session check + N6 retest), and requested continuing full emulator verification. |
+
+**Prompts**
+
+> 1. "next error encounted,
+>    1. some thime when i use the google map app pin try to report a hazard, it might show the wrong location, (Report here?) (location wrong)
+>    2. Issue: Anyone can pick Admin on the login screen using the shared demo password (RainGuard123!), and ensureUser overwrites existing roles.
+>       Action: Update ui/auth/MainActivity.java and data/repository/ReportRepository.java so an existing user's role is never overwritten at login, restrict ADMIN to an email allow list (e.g., admin@um.edu.my), and require a separate admin password for the demo.
+>    3. Issue: Moderation methods don't verify caller role ; a student actor is accepted by the code.
+>       Action: In data/repository/ReportRepository.java, copy the UserRole.ADMIN check from recordModeratorOverride into verify, reject, assign, updateProgress, and resolve. Add a unit test confirming a STUDENT cannot verify a report.
+>    4. Issue: Privacy leak : signing out and pressing Back reopens the map and shows the previous account's reports.
+>       Action: In BaseActivity.java, add FLAG_ACTIVITY_CLEAR_TASK to signOut() when starting MainActivity, and re-check the saved role in onResume() of protected screens. Retest N6."
+> 2. "continue"
+
+**What the AI produced**
+
+* `CampusMap.java`, `GoogleHazardMap.java`, `PublicHazards.java`, `CampusMapTest.java` (`741392a`) — stopped snapping every Google Map tap to the nearest of the 5 demo `SITES`; added POI click handling (`poi.name`), haversine `distanceMeters`, 150 m `"Near <site>"` / coordinate fallback labels, 300 m `zoneFor`, and background `Geocoder` reverse-geocoding (API 33+ async listener and executor fallback).
+* `AuthPolicy.java`, `MainActivity.java`, `screen_sign_in.xml`, `ReportRepository.java`, `BaseActivity.java`, `AuthPolicyTest.java` (`ef566ed`) — restricted admin login to allow-listed `admin@um.edu.my` with separate demo password `RainGuardAdmin123!`, prevented admin accounts from signing in as student, hid the admin password from UI hints, and removed the role-overwrite branch in `ensureUser`.
+* `ModerationRules.java`, `ReportRepository.java`, `ModerationRulesTest.java` (`17a62e5`, `97aad59`) — extracted pure-Java moderation rules enforcing `UserRole.ADMIN` across `verify`, `reject`, `assign`, `updateProgress`, `resolve` (plus `attachCompletionPhoto`), with 7 JVM unit tests confirming `STUDENT` and unknown actors are rejected.
+* `BaseActivity.java`, `HazardMapActivity.java`, `SignOutPrivacyTest.java`, `CampusFlowTest.java`, `AlertExpiryTest.java` (`9d94826`, `9de0b17`) — updated `signOut()` to synchronously clear session preferences and launch `MainActivity` with `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK`, re-validated session role/email in `BaseActivity.onResume()`, seeded session preferences in existing instrumented tests, and added `SignOutPrivacyTest` covering N6.
+
+**How it was checked**
+
+* Ran `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest`: **BUILD SUCCESSFUL**; 37/37 JVM unit tests passed (`CampusMapTest` 10, `ModerationRulesTest` 7, `AuthPolicyTest` 3, `AlertsRepositoryTest` 10, `AiTriageServiceTest` 6, `ExampleUnitTest` 1).
+* Executed `SignOutPrivacyTest` on `Pixel_10a` (`emulator-5554`, targeting `-s emulator-5554` exclusively so attached physical device `30667699140046T` was untouched): **2/2 passed** (`resumeAfterSessionClearedDestroysProtectedScreen`, `signOutClearsPreferencesAndDestroysScreen`).
+* Executed the remaining instrumented suites on `emulator-5554` with `POST_NOTIFICATIONS` granted: `ExampleInstrumentedTest` 1/1, `VerificationModuleTest` 3/3, `ValidationTest` 9/9, `AlertExpiryTest` 1/1, `CampusFlowTest` 10/11; verified in a temporary detached worktree at `609ca20` that the single `CampusFlowTest` failure (`NoMatchingViewException` on `"Continue"` without `.inRoot(isDialog())`) was pre-existing before `fix-features`.
+
+**What stayed human**
+
+* Discovering the Google Maps pin snapping UX bug on device, specifying the exact security/privacy remediation actions (allow-list, separate admin password, moderation role checks, N6 sign-out lifecycle), and reviewing final device behaviour.
+
+**Follow-ups**
+
+* Clear app storage or reinstall on devices that previously ran the old role-overwrite build before manual QA.
+
+### AI-2026-12-22-08 — Resolve PR #23 merge conflicts with `origin/main` and sync README & AI usage log
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (Asia/Kuala_Lumpur) |
+| **Author** | leejiancheng41-create |
+| **Commit** | `74a8c6f` (merge commit) and follow-up doc commit — `docs: update README sign-in guide and append AI usage log entries AI-2026-12-22-08` |
+| **Tool** | Google Antigravity IDE agent, Gemini assistant |
+| **AI used for** | `ReportRepository.java`, `ModerationRules.java`, `screen_report_submission.xml`, `HazardMapActivity.java`, `ModerationRulesTest.java`, `app/src/extendedQa/java/com/um/rainguard/FlowSupport.java`, `AlertFlow.java`, `README.md`, `docs/ai-usage-log.md` |
+| **Prompts** | see below |
+| **Verification** | Conflict-marker scan returned 0 matches; `lintDebug`, `testDebugUnitTest` (39/39 passed), `assembleDebug`, `assembleDebugAndroidTest`, and `-PextendedQa=true compileDebugAndroidTestJavaWithJavac` all passed with JDK 25; `gh pr view 23` confirmed `mergeable: "MERGEABLE"`. **Instrumented tests were not re-run on an emulator after the merge commit.** |
+| **Human changes** | Author opened PR #23 (`fix-features` → `main`), identified the GitHub merge conflict after `main` advanced to `e610d61`, requested conflict resolution, and requested reading `README.md` and updating `docs/ai-usage-log.md`. |
+
+**Prompts**
+
+> 1. "theres is a conflict issue, help me to solve it"
+> 2. "last but not least, read the README.file and update the AI Usage log"
+
+**What the AI produced**
+
+* `ModerationRules.java` & `ReportRepository.java` (`74a8c6f`) — resolved conflicts with `origin/main` (`e610d61`) by keeping both `RainGuardDatabase` and `AuthPolicy` imports, adding `ModerationRules.applyMarkDuplicate` for `main`'s new `DUPLICATE` workflow, and preserving `main`'s non-empty `remarks`/`notes` and status-transition guards (`VERIFIED` required for `assign`, `IN_PROGRESS` required for `resolve`) alongside `UserRole.ADMIN` enforcement.
+* `screen_report_submission.xml` (`74a8c6f`) — kept simplified `"Report hazard"` and `"Choose photo"` labels inside `main`'s vertical `LinearLayout` wrapper containing `@+id/btn_remove_photo`.
+* `HazardMapActivity.java` (`74a8c6f`) — combined two auto-merged `onResume()` overrides into a single method guarding `isFinishing()`, calling `render()`, and forwarding `googleMap.onResume()`.
+* `ModerationRulesTest.java` (`74a8c6f`) — implemented `VerificationLogDao.getForReport` on `FakeLogDao` and added `studentCannotMarkDuplicate` (8/8 unit tests).
+* `FlowSupport.java` & `AlertFlow.java` (`74a8c6f`) — updated opt-in `extendedQa` helpers to clear/seed `Constants.PREFERENCES` and select `AuthPolicy.ADMIN_PASSWORD` / `AuthPolicy.STUDENT_PASSWORD`.
+* `README.md` & `docs/ai-usage-log.md` — updated the Quick Start sign-in row in `README.md` to reflect the separated Student/Admin demo credentials and optional `MAPS_API_KEY`, and appended entries `AI-2026-12-22-06`, `AI-2026-12-22-07`, and `AI-2026-12-22-08`.
+
+**How it was checked**
+
+* Scanned all tracked files for `<<<<<<<`, `=======`, `>>>>>>>`: zero matches; `git diff --check` clean.
+* Ran `.\gradlew.bat --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` and `.\gradlew.bat --no-daemon -PextendedQa=true compileDebugAndroidTestJavaWithJavac` under JDK 25: **BUILD SUCCESSFUL**; 39/39 JVM unit tests passed (`ExampleUnitTest` 1, `AiTriageServiceTest` 6, `AlertsRepositoryTest` 10, `ModerationRulesTest` 8, `CampusMapTest` 11, `AuthPolicyTest` 3).
+* Checked GitHub PR #23 via `gh pr view 23 --json number,mergeable,mergeStateStatus`: `mergeable` transitioned from `CONFLICTING` to `MERGEABLE`.
+* Emulator was stopped before the merge step, so post-merge `connectedDebugAndroidTest` was not re-run.
+
+**What stayed human**
+
+* Opening and managing PR #23, enforcing the repository's `README.md` and `AI-01` documentation rules prior to merge, and final PR review/merge approval.
+
+**Follow-ups**
+
+* Wait for GitHub Actions (`Lint, test, and build debug APK`) to finish green on PR #23 before merging into `main`.
