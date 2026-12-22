@@ -226,6 +226,13 @@ public class ModerationRulesTest {
             }
         }
         @Override public void updateSeverity(String reportId, Severity severity, long now) {}
+        @Override public void updateCategory(String reportId, ReportCategory category, long now) {
+            Report r = store.get(reportId);
+            if (r != null) {
+                r.category = category;
+                r.updatedAt = now;
+            }
+        }
         @Override public void touch(String reportId, long now) {}
         @Override public void addStillThere(String reportId) {}
         @Override public void addCleared(String reportId) {}
